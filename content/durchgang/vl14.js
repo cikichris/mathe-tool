@@ -1,0 +1,157 @@
+// Vorlesung 14 (24.11.2026) durchgehen: Produktregel-Beispiel, Quotientenregel, Überblick, höhere Ableitungen
+const r = String.raw;
+
+export default {
+  unit: 'vl14',
+  abschnitte: [
+    {
+      id: 'vl14-d01',
+      folien: '3 und Notizseite',
+      titel: r`Produktregel, Beispiel 3: $\ln(2x) \cdot \left(-3x^2 + 1 - \frac{1}{x}\right)$`,
+      folie: r`Beispiele zur Produktregel (aus VL 13): 1) $(x^2 + 1) \cdot e^x$ 2) $\sin(x) \cdot \cos(x)$ 3) $\ln(2x) \cdot \left(-3x^2 + 1 - \frac{1}{x}\right)$. Beispiel 3 wurde in VL 14 vorgerechnet.`,
+      notizen: [
+        { t: r`$g(x) = \ln(2x)$, $\ g'(x) = \frac{1}{x}$`, w: r`$g'$ steht schon da, die Herleitung folgt unten in der Nebenrechnung.` },
+        { t: r`$h(x) = -3x^2 + 1 - \frac{1}{x} = -3x^2 + 1 - x^{-1}$, $\ h'(x) = -6x + x^{-2} = -6x + \frac{1}{x^2}$`, w: r`$\frac{1}{x}$ als $x^{-1}$ schreiben, dann Potenzregel: $-(-1)x^{-2} = +x^{-2}$.` },
+        { t: r`Nebenrechnung für $g'(x)$ mit der Kettenregel: $v(x) = 2x$, $v'(x) = 2$; $u(z) = \ln(z)$, $u'(z) = \frac{1}{z}$`, w: r`$\ln(2x)$ ist verkettet: innen $2x$, außen $\ln$.` },
+        { t: r`$\Rightarrow g'(x) = \frac{1}{2x} \cdot 2 = \frac{1}{x}$`, w: r`Die 2 kürzt sich weg. Zur Kontrolle: $\ln(2x) = \ln(2) + \ln(x)$, und $\ln(2)$ ist eine Konstante.` },
+        { t: r`$\Rightarrow f'(x) = \ln(2x) \cdot \left(-6x + \frac{1}{x^2}\right) + \frac{1}{x} \cdot \left(-3x^2 + 1 - \frac{1}{x}\right)$`, w: r`Produktregel über Kreuz (das Kreuz zwischen $g$, $h$ und $g'$, $h'$ in den Notizen).` },
+        { t: r`$= \ln(2x) \cdot \left(-6x + \frac{1}{x^2}\right) - 3x + \frac{1}{x} - \frac{1}{x^2}$`, w: r`Den zweiten Teil ausmultipliziert: $\frac{1}{x} \cdot (-3x^2) = -3x$ und $\frac{1}{x} \cdot \frac{1}{x} = \frac{1}{x^2}$.` },
+      ],
+      kern: r`Produkt- und Kettenregel lassen sich kombinieren: Der Faktor $\ln(2x)$ wird in einer Nebenrechnung mit der Kettenregel abgeleitet.`,
+      check: { frage: r`$(\ln(5x))' = ?$`, antwort: r`$\frac{1}{5x} \cdot 5 = \frac{1}{x}$` },
+      karten: ['vl13-produkt-ln', 'vl13-produktregel'],
+    },
+    {
+      id: 'vl14-d02',
+      folien: '5–6',
+      titel: 'Die Quotientenregel',
+      folie: r`Einführungsbeispiel $f(x) = \frac{3x}{x^2 + x + 1}$.
+
+Quotientenregel: Für $f(x) = \frac{g(x)}{h(x)}$ mit $h(x) \ne 0$ gilt $$f'(x) = \frac{g'(x) \cdot h(x) - g(x) \cdot h'(x)}{\left(h(x)\right)^2}$$`,
+      notizen: [
+        { t: r`$f(x) = 3x \cdot \left(x^2 + x + 1\right)^{-1}$`, w: r`Ein Bruch ist ein Produkt mit einem Kehrwert.` },
+        { t: r`Es wäre möglich, die Ableitung mit der Produkt- und Kettenregel zu bilden. Alternativ: Quotientenregel.`, w: r`Die Quotientenregel ist also keine neue Idee, sondern eine Abkürzung.` },
+        { t: r`Merkbild: $g(x)$ und $h(x)$ links, $g'(x)$ und $h'(x)$ rechts, über Kreuz verbinden. Am $g$ steht ein eingekreistes Minus.`, w: r`Der Pfeil von $h$ zu $g'$ gibt $g' \cdot h$ (plus), der Pfeil von $g$ zu $h'$ gibt $g \cdot h'$ (minus). Darunter kommt $h^2$.` },
+      ],
+      kern: r`Quotientenregel: $\frac{g' h - g h'}{h^2}$. Anders als bei der Produktregel ist die Reihenfolge wichtig.`,
+      check: { frage: r`Was steht im Nenner der Ableitung von $\frac{g}{h}$?`, antwort: r`$\left(h(x)\right)^2$, der alte Nenner zum Quadrat.` },
+      karten: ['vl14-quotientenregel', 'vl14-quotient-mc'],
+    },
+    {
+      id: 'vl14-d03',
+      folien: '7 und Notizseite',
+      titel: r`Beispiel 1: $\frac{3x}{x^2 + x + 1}$`,
+      folie: r`1) $f(x) = \frac{3x}{x^2 + x + 1}$`,
+      notizen: [
+        { t: r`Quotient: $g(x) = 3x$, $g'(x) = 3$; $h(x) = x^2 + x + 1$, $h'(x) = 2x + 1$`, w: r`Erst bestimmen, was es ist (Quotient), dann die vier Bausteine hinschreiben.` },
+        { t: r`$\Rightarrow f'(x) = \frac{3 \cdot (x^2 + x + 1) - 3x \cdot (2x + 1)}{(x^2 + x + 1)^2}$`, w: r`Genau nach dem Kreuz-Schema: $g' h$ minus $g h'$.` },
+        { t: r`$= \frac{3x^2 + 3x + 3 - 6x^2 - 3x}{(x^2 + x + 1)^2}$`, w: r`Ausmultiplizieren. Wegen des Minus werden beide Summanden von $3x(2x + 1)$ abgezogen.` },
+        { t: r`$= \frac{-3x^2 + 3}{(x^2 + x + 1)^2}$`, w: r`$3x$ und $-3x$ heben sich auf. Den Nenner lässt man stehen.` },
+      ],
+      kern: r`Im Zähler ausmultiplizieren und zusammenfassen, den Nenner nicht ausmultiplizieren.`,
+      karten: ['vl14-quotient-einfuehrung'],
+    },
+    {
+      id: 'vl14-d04',
+      folien: '7 und Notizseite',
+      titel: r`Beispiel 2: die Ableitung von $\tan(x)$`,
+      folie: r`2) $f(x) = \tan(x)$`,
+      notizen: [
+        { t: r`$f(x) = \tan(x) = \frac{\sin(x)}{\cos(x)}$, Quotient`, w: r`Definition des Tangens aus VL 9.` },
+        { t: r`$g(x) = \sin(x)$, $g'(x) = \cos(x)$; $h(x) = \cos(x)$, $h'(x) = -\sin(x)$` },
+        { t: r`$\Rightarrow f'(x) = \frac{\cos(x) \cdot \cos(x) - \sin(x) \cdot (-\sin(x))}{(\cos(x))^2} = \frac{(\cos(x))^2 + (\sin(x))^2}{(\cos(x))^2}$`, w: r`Minus mal minus gibt plus.` },
+        { t: r`Weg 1 (trigonometrischer Pythagoras): $= \frac{1}{(\cos(x))^2}$`, w: r`$\sin^2(x) + \cos^2(x) = 1$: Der Punkt auf dem Einheitskreis hat Abstand 1 vom Ursprung.` },
+        { t: r`Weg 2: $= \frac{(\cos(x))^2}{(\cos(x))^2} + \frac{(\sin(x))^2}{(\cos(x))^2} = 1 + \left(\frac{\sin(x)}{\cos(x)}\right)^2 = 1 + (\tan(x))^2$`, w: r`Bruch aufteilen. Beide Ergebnisse sind gleich richtig.` },
+      ],
+      kern: r`$(\tan x)' = \frac{1}{\cos^2(x)} = 1 + \tan^2(x)$.`,
+      check: { frage: r`$(\tan x)'$ an der Stelle $x = 0$?`, antwort: r`$\frac{1}{\cos^2(0)} = 1$` },
+      karten: ['vl14-quotient-tan'],
+    },
+    {
+      id: 'vl14-d05',
+      folien: '7 und Notizseite',
+      titel: r`Beispiel 3: $\frac{x^2}{e^x}$`,
+      folie: r`3) $f(x) = \frac{x^2}{e^x}$`,
+      notizen: [
+        { t: r`Quotient: $g(x) = x^2$, $g'(x) = 2x$; $h(x) = e^x$, $h'(x) = e^x$` },
+        { t: r`$\Rightarrow f'(x) = \frac{2x \cdot e^x - e^x \cdot x^2}{(e^x)^2} = \frac{e^x \cdot (2x - x^2)}{(e^x)^2}$`, w: r`$e^x$ ausklammern. In den Notizen ist ein $e^x$ oben und das Quadrat unten durchgestrichen.` },
+        { t: r`$= \frac{2x - x^2}{e^x}$`, w: r`Kürzen: $\frac{e^x}{(e^x)^2} = \frac{1}{e^x}$.` },
+      ],
+      kern: r`Bei $e^x$ im Nenner immer $e^x$ im Zähler ausklammern und kürzen.`,
+      karten: ['vl14-quotient-exp'],
+    },
+    {
+      id: 'vl14-d06',
+      folien: '9–10',
+      titel: 'Überblick: Ableitungen und Ableitungsregeln',
+      folie: r`Folie 9: Ableitungen von $c$, $x$, $\frac{1}{x}$, $\sqrt{x}$, $e^x$, $a^x$, $\ln(x)$, $\log_a(x)$, $\sin$, $\cos$, $\tan$, $\arcsin$, $\arccos$, $\arctan$.
+
+Folie 10: Potenz-, Faktor-, Summen-, Ketten-, Produkt- und Quotientenregel.`,
+      kern: r`Alle Ableitungen aus VL 12 bis 14 auf zwei Folien. Ideal als Vorlage für das Formelblatt.`,
+      check: { frage: r`$\left(\frac{1}{x}\right)' = ?$ und $(\sqrt{x})' = ?$`, antwort: r`$-\frac{1}{x^2}$ und $\frac{1}{2\sqrt{x}}$` },
+      karten: ['vl14-ableitungen-tabelle', 'vl14-regeln-ueberblick'],
+    },
+    {
+      id: 'vl14-d07',
+      folien: '11 und Notizseiten',
+      titel: 'Vermischte Beispiele: Was ist es insgesamt?',
+      folie: r`1) $f(x) = \frac{e^{x^2}}{x^2 + 1}$ 2) $f(x) = \tan(x \cdot \ln(x))$ 3) $f(x) = \tan(x) \cdot \tan(\ln(x))$. Fertig gerechnet in Übungsblatt 7, Aufgabe 3.`,
+      notizen: [
+        { t: r`1) insgesamt Quotient: $g(x) = e^{x^2}$, $h(x) = x^2 + 1$. Bilden von $g'(x)$ mit der Kettenregel: $v(x) = x^2$, $u(z) = e^z$`, w: r`Zuletzt wird geteilt, also Quotient. Der Zähler ist selbst verkettet.` },
+        { t: r`2) insgesamt Verkettung: $v(x) = x \cdot \ln(x)$, $u(z) = \tan(z)$. Bilden von $v'(x)$ mit der Produktregel: $g(x) = x$, $h(x) = \ln(x)$`, w: r`Zuletzt wird $\tan$ angewendet, also Verkettung. Die innere Funktion ist ein Produkt.` },
+        { t: r`3) insgesamt Produkt: $g(x) = \tan(x)$, $h(x) = \tan(\ln(x))$. Bilden von $h'(x)$ mit der Kettenregel: $v(x) = \ln(x)$, $u(z) = \tan(z)$`, w: r`Zuletzt wird malgenommen, also Produkt. Der zweite Faktor ist verkettet.` },
+      ],
+      kern: r`Zuerst entscheiden, was die Funktion insgesamt ist (was zuletzt passiert), dann die Teile in Nebenrechnungen ableiten.`,
+      check: { frage: r`Was ist $\sin(x) \cdot e^{2x}$ insgesamt, und wo braucht man die Kettenregel?`, antwort: r`Insgesamt ein Produkt; die Kettenregel braucht man für $(e^{2x})' = 2e^{2x}$.` },
+      karten: ['vl14-strategie', 'vl14-strategie-mc', 'ue07-a3a', 'ue07-a3b', 'ue07-a3c'],
+    },
+    {
+      id: 'vl14-d08',
+      folien: '13–14',
+      titel: 'Zweite und n-te Ableitung',
+      folie: r`Ist $f$ differenzierbar und auch $f'$ differenzierbar, so heißt $f$ zweimal differenzierbar, und die Ableitung von $f'$ heißt zweite Ableitung $f''$. Allgemein: $n$-mal differenzierbar, $n$-te Ableitung $f^{(n)}$.`,
+      kern: r`Höhere Ableitungen: einfach immer weiter ableiten.`,
+      karten: ['vl14-zweite-ableitung'],
+    },
+    {
+      id: 'vl14-d09',
+      folien: '15 und Notizseite',
+      titel: r`Beispiele 1 und 2: Polynom und $\sin(x)$`,
+      folie: r`1) $f(x) = -3x^2 + 4x - 5$ 2) $f(x) = \sin(x)$`,
+      notizen: [
+        { t: r`1) $f'(x) = -6x + 4$, $\ f''(x) = -6$, $\ f'''(x) = 0$`, w: r`Mit jeder Ableitung sinkt der Grad um 1.` },
+        { t: r`$f^{(n)}(x) = 0$ für $n \ge 3$` },
+        { t: r`2) $f'(x) = \cos(x)$, $\ f''(x) = -\sin(x)$, $\ f'''(x) = -\cos(x)$, $\ f''''(x) = \sin(x)$` },
+        { t: r`Ab hier wiederholt es sich.`, w: r`Nach vier Ableitungen ist man wieder bei $\sin(x)$.` },
+      ],
+      kern: r`Polynome werden irgendwann 0, beim Sinus wiederholen sich die Ableitungen alle vier Schritte.`,
+      check: { frage: r`$f(x) = \sin(x)$: Was ist $f^{(5)}(x)$?`, antwort: r`$\cos(x)$, denn $f^{(4)} = \sin$.` },
+      karten: ['vl14-hoehere-beispiele'],
+    },
+    {
+      id: 'vl14-d10',
+      folien: '15 und Notizseite',
+      titel: r`Beispiel 3: $f''$ von $(x^2 + 1) \cdot e^x$`,
+      folie: r`3) $f(x) = (x^2 + 1) \cdot e^x$`,
+      notizen: [
+        { t: r`Produkt: $g(x) = x^2 + 1$, $g'(x) = 2x$; $h(x) = e^x$, $h'(x) = e^x$` },
+        { t: r`$\Rightarrow f'(x) = e^x \cdot 2x + (x^2 + 1) \cdot e^x = e^x \cdot (x^2 + 2x + 1)$`, w: r`Ausklammern, bevor man weiter ableitet.` },
+        { t: r`Wieder ein Produkt: $\tilde{g}(x) = e^x$, $\tilde{g}'(x) = e^x$; $\tilde{h}(x) = x^2 + 2x + 1$, $\tilde{h}'(x) = 2x + 2$`, w: r`Mit Schlange, weil es neue Funktionen sind.` },
+        { t: r`$\Rightarrow f''(x) = (x^2 + 2x + 1) \cdot e^x + (2x + 2) \cdot e^x = (x^2 + 2x + 1 + 2x + 2) \cdot e^x = (x^2 + 4x + 3) \cdot e^x$` },
+      ],
+      kern: r`Für $f''$ wird $f'$ abgeleitet. Vorher zusammenfassen macht den zweiten Schritt viel kürzer.`,
+      karten: ['vl14-hoehere-produkt', 'ue07-a4b'],
+    },
+    {
+      id: 'vl14-d11',
+      folien: '16',
+      titel: 'Bedeutung der zweiten Ableitung',
+      folie: r`$s(t)$: Weg in km nach $t$ Stunden, $s'(t_0)$: Momentangeschwindigkeit in km/h. Bedeutung und Einheit von $s''(t_0)$?`,
+      notizen: [
+        { t: r`Änderungsrate der Geschwindigkeit $=$ Beschleunigung in $\frac{\text{km/h}}{\text{h}} = \frac{\text{km}}{\text{h}^2}$`, w: r`Einheit der Ableitung: Einheit von $s'$ geteilt durch Einheit von $t$.` },
+      ],
+      kern: r`$f''$ beschreibt, wie sich die Steigung ändert. Beim Weg ist das die Beschleunigung.`,
+      karten: ['vl14-zweite-deutung'],
+    },
+  ],
+};
