@@ -26,9 +26,9 @@ Das Konzept steht in [KONZEPT.md](KONZEPT.md).
 | 4 | 7 Logarithmengleichungen, 8 Selbststudium: Winkel und Dreiecke | 4 Logarithmen, Winkel und Dreiecke |
 | 5 | 9 Sinus, Cosinus, Tangens, 10 Allgemeine Winkelfunktionen | 5 Periodische Funktionen und Sinusgleichungen |
 | 6 | 11 Cosinus-/Tangensgleichungen und Ableitungsbegriff, 12 Ableitungsregeln | 6 Winkelfunktionen und erste Ableitungen |
-| 7 | 13 Ableitung von Logarithmus- und Arkusfunktionen, Kettenregel, Produktregel | |
+| 7 | 13 Ableitung von Logarithmus- und Arkusfunktionen, Kettenregel, Produktregel, 14 Quotientenregel und höhere Ableitungen | 7 Ketten-, Produkt- und Quotientenregel |
 
-Insgesamt 268 Karten, davon 141 Rechenaufgaben, plus 88 Aufgaben im Schnelltraining „Methode erkennen“. Zu den Vorlesungen 1–7 und 9–13 gibt es den Durchgang mit den handschriftlichen Notizen (85 Abschnitte). Präsenzübungen 1 bis 5 sind bei den Übungsblättern eingetragen.
+Insgesamt 296 Karten, davon 161 Rechenaufgaben, plus 98 Aufgaben im Schnelltraining „Methode erkennen“. Zu den Vorlesungen 1–7 und 9–14 gibt es den Durchgang mit den handschriftlichen Notizen (96 Abschnitte). Präsenzübungen 1 bis 5 sind bei den Übungsblättern eingetragen.
 
 Bei jeder Aufgabe steht, woher die Lösung stammt: aus der offiziellen Lösung, aus der Vorlesung oder von Claude (dann noch nicht mit einer Musterlösung abgeglichen).
 

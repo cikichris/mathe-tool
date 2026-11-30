@@ -92,22 +92,33 @@ Supabase und das jsdelivr-CDN sind aus der Cloud-Sandbox meist nicht
 erreichbar. Login und Abgleich lassen sich dort nicht echt testen (bei
 Bedarf Supabase in Playwright nachbauen).
 
-## Aktueller Stand (24.11.2026)
+## Aktueller Stand (30.11.2026)
 
-- **Vorlesungen:** VL 1–13 als Karten (VL 8 war Selbststudium per Video).
-  „Vorlesung durchgehen“ für VL 1–7 und 9–13 (85 Abschnitte).
-- **Übungen:** Blatt 1–6 (Aufgaben + Ergebnisse), Präsenzübungen 1–5.
-  Blatt 6 wird am 24. und 27.11. besprochen. Noch keine `abgleich`-Einträge.
+- **Vorlesungen:** VL 1–14 als Karten (VL 8 war Selbststudium per Video).
+  „Vorlesung durchgehen“ für VL 1–7 und 9–14 (96 Abschnitte).
+  296 Karten, 98 Aufgaben im Schnelltraining.
+- **Übungen:** Blatt 1–7 (Aufgaben + Ergebnisse), Präsenzübungen 1–5.
+  Blatt 7 (Aufgabe 4 a–d, erste und zweite Ableitung, Lösung von Claude,
+  mit sympy nachgerechnet) wird am Di 01.12. besprochen (laut Blatt auch
+  Fr 04.12., der Nutzer geht dienstags). Noch keine `abgleich`-Einträge.
 - **Funktionen:** Abfrage mit Wiederholungsplan, Tagesmission, Lernserie mit
   Joker und Wochenziel, Klausurreife pro Thema, Fortschrittsseite,
   Meilensteine, Skyline mit Punkten und Extras, Übungsvorbereitung und
   Live-Modus, eigene Lösung mit Foto prüfen, Methode erkennen, Formelblatt
   mit Druck, Vorlesung durchgehen, Lernmodus (Pomodoro) mit Atemübung,
   Konto erstellen.
-- **Als Nächstes:** VL 14 (mit Notizen) kommt, danach Übungsblatt 7 und
-  weitere Vorlesungen. Woche 7 enthält bisher nur VL 13.
+- **Als Nächstes:** nach der Übung am 01.12. Fotos abgleichen (`abgleich`
+  bei `ue07-a4*`), dann VL 15 und Übungsblatt 8. Neue Schnelltraining-
+  Methoden seit VL 14: `abl-quotient`, `abl-umformen`.
 
 ## Vorgemerkte Ideen
+
+- **Übungsmodus verbessern** (dem Nutzer am 30.11. vorgeschlagen, noch nicht
+  entschieden): „Zwillingsaufgabe“ mit neuen Zahlen nach jeder
+  Besprechungsaufgabe; im Live-Modus „Weiß ich den nächsten Schritt?“ vor
+  dem Aufdecken; Fragenzettel (alle offenen Aufgaben und Notizen auf einer
+  Seite); Markierung „In der Übung anders gemacht“ plus Tafelfoto als
+  Vorlage für den `abgleich`.
 
 - **Klausurmodus**, sobald Altklausuren da sind: Aufgaben mit Zeitlimit,
   Punkten, ohne Tipps. Als Belohnung ein **Villenviertel** in der Skyline:
