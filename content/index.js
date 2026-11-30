@@ -9,6 +9,9 @@
 //       dann im Menüpunkt „Übung“.
 //       Lösungsschritte, die eine Formel oder Regel benutzen, bekommen
 //       q: Herkunft (Vorlesung und Folie bzw. „nicht auf den Folien“ mit Herleitung).
+//       Besprechungsaufgaben: jeder Schritt bekommt denk: kurzer Denkanstoß
+//       („Was kommt jetzt?“, ohne das Ergebnis zu verraten). Der Live-Modus
+//       zeigt ihn vor dem Aufdecken (Mitdenken); ohne denk wird q gezeigt.
 //       Nach der Übung: abgleich: { datum, status: 'bestaetigt' | 'abweichung' |
 //       'ergaenzt', text } an der Aufgabe eintragen (aus Fotos von Musterlösung
 //       und eigener Lösung, die im Chat geschickt werden).
