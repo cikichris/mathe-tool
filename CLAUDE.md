@@ -92,7 +92,7 @@ Supabase und das jsdelivr-CDN sind aus der Cloud-Sandbox meist nicht
 erreichbar. Login und Abgleich lassen sich dort nicht echt testen (bei
 Bedarf Supabase in Playwright nachbauen).
 
-## Aktueller Stand (30.11.2026)
+## Aktueller Stand (01.12.2026)
 
 - **Vorlesungen:** VL 1–14 als Karten (VL 8 war Selbststudium per Video).
   „Vorlesung durchgehen“ für VL 1–7 und 9–14 (96 Abschnitte).
@@ -108,7 +108,9 @@ Bedarf Supabase in Playwright nachbauen).
   Schalter pro Gerät in `localStorage`), eigene Lösung mit Foto prüfen, Methode erkennen, Formelblatt
   mit Druck, Vorlesung durchgehen, Lernmodus (Pomodoro) mit Atemübung,
   Konto erstellen.
-- **Neue Besprechungsaufgaben:** an jeden Schritt `denk` (Denkanstoß) hängen.
+- **Denkanstöße (`denk`):** an allen 161 Schritten der Besprechungs- und
+  Präsenzaufgaben von Blatt 1–7 (seit 01.12.). Neue Besprechungsaufgaben
+  bekommen sie immer gleich mit.
 - **Als Nächstes:** nach der Übung am 01.12. Fotos abgleichen (`abgleich`
   bei `ue07-a4*`), dann VL 15 und Übungsblatt 8. Neue Schnelltraining-
   Methoden seit VL 14: `abl-quotient`, `abl-umformen`.
