@@ -959,7 +959,7 @@ p > .part:first-child { margin-top: 0; }
   .skyline *, .skyline { animation: none !important; }
   .skyline .sk-firework { opacity: 1; transform: none; }
 }
-.sky-labels { display: grid; grid-template-columns: repeat(8, 1fr); padding: 0.35rem 0 0.45rem; font-size: 0.62rem; font-weight: 600; color: var(--muted); text-align: center; letter-spacing: -0.01em; }
+.sky-labels { display: grid; grid-template-columns: repeat(var(--towers, 8), 1fr); padding: 0.35rem 0 0.45rem; font-size: 0.58rem; font-weight: 600; color: var(--muted); text-align: center; letter-spacing: -0.01em; }
 .sky-labels span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 1px; }
 .sky-stats { margin-top: 0.8rem; }
 .sky-teaser { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.8rem; padding: 0.6rem 0.9rem 0.6rem 0.6rem; text-decoration: none; color: inherit; }

@@ -57,6 +57,11 @@ export const METHODEN = {
   'abl-log': "$(\\ln x)' = \\frac{1}{x}$ bzw. $\\frac{1}{\\ln(a)\\,x}$",
   'abl-quotient': "Quotientenregel $\\frac{g'h - gh'}{h^2}$",
   'abl-umformen': 'Erst umformen (Potenz- oder Logarithmengesetz), dann ableiten',
+  // Monotonie und Extrema
+  'mono-f1': "Nullstellen von $f'$, dann Vorzeichen von $f'$ in jedem Intervall",
+  'ext-f2': "$f'(x) = 0$ lösen, Kandidaten in $f''$ einsetzen",
+  'ext-vzw': "Vorzeichenwechsel von $f'$ mit Testwerten prüfen",
+  'ext-rand': 'Lokale Extrema und Randwerte vergleichen',
   // Dreiecke
   'dr-sin': 'Sinus: Gegenkathete durch Hypotenuse',
   'dr-cos': 'Cosinus: Ankathete durch Hypotenuse',
@@ -73,6 +78,7 @@ export const GRUPPEN = [
   { id: 'geraden', titel: 'Geraden', methoden: ['zweipunkte', 'parallel', 'gleichsetzen', 'ablesen', 'wert'] },
   { id: 'symmetrie', titel: 'Symmetrie', methoden: ['sym-allg', 'sym-gegen', 'sym-d'] },
   { id: 'ableitung', titel: 'Ableitungen', methoden: ['abl-potenz', 'abl-summe', 'abl-trig', 'abl-exp', 'abl-log', 'abl-kette', 'abl-produkt', 'abl-quotient', 'abl-umformen', 'abl-tangente', 'abl-sekante'] },
+  { id: 'extrema', titel: 'Monotonie und Extrema', methoden: ['mono-f1', 'ext-f2', 'ext-vzw', 'ext-rand'] },
   { id: 'dreieck', titel: 'Dreiecke', methoden: ['dr-sin', 'dr-cos', 'dr-tan', 'dr-pyth', 'dr-winkel'] },
 ];
 
@@ -284,6 +290,26 @@ export const AUFGABEN = [
     w: r`Zuletzt wird malgenommen: insgesamt Produkt. Für $\tan(\ln(x))$ in der Nebenrechnung die Kettenregel.`, q: r`VL 14, Folie 11` },
   { id: 'm-a28', g: 'ableitung', a: r`Leite $f(x) = \sin^2(x)$ ab.`, m: 'abl-kette', auch: ['abl-produkt'],
     w: r`$\sin^2(x) = (\sin x)^2$: außen $z^2$, innen $\sin(x)$. Als $\sin(x) \cdot \sin(x)$ ginge auch die Produktregel.`, q: r`Übung 7, Aufgabe 1 d` },
+
+  // ---------------- Monotonie und Extrema ----------------
+  { id: 'm-x01', g: 'extrema', a: r`In welchen Intervallen ist $f(x) = 2x^3 - 4x + 1$ monoton wachsend?`, m: 'mono-f1',
+    w: r`Monotonie hängt am Vorzeichen der Steigung: $f'(x) = 0$ liefert die Intervallgrenzen, ein Testwert pro Intervall das Vorzeichen.`, q: r`VL 15, Folien 5 und 6` },
+  { id: 'm-x02', g: 'extrema', a: r`Bestimme die lokalen Extrema von $f(x) = \frac{1}{4}x^4 + x^3 - 2x^2$.`, m: 'ext-f2', auch: ['ext-vzw'],
+    w: r`Standardweg: Kandidaten aus $f' = 0$, dann Vorzeichen von $f''$.`, q: r`VL 15, Folien 12 und 15` },
+  { id: 'm-x03', g: 'extrema', a: r`Bei $f(x) = x^4$ ist $f'(0) = 0$ und $f''(0) = 0$. Liegt ein Extremum vor?`, m: 'ext-vzw',
+    f: 'Wie entscheidest du das?',
+    w: r`$f''(x_0) = 0$ sagt nichts. Jetzt hilft nur der Vorzeichenwechsel von $f'$.`, q: r`VL 15, Folien 13 bis 15` },
+  { id: 'm-x04', g: 'extrema', a: r`Bestimme die globalen Extrema von $f(x) = 2x^3 - 9x^2 + 12x - 1$ auf $[0; 3]$.`, m: 'ext-rand',
+    w: r`Global auf einem abgeschlossenen Intervall: Die Ränder können die größten oder kleinsten Werte liefern.`, q: r`VL 15, Folien 20 und 21` },
+  { id: 'm-x05', g: 'extrema', a: r`Hat $f(x) = x^3$ bei $x = 0$ ein Extremum?`, m: 'ext-vzw',
+    f: 'Wie entscheidest du das?',
+    w: r`$f'(0) = 0$ und $f''(0) = 0$. $f'(x) = 3x^2$ ist links und rechts positiv: kein Vorzeichenwechsel, kein Extremum.`, q: r`VL 15, Folien 13 und 14` },
+  { id: 'm-x06', g: 'extrema', a: r`Bestimme die Hoch- und Tiefpunkte von $f(x) = x^3 - 3x$.`, m: 'ext-f2', auch: ['ext-vzw'],
+    w: r`$f'(x) = 3x^2 - 3 = 0$ gibt $x = \pm 1$, dann $f''(x) = 6x$ einsetzen. Am Ende die $y$-Werte ausrechnen.`, q: r`VL 15, Folie 12` },
+  { id: 'm-x07', g: 'extrema', a: r`Ist $f(x) = e^x + x$ auf ganz $\mathbb{R}$ monoton wachsend?`, m: 'mono-f1',
+    w: r`$f'(x) = e^x + 1 > 0$ für alle $x$: Es gibt gar keine Nullstelle von $f'$, also überall wachsend.`, q: r`VL 15, Folie 5` },
+  { id: 'm-x08', g: 'extrema', a: r`Wo hat $f(x) = x^2$ auf $[-1; 3]$ sein globales Maximum?`, m: 'ext-rand',
+    w: r`Im Inneren gibt es nur das Minimum bei 0. Das Maximum muss am Rand liegen: $f(-1) = 1$, $f(3) = 9$.`, q: r`VL 15, Folien 17 und 20` },
 
   // ---------------- Dreiecke ----------------
   { id: 'm-d01', g: 'dreieck', a: r`Dreieck mit $\gamma = 90^\circ$, $\alpha = 40^\circ$, $c = 5$ cm. Gesucht: $a$.`, m: 'dr-sin',

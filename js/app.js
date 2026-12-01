@@ -756,7 +756,7 @@ function skylineTowers() {
 }
 
 function skylineLabels(towers) {
-  return `<div class="sky-labels" aria-hidden="true">${towers.map((t) => `<span>${esc(t.kurz)}</span>`).join('')}</div>`;
+  return `<div class="sky-labels" style="--towers:${towers.length}" aria-hidden="true">${towers.map((t) => `<span>${esc(t.kurz)}</span>`).join('')}</div>`;
 }
 
 function skylineTeaser() {

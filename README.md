@@ -27,8 +27,9 @@ Das Konzept steht in [KONZEPT.md](KONZEPT.md).
 | 5 | 9 Sinus, Cosinus, Tangens, 10 Allgemeine Winkelfunktionen | 5 Periodische Funktionen und Sinusgleichungen |
 | 6 | 11 Cosinus-/Tangensgleichungen und Ableitungsbegriff, 12 Ableitungsregeln | 6 Winkelfunktionen und erste Ableitungen |
 | 7 | 13 Ableitung von Logarithmus- und Arkusfunktionen, Kettenregel, Produktregel, 14 Quotientenregel und höhere Ableitungen | 7 Ketten-, Produkt- und Quotientenregel |
+| 8 | 15 Monotonie und Extrema | |
 
-Insgesamt 304 Karten, davon 169 Rechenaufgaben, plus 98 Aufgaben im Schnelltraining „Methode erkennen“. Zu den Vorlesungen 1–7 und 9–14 gibt es den Durchgang mit den handschriftlichen Notizen (96 Abschnitte). Präsenzübungen 1 bis 7 sind bei den Übungsblättern eingetragen.
+Insgesamt 320 Karten, davon 173 Rechenaufgaben, plus 106 Aufgaben im Schnelltraining „Methode erkennen“. Zu den Vorlesungen 1–7 und 9–15 gibt es den Durchgang mit den handschriftlichen Notizen (105 Abschnitte). Präsenzübungen 1 bis 7 sind bei den Übungsblättern eingetragen.
 
 Bei jeder Aufgabe steht, woher die Lösung stammt: aus der offiziellen Lösung, aus der Vorlesung oder von Claude (dann noch nicht mit einer Musterlösung abgeglichen).
 
@@ -76,7 +77,7 @@ Die Datei `supabase/schema.sql` kann beliebig oft ausgeführt werden. Vorhandene
    - `formelblatt`-Einträge für das A4-Blatt ergänzen.
 3. **Übungsblatt:** `content/ueXX.js` mit allen Aufgaben. Aufgaben, die in der Übung besprochen werden, bekommen `teil: 'besprechung'` (Präsenzaufgaben `teil: 'praesenz'`) und `nr`, das Blatt bekommt `besprechung: [Daten]`. Jeder Schritt einer Besprechungsaufgabe bekommt einen Denkanstoß `denk` für das Mitdenken im Live-Modus. Sie erscheinen dann unter „Übung“ und im Live-Modus.
 4. Neue Einheiten in `content/index.js` in die passende Woche eintragen.
-5. Neue Themen (Feld `thema`) in `content/themen.js` einem Klausurthema zuordnen. Kommt ein ganz neues Klausurthema dazu, bekommt es dort einen Eintrag mit `kurz`; die Skyline (`js/skyline.js`, derzeit auf 8 Türme ausgelegt) muss dann angepasst werden.
+5. Neue Themen (Feld `thema`) in `content/themen.js` einem Klausurthema zuordnen. Kommt ein ganz neues Klausurthema dazu, bekommt es dort einen Eintrag mit `kurz`; die Skyline passt sich automatisch an (ein Turm pro Klausurthema, derzeit 9).
 6. Neue Aufgabentypen ins Schnelltraining `content/methoden.js` aufnehmen.
 7. Fotos aus der Übung: Lösungswege abgleichen (`abgleich`), Rückmeldungen zu eigenen Lösungen als `rueckmeldung` eintragen.
 8. Prüfen: `node tools/check-content.mjs` und `node --test tools/test.mjs`, dann im Browser durchklicken.
