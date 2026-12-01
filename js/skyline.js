@@ -44,7 +44,6 @@ export const floorsFor = (points) => Math.floor(Math.max(0, points) / PUNKTE_PRO
 const W = 400;
 const H = 260;
 const GROUND = 204;
-const SLOT = W / 8;
 const TOP_SPACE = 34;
 
 /** Fester Zufallswert je Fenster, damit die Lichter nicht springen. */
@@ -110,8 +109,12 @@ export function skylineSVG(towers, items, opts = {}) {
   // Türme
   let tallest = null;
   let smallest = null;
+  // Breite pro Turm richtet sich nach der Zahl der Klausurthemen
+  const n = Math.max(1, towers.length);
+  const SLOT = W / n;
+  const shrink = Math.min(1, 8 / n);
   towers.forEach((t, i) => {
-    const w = [30, 32, 26, 30, 32, 28, 30, 28][i % 8];
+    const w = r1([30, 32, 26, 30, 32, 28, 30, 28][i % 8] * shrink);
     const x = r1(i * SLOT + (SLOT - w) / 2);
     const bodyH = t.floors * floorPx;
     const top = r1(GROUND - bodyH);
@@ -168,7 +171,7 @@ export function skylineSVG(towers, items, opts = {}) {
     parts.push(`<line class="sk-rail" x1="0" y1="${GROUND + 0.5}" x2="${W}" y2="${GROUND + 0.5}"/><g class="sk-tram"><rect class="sk-tram-body" x="0" y="${GROUND - 9}" width="34" height="8.5" rx="2"/>${[3, 10, 17, 24].map((wx) => `<rect class="sk-tram-win" x="${wx}" y="${GROUND - 7.5}" width="5" height="3"/>`).join('')}<line class="sk-mast" x1="17" y1="${GROUND - 9}" x2="22" y2="${GROUND - 15}"/></g>`);
   }
   if (has('baeume')) {
-    for (let i = 1; i < 8; i += 1) parts.push(tree(i * SLOT, GROUND, i % 2 ? 1 : 0.8));
+    for (let i = 1; i < n; i += 1) parts.push(tree(i * SLOT, GROUND, i % 2 ? 1 : 0.8));
   }
   if (has('park') && !opts.mini) {
     parts.push(`<rect class="sk-grass" x="0" y="${GROUND + 2}" width="${W}" height="9"/>`);

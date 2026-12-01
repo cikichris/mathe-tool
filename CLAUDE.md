@@ -59,14 +59,14 @@ erklären und bei jedem Rechenschritt zeigen, woher die Formel kommt
   `js/store.js` (Lernstand), `js/srs.js` (Wiederholungsplan),
   `js/streak.js` (Serie, Joker, Wochenziel), `js/progress.js`
   (Klausurreife, Meilensteine), `js/skyline.js` (Punkte und Skyline,
-  derzeit 8 Türme), `js/fokus.js` + `js/atmen.js` (Lernmodus, Atemübung),
+  ein Turm pro Klausurthema, derzeit 9), `js/fokus.js` + `js/atmen.js` (Lernmodus, Atemübung),
   `js/plot.js` (Funktionsgraphen als SVG), `js/render.js` (Formeln).
 - Lerninhalte in `content/`:
   - `vlXX.js`, `ueXX.js`: Karten (Felder siehe Kommentar in
     `content/index.js`), Wochen in `content/index.js`
   - `durchgang/vlXX.js`: „Vorlesung durchgehen“ mit den handschriftlichen
     Notizen, Folie für Folie
-  - `themen.js`: Zuordnung der Themen zu den 8 Klausurthemen
+  - `themen.js`: Zuordnung der Themen zu den 9 Klausurthemen
   - `methoden.js`: Schnelltraining „Methode erkennen“
 - Formeln immer in `String.raw`-Strings (`r\`...\``), sonst gehen Backslashes
   verloren. `id`s von Karten und Abschnitten nie ändern (Lernstand hängt dran).
@@ -92,11 +92,14 @@ Supabase und das jsdelivr-CDN sind aus der Cloud-Sandbox meist nicht
 erreichbar. Login und Abgleich lassen sich dort nicht echt testen (bei
 Bedarf Supabase in Playwright nachbauen).
 
-## Aktueller Stand (01.12.2026)
+## Aktueller Stand (02.12.2026)
 
-- **Vorlesungen:** VL 1–14 als Karten (VL 8 war Selbststudium per Video).
-  „Vorlesung durchgehen“ für VL 1–7 und 9–14 (96 Abschnitte).
-  304 Karten, 98 Aufgaben im Schnelltraining.
+- **Vorlesungen:** VL 1–15 als Karten (VL 8 war Selbststudium per Video).
+  „Vorlesung durchgehen“ für VL 1–7 und 9–15 (105 Abschnitte).
+  320 Karten, 106 Aufgaben im Schnelltraining.
+- **Klausurthemen:** 9; neu seit VL 15 „Monotonie und Extrema“
+  (`kurvendiskussion`, Themen `Monotonie`, `Extrema`), Schnelltraining-Gruppe
+  `extrema`. Woche 8 enthält bisher nur VL 15.
 - **Übungen:** Blatt 1–7 (Aufgaben + Ergebnisse), Präsenzübungen 1–7
   (6: Wassermenge, bei `ue06-p1*`; 7: nur Aufgabe 1 a–e vom Foto der Folie,
   bei `ue07-p1*`; beide von Claude gelöst und mit sympy nachgerechnet).
@@ -113,8 +116,8 @@ Bedarf Supabase in Playwright nachbauen).
 - **Denkanstöße (`denk`):** an allen 191 Schritten der Besprechungs- und
   Präsenzaufgaben von Blatt 1–7 (seit 01.12.). Neue Besprechungsaufgaben
   bekommen sie immer gleich mit.
-- **Als Nächstes:** nach der Übung am 01.12. Fotos abgleichen (`abgleich`
-  bei `ue07-a4*`), dann VL 15 und Übungsblatt 8. Neue Schnelltraining-
+- **Als Nächstes:** VL 16 (der Nutzer schickt sie mit Notizen), Übungsblatt 8,
+  Fotos aus der Übung am 01.12. abgleichen (`abgleich` bei `ue07-a4*`, `ue07-p1*`). Neue Schnelltraining-
   Methoden seit VL 14: `abl-quotient`, `abl-umformen`.
 
 ## Vorgemerkte Ideen
@@ -130,7 +133,7 @@ Bedarf Supabase in Playwright nachbauen).
   eine Villa pro Übungsklausur, jede Aufgabe ein Bauteil, die Punktzahl
   bestimmt die Ausstattung. Bis dahin evtl. Mini-Klausur aus vorhandenen
   Aufgaben.
-- Kommen neue Klausurthemen dazu (z. B. Kurvendiskussion, Integrale): in
-  `content/themen.js` eintragen und die Skyline auf mehr Türme erweitern.
+- Kommen neue Klausurthemen dazu (z. B. Integrale): in `content/themen.js`
+  eintragen; die Skyline bekommt automatisch einen Turm mehr.
 - Aufgaben mit neuen Zahlen, Fehlertagebuch aus „Fehlt/falsch“ beim Prüfen
   eigener Lösungen, Export des Lernstands als Datei.

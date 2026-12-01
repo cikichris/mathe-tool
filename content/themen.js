@@ -57,6 +57,12 @@ export const THEMEN = [
     titel: 'Ableitungen',
     themen: ['Ableitung', 'Ableitungsregeln'],
   },
+  {
+    id: 'kurvendiskussion',
+    kurz: 'Extrema',
+    titel: 'Monotonie und Extrema',
+    themen: ['Monotonie', 'Extrema'],
+  },
 ];
 
 /** Karten mit diesen Themen gehören zu keinem Klausurthema (z. B. Klausurregeln). */
