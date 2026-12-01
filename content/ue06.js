@@ -1,4 +1,4 @@
-// Übungsblatt 6 (Besprechung 24./27.11.2026): Winkelfunktionen, gedämpfte Schwingung, Ableitungen
+// Übungsblatt 6 (Besprechung 24./27.11.2026): Winkelfunktionen, gedämpfte Schwingung, Ableitungen; Präsenzübung 06
 const r = String.raw;
 
 const COSGL = r`VL 11, Folie 4: $\cos(x) = a \Rightarrow x_{1,k} = \arccos(a) + k \cdot 2\pi,\ x_{2,k} = -\arccos(a) + k \cdot 2\pi$`;
@@ -21,7 +21,7 @@ export default {
   datum: '2026-11-24',
   besprechung: ['2026-11-24', '2026-11-27'],
   titel: 'Winkelfunktionen und erste Ableitungen',
-  ueberblick: r`Aufgaben 1 bis 5 mit den offiziellen Lösungen aus campUAS. Die Aufgaben 6 und 7 (Besprechung in der Übung) sind von Claude gelöst.`,
+  ueberblick: r`Aufgaben 1 bis 5 mit den offiziellen Lösungen aus campUAS. Die Aufgaben 6 und 7 (Besprechung in der Übung) und die Präsenzübung 06 (Wassermenge im Sammelbecken) sind von Claude gelöst und nachgerechnet.`,
 
   karten: [
     // ---------------- Aufgabe 1 ----------------
@@ -395,6 +395,72 @@ b) $f(x) = 2\sin(x) + \pi$ $\quad$ c) $s(t) = \dfrac{1}{2}at^2$ $\quad$ d) $f(x)
         r`d) Potenzregel anwenden: $x \cdot 2^{x-1}$ ist falsch.`,
         r`c) nach $a$ statt nach $t$ ableiten.`,
       ],
+    },
+    // ---------------- Präsenzübung 06 (24.11.2026) ----------------
+    {
+      id: 'ue06-p1a',
+      typ: 'aufgabe',
+      teil: 'praesenz',
+      nr: 'P1 a)',
+      thema: 'Nullstellen',
+      quelle: 'Präsenzübung 06, Aufgabe 1 a',
+      herkunft: 'claude',
+      rezept: 'vl04-substitution-rezept',
+      frage: r`$f: [0; 14] \to \mathbb{R},\ f(t) = -\dfrac{1}{4}t^4 + 32t^2 + 4976$ ist die Wassermenge in Litern in einem Sammelbecken, $t$ in Stunden seit 0 Uhr.
+a) Zu welchem Zeitpunkt befinden sich 6000 Liter im Becken?`,
+      tipps: [r`$f(t) = 6000$ setzen und alles auf eine Seite bringen.`, r`Nur gerade Potenzen: Substitution $z = t^2$.`, r`Die quadratische Gleichung hat eine doppelte Lösung. Und $t$ muss in $[0; 14]$ liegen.`],
+      schritte: [
+        { denk: r`Was ist gesucht: $f(t)$ oder $t$? Welche Gleichung stellst du auf?`, t: r`$-\dfrac{1}{4}t^4 + 32t^2 + 4976 = 6000 \Leftrightarrow -\dfrac{1}{4}t^4 + 32t^2 - 1024 = 0$`, w: r`Gesucht ist die Zeit, gegeben die Wassermenge. Also $f(t) = 6000$ und $6000$ abziehen.` },
+        { denk: r`Der Vorfaktor $-\frac{1}{4}$ stört. Womit multiplizierst du?`, t: r`$\Leftrightarrow t^4 - 128t^2 + 4096 = 0 \quad (\,\cdot (-4)\,)$`, w: r`Normieren: Vor $t^4$ soll eine 1 stehen.` },
+        { denk: r`Nur gerade Potenzen $t^4$ und $t^2$. Welche Substitution?`, t: r`$z = t^2$: $\quad z^2 - 128z + 4096 = 0$`, q: r`VL 4, Folie 5: Substitution $z = x^2$ bei Gleichungen mit nur geraden Potenzen.` },
+        { denk: r`$pq$-Formel. Schau genau auf den Term unter der Wurzel.`, t: r`$z_{1/2} = 64 \pm \sqrt{64^2 - 4096} = 64 \pm \sqrt{0} = 64$`, w: r`$64^2 = 4096$: Die Wurzel ist 0, es gibt nur eine (doppelte) Lösung.`, q: r`VL 3, Folie 13 ($pq$-Formel): $x_{1/2} = -\frac{p}{2} \pm \sqrt{\left(\frac{p}{2}\right)^2 - q}$` },
+        { denk: r`Rücksubstitution $t^2 = z$. Welche Lösungen sind im Sachzusammenhang erlaubt?`, t: r`$t^2 = 64 \Leftrightarrow t = 8 \lor t = -8$; nur $t = 8 \in [0; 14]$`, w: r`Negative Zeiten liegen nicht im Definitionsbereich $[0; 14]$.` },
+        { denk: r`Antwortsatz: Was bedeutet $t = 8$?`, t: r`Um **8 Uhr** befinden sich 6000 Liter im Becken.`, w: r`Probe: $f(8) = -\frac{1}{4} \cdot 4096 + 32 \cdot 64 + 4976 = -1024 + 2048 + 4976 = 6000$ ✓` },
+      ],
+      ergebnis: r`$t = 8$, also um 8 Uhr`,
+      fehler: [r`Die Lösung $t = -8$ stehen lassen: Sie liegt nicht in $[0; 14]$.`, r`Beim Multiplizieren mit $-4$ ein Vorzeichen nicht mitdrehen.`],
+    },
+    {
+      id: 'ue06-p1b',
+      typ: 'aufgabe',
+      teil: 'praesenz',
+      nr: 'P1 b)',
+      thema: 'Ableitung',
+      quelle: 'Präsenzübung 06, Aufgabe 1 b',
+      herkunft: 'claude',
+      rezept: 'vl11-sekante',
+      frage: r`Wassermenge $f(t) = -\dfrac{1}{4}t^4 + 32t^2 + 4976$ (Liter, $t$ in Stunden seit 0 Uhr).
+b) Berechne die durchschnittliche Zufluss- bzw. Abflussgeschwindigkeit zwischen 10 Uhr und 14 Uhr.`,
+      tipps: [r`„Durchschnittlich zwischen zwei Zeitpunkten“ heißt Sekantensteigung.`, r`$f(10)$ und $f(14)$ ausrechnen, Differenz durch 4 Stunden.`],
+      schritte: [
+        { denk: r`„Durchschnittlich zwischen zwei Zeitpunkten“: Welche Formel passt?`, t: r`Mittlere Änderungsrate: $\dfrac{f(14) - f(10)}{14 - 10}$`, q: r`VL 11, Folie 13 (Sekantensteigung): $m = \frac{f(x_2) - f(x_1)}{x_2 - x_1}$` },
+        { denk: r`Die beiden Funktionswerte ausrechnen. Tipp: $10^4$ und $14^4 = 196^2$.`, t: r`$f(10) = -2500 + 3200 + 4976 = 5676$; $\ f(14) = -9604 + 6272 + 4976 = 1644$`, w: r`$\frac{1}{4} \cdot 10\,000 = 2500$, $32 \cdot 100 = 3200$; $\ \frac{1}{4} \cdot 38\,416 = 9604$, $32 \cdot 196 = 6272$.` },
+        { denk: r`Einsetzen. Was bedeutet das Vorzeichen?`, t: r`$\dfrac{1644 - 5676}{4} = \dfrac{-4032}{4} = -1008$ Liter pro Stunde`, w: r`Negativ: Es fließt Wasser ab.` },
+        { denk: r`Antwortsatz mit Einheit.`, t: r`Zwischen 10 und 14 Uhr fließen im Durchschnitt **1008 Liter pro Stunde ab**.` },
+      ],
+      ergebnis: r`$-1008\ \frac{\text{l}}{\text{h}}$: durchschnittlich 1008 Liter pro Stunde Abfluss`,
+      fehler: [r`Durch $14 - 10 = 4$ teilen vergessen.`, r`Die Ableitung benutzen: Gefragt ist der Durchschnitt, nicht ein Zeitpunkt.`],
+    },
+    {
+      id: 'ue06-p1c',
+      typ: 'aufgabe',
+      teil: 'praesenz',
+      nr: 'P1 c)',
+      thema: 'Ableitung',
+      quelle: 'Präsenzübung 06, Aufgabe 1 c',
+      herkunft: 'claude',
+      rezept: 'vl12-aenderungsraten',
+      frage: r`Wassermenge $f(t) = -\dfrac{1}{4}t^4 + 32t^2 + 4976$ (Liter, $t$ in Stunden seit 0 Uhr).
+c) Berechne die Zufluss- bzw. Abflussgeschwindigkeit um 10 Uhr.`,
+      tipps: [r`„Um 10 Uhr“ ist ein Zeitpunkt: lokale Änderungsrate, also $f'(10)$.`],
+      schritte: [
+        { denk: r`Ein einzelner Zeitpunkt statt eines Zeitraums: Was rechnest du?`, t: r`Momentane Änderungsrate: $f'(10)$`, q: r`VL 12, Folie 7: Die lokale Änderungsrate an der Stelle $x_0$ ist $f'(x_0)$.` },
+        { denk: r`$f$ ableiten: Potenz-, Faktor- und Summenregel.`, t: r`$f'(t) = -\dfrac{1}{4} \cdot 4t^3 + 32 \cdot 2t + 0 = -t^3 + 64t$`, q: r`VL 12, Folien 11, 13 und 14: Potenz-, Faktor- und Summenregel.` },
+        { denk: r`$t = 10$ einsetzen. Vorzeichen deuten.`, t: r`$f'(10) = -1000 + 640 = -360$ Liter pro Stunde`, w: r`Negativ: Um 10 Uhr fließt Wasser ab.` },
+        { denk: r`Antwortsatz mit Einheit.`, t: r`Um 10 Uhr fließen **360 Liter pro Stunde ab**.`, w: r`Vergleich mit b): Im Schnitt fließt zwischen 10 und 14 Uhr mehr ab (1008 l/h). Der Abfluss wird also stärker.` },
+      ],
+      ergebnis: r`$f'(10) = -360\ \frac{\text{l}}{\text{h}}$: 360 Liter pro Stunde Abfluss`,
+      fehler: [r`$f(10)$ statt $f'(10)$ ausrechnen: Das ist die Wassermenge, nicht die Geschwindigkeit.`],
     },
   ],
 

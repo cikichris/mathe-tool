@@ -96,8 +96,10 @@ Bedarf Supabase in Playwright nachbauen).
 
 - **Vorlesungen:** VL 1–14 als Karten (VL 8 war Selbststudium per Video).
   „Vorlesung durchgehen“ für VL 1–7 und 9–14 (96 Abschnitte).
-  296 Karten, 98 Aufgaben im Schnelltraining.
-- **Übungen:** Blatt 1–7 (Aufgaben + Ergebnisse), Präsenzübungen 1–5.
+  304 Karten, 98 Aufgaben im Schnelltraining.
+- **Übungen:** Blatt 1–7 (Aufgaben + Ergebnisse), Präsenzübungen 1–7
+  (6: Wassermenge, bei `ue06-p1*`; 7: nur Aufgabe 1 a–e vom Foto der Folie,
+  bei `ue07-p1*`; beide von Claude gelöst und mit sympy nachgerechnet).
   Blatt 7 (Aufgabe 4 a–d, erste und zweite Ableitung, Lösung von Claude,
   mit sympy nachgerechnet) wird am Di 01.12. besprochen (laut Blatt auch
   Fr 04.12., der Nutzer geht dienstags). Noch keine `abgleich`-Einträge.
@@ -108,7 +110,7 @@ Bedarf Supabase in Playwright nachbauen).
   Schalter pro Gerät in `localStorage`), eigene Lösung mit Foto prüfen, Methode erkennen, Formelblatt
   mit Druck, Vorlesung durchgehen, Lernmodus (Pomodoro) mit Atemübung,
   Konto erstellen.
-- **Denkanstöße (`denk`):** an allen 161 Schritten der Besprechungs- und
+- **Denkanstöße (`denk`):** an allen 191 Schritten der Besprechungs- und
   Präsenzaufgaben von Blatt 1–7 (seit 01.12.). Neue Besprechungsaufgaben
   bekommen sie immer gleich mit.
 - **Als Nächstes:** nach der Übung am 01.12. Fotos abgleichen (`abgleich`
