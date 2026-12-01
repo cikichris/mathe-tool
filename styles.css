@@ -1088,6 +1088,11 @@ p > .part:first-child { margin-top: 0; }
 .plan-ok { font-weight: 700; color: var(--good); }
 .plan-compare { padding-top: 0.6rem; border-top: 1px solid var(--line); }
 .plan-facts { padding-left: 1.2rem; }
+.plan-label { margin-top: 0.9rem; font-weight: 700; font-size: 0.9rem; }
+.plan-auto { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.7rem 0.8rem; border-radius: 10px; background: var(--surface-2); cursor: pointer; }
+.plan-auto input { margin-top: 0.25rem; width: 1.15rem; height: 1.15rem; flex: none; accent-color: var(--accent); }
+.plan-auto > span { display: flex; flex-direction: column; gap: 0.15rem; }
+.form .plan-auto { flex-direction: row; }
 .plan-facts li + li { margin-top: 0.45rem; }
 
 /* ---------- Durchpauken ---------- */

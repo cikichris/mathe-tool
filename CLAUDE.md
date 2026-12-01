@@ -115,7 +115,10 @@ Bedarf Supabase in Playwright nachbauen).
   mit Druck, Vorlesung durchgehen, Lernmodus (Pomodoro) mit Atemübung,
   Konto erstellen, **Lernplan** (`#/plan`, `js/plan.js`: simuliert den
   Wiederholungsplan, empfiehlt neue Karten pro Tag für `settings.zielDatum`,
-  Standard 31.12.; Vorlesungszeiten für die Schätzung kommender Karten in
+  Standard 31.12.; rechnet mit `settings.weekGoal` Lerntagen pro Woche, an den
+  übrigen Tagen wird in der Simulation nicht gelernt; Schalter
+  `settings.autoPlan` setzt die neuen Karten pro Tag automatisch auf die
+  Empfehlung, höchstens 40, über `newPerDayNow()`; Vorlesungszeiten für die Schätzung kommender Karten in
   `content/index.js` → `VORLESUNGSZEIT`), **Durchpauken** (`#/pauken/<thema>`:
   ein Klausurthema am Stück ohne Tageslimit, Modus `pauken`).
 - **Denkanstöße (`denk`):** an allen 191 Schritten der Besprechungs- und
