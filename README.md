@@ -28,7 +28,7 @@ Das Konzept steht in [KONZEPT.md](KONZEPT.md).
 | 6 | 11 Cosinus-/Tangensgleichungen und Ableitungsbegriff, 12 Ableitungsregeln | 6 Winkelfunktionen und erste Ableitungen |
 | 7 | 13 Ableitung von Logarithmus- und Arkusfunktionen, Kettenregel, Produktregel, 14 Quotientenregel und höhere Ableitungen | 7 Ketten-, Produkt- und Quotientenregel |
 
-Insgesamt 296 Karten, davon 161 Rechenaufgaben, plus 98 Aufgaben im Schnelltraining „Methode erkennen“. Zu den Vorlesungen 1–7 und 9–14 gibt es den Durchgang mit den handschriftlichen Notizen (96 Abschnitte). Präsenzübungen 1 bis 5 sind bei den Übungsblättern eingetragen.
+Insgesamt 304 Karten, davon 169 Rechenaufgaben, plus 98 Aufgaben im Schnelltraining „Methode erkennen“. Zu den Vorlesungen 1–7 und 9–14 gibt es den Durchgang mit den handschriftlichen Notizen (96 Abschnitte). Präsenzübungen 1 bis 7 sind bei den Übungsblättern eingetragen.
 
 Bei jeder Aufgabe steht, woher die Lösung stammt: aus der offiziellen Lösung, aus der Vorlesung oder von Claude (dann noch nicht mit einer Musterlösung abgeglichen).
 
