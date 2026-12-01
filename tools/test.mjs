@@ -433,3 +433,27 @@ test('Lernplan: Empfehlung, kommende Karten, Puffer und zu späte Karten', async
   const d = P.allSafeDate({ states: Array(20).fill(null), today, perDay: 10, limit: '2027-02-01' });
   assert.ok(d && d > today && d < '2026-12-20');
 });
+
+test('Lernplan: weniger Lerntage pro Woche brauchen mehr neue Karten pro Lerntag', async () => {
+  const P = await import('../js/plan.js');
+  const today = '2026-12-02'; // Mittwoch, laut Muster bei 5 Tagen frei, zählt aber als Lerntag
+  assert.equal(P.isLearnDay(today, 5, today), true);
+  assert.equal(P.isLearnDay('2026-12-09', 5, today), false); // Mittwoch eine Woche später
+  assert.equal(P.isLearnDay('2026-12-06', 5, today), false); // Sonntag
+  assert.equal(P.isLearnDay('2026-12-07', 5, today), true); // Montag
+  // genau 5 Lerntage in jeder vollen Woche
+  let n = 0;
+  for (let d = '2026-12-07'; d <= '2026-12-13'; d = addDays(d, 1)) if (P.isLearnDay(d, 5, today)) n += 1;
+  assert.equal(n, 5);
+
+  const states = Array(150).fill(null);
+  const r7 = P.recommend({ states, today, target: '2027-01-06', daysPerWeek: 7 });
+  const r5 = P.recommend({ states, today, target: '2027-01-06', daysPerWeek: 5 });
+  assert.ok(r5.perDay > r7.perDay);
+  // an freien Tagen wird nichts gelernt
+  assert.ok(r5.sim.loads.filter((l) => l.frei).every((l) => l.reviews === 0 && l.fresh === 0));
+  // mit 5-Tage-Empfehlung an 7 Tagen lernen: Ziel wird früher erreicht
+  const d5 = P.allSafeDate({ states, today, perDay: r5.perDay, daysPerWeek: 5, limit: '2027-03-01' });
+  const d7 = P.allSafeDate({ states, today, perDay: r5.perDay, daysPerWeek: 7, limit: '2027-03-01' });
+  assert.ok(d7 < d5);
+});

@@ -91,7 +91,7 @@ function todayPlan() {
     .filter((c) => isDue(store.cardState(c.id), today))
     .sort((a, b) => store.cardState(a.id).due.localeCompare(store.cardState(b.id).due));
   const fresh = cards.filter((c) => isNew(store.cardState(c.id)));
-  const left = Math.max(0, (store.settings().newPerDay || 0) - store.newCardsToday(today));
+  const left = Math.max(0, newPerDayNow() - store.newCardsToday(today));
   return { due, fresh: fresh.slice(0, left), freshTotal: fresh.length };
 }
 
@@ -889,7 +889,7 @@ function heatmap(st) {
 function forecastLine() {
   const today = dateStr();
   const fresh = cards.filter((c) => isNew(stateOf(c.id))).length;
-  const per = store.settings().newPerDay || 0;
+  const per = newPerDayNow();
   if (!fresh) return 'Du hast jede Karte schon einmal gelernt.';
   if (!per) return `Noch ${plural(fresh, 'Karte', 'Karten')} nie gelernt. Neue Karten pro Tag stehen auf 0.`;
   const until = addDays(today, Math.ceil(fresh / per) - 1);
@@ -910,14 +910,29 @@ function zielDatum() {
 
 let planCache = null;
 
+/** Höchstens so viele neue Karten pro Tag stellt die Automatik ein. */
+const AUTO_MAX = 40;
+
+/** Lerntage pro Woche, mit denen der Lernplan rechnet (= Wochenziel der Lernserie). */
+const lerntage = () => store.settings().weekGoal || DEFAULT_WEEK_GOAL;
+
+/** Neue Karten pro Tag, die heute gelten: eingestellt oder automatisch aus dem Lernplan. */
+function newPerDayNow() {
+  const s = store.settings();
+  if (!s.autoPlan) return s.newPerDay || 0;
+  return planCalc().eff;
+}
+
 /** Rechnet den Lernplan (zwischengespeichert, solange sich nichts ändert). */
 function planCalc() {
   const today = dateStr();
   const target = zielDatum();
-  const per = store.settings().newPerDay || 0;
+  const set = store.settings();
+  const auto = Boolean(set.autoPlan);
+  const days = lerntage();
   const newToday = store.newCardsToday(today);
   const states = cards.map((c) => stateOf(c.id));
-  const key = JSON.stringify([today, target, per, newToday, store.settings().examDate, states.map((s) => (s ? `${s.due}|${s.ivl}` : ''))]);
+  const key = JSON.stringify([today, target, set.newPerDay, auto, days, newToday, set.examDate, states.map((s) => (s ? `${s.due}|${s.ivl}` : ''))]);
   if (planCache?.key === key) return planCache.value;
 
   const lastWeek = weeks[weeks.length - 1];
@@ -925,14 +940,19 @@ function planCalc() {
   const thisWeek = lastWeek ? lastWeek.einheiten.reduce((n, u) => n + u.karten.length, 0) : 0;
   const upcoming = upcomingCards({ today, phases: VORLESUNGSZEIT, perWeek, thisWeek });
   const maxIvl = (d) => store.maxInterval(d);
-  const rec = recommend({ states, today, target, newToday, upcoming, maxIvl, currentPerDay: per });
-  const limit = store.settings().examDate || addDays(today, 120);
+  const set0 = set.newPerDay || 0;
+  const rec = recommend({ states, today, target, newToday, upcoming, maxIvl, currentPerDay: set0, daysPerWeek: days });
+  const passed = daysBetween(today, target) < 0;
+  // Automatik: Empfehlung (gedeckelt). Ist das Ziel vorbei, gilt die eigene Einstellung.
+  const eff = auto && !passed && rec.perDay !== null ? Math.min(AUTO_MAX, rec.perDay) : set0;
+  const per = auto ? eff : set0;
+  const limit = set.examDate || addDays(today, 120);
   const value = {
-    today, target, per, perWeek, upcoming, rec,
-    upcomingTotal: upcoming.reduce((n, u) => n + u.n, 0),
+    today, target, per, eff, auto, days, perWeek, upcoming, rec,
+    upcomingTotal: upcoming.filter((u) => u.date <= target).reduce((n, u) => n + u.n, 0),
     offen: cards.filter((c) => stage(stateOf(c.id)) !== 'sicher').length,
     load: loadStats(rec.sim.loads),
-    safeWithCurrent: allSafeDate({ states, today, perDay: per, newToday, upcoming, maxIvl, limit }),
+    safeWithCurrent: allSafeDate({ states, today, perDay: per, newToday, upcoming, maxIvl, limit, daysPerWeek: days }),
     lastUseful: addDays(target, -(PUFFER + FRUEHESTENS_SICHER)),
   };
   planCache = { key, value };
@@ -943,7 +963,7 @@ function planTeaser() {
   const p = planCalc();
   if (daysBetween(p.today, p.target) < 0) return '';
   const rec = p.rec.perDay;
-  if (rec === null || rec <= p.per) return '';
+  if (p.auto || rec === null || rec <= p.per) return '';
   return `<a class="panel prep-teaser plan-teaser" href="#/plan">
     <span><strong>📅 Lernplan bis ${shortDate(p.target)}</strong><span class="muted"> · Empfohlen ${rec} neue Karten pro Tag, eingestellt sind ${p.per}</span></span>
     <span class="prep-teaser-go" aria-hidden="true">›</span>
@@ -964,15 +984,22 @@ function renderPlan() {
   } else {
     const cur = rec.current;
     const curPct = cur.counted ? Math.round((cur.safe / cur.counted) * 100) : 100;
-    const apply = rec.perDay !== null && rec.perDay !== p.per
-      ? `<button class="btn btn-primary btn-wide" data-action="plan-apply" data-n="${rec.perDay}">${rec.perDay} neue Karten pro Tag übernehmen</button>`
-      : '<p class="plan-ok">✓ Deine Einstellung passt zum Ziel.</p>';
-    result = `<div class="plan-big"><strong>${rec.perDay ?? '–'}</strong><span>neue Karten pro Tag${rec.reachable ? '' : ' (Höchstwert)'}</span></div>
+    let apply;
+    if (p.auto) {
+      apply = `<p class="plan-ok">✓ Automatisch: Heute gelten ${p.eff} neue Karten.${rec.perDay > AUTO_MAX ? ` (Die Automatik geht höchstens bis ${AUTO_MAX}.)` : ''} Die Zahl passt sich jeden Tag an.</p>`;
+    } else {
+      apply = rec.perDay !== null && rec.perDay !== p.per
+        ? `<button class="btn btn-primary btn-wide" data-action="plan-apply" data-n="${rec.perDay}">${rec.perDay} neue Karten pro Tag übernehmen</button>`
+        : '<p class="plan-ok">✓ Deine Einstellung passt zum Ziel.</p>';
+    }
+    result = `<div class="plan-big"><strong>${rec.perDay ?? '–'}</strong><span>neue Karten pro Lerntag${rec.reachable ? '' : ' (Höchstwert)'}</span></div>
       ${rec.reachable ? '' : `<p class="warn">Das Ziel ist sehr knapp. Selbst mit ${MAX_PRO_TAG} neuen Karten pro Tag sitzt bis ${shortDate(p.target)} nicht alles sicher. Wähle ein späteres Ziel oder pauke einzelne Themen durch.</p>`}
-      <p>Damit lernst du in den nächsten zwei Wochen im Schnitt etwa <strong>${p.load.avg} Karten am Tag</strong> (neue und Wiederholungen), an vollen Tagen bis zu ${p.load.max}.</p>
+      <p>Damit lernst du in den nächsten zwei Wochen im Schnitt etwa <strong>${p.load.avg} Karten pro Lerntag</strong> (neue und Wiederholungen)${p.days < 7 ? `, nach freien Tagen auch mal bis zu ${p.load.max}` : `, an vollen Tagen bis zu ${p.load.max}`}.</p>
+      ${p.days < 7 ? `<p class="muted small">Gerechnet mit ${p.days} Lerntagen pro Woche. Lernst du öfter, bist du schneller als geplant und die Automatik stellt dann weniger neue Karten ein.</p>` : ''}
       ${apply}
+      <label class="plan-auto"><input type="checkbox" data-setting="autoPlan" ${p.auto ? 'checked' : ''}> <span><strong>Automatisch anpassen</strong><span class="muted small">Die App stellt die neuen Karten pro Tag jeden Tag passend zum Ziel ein (höchstens ${AUTO_MAX}).</span></span></label>
       <div class="plan-compare">
-        <p class="muted small">Mit deiner jetzigen Einstellung (${p.per} pro Tag): bis ${shortDate(addDays(p.target, -PUFFER))} sitzen etwa ${curPct} % sicher${p.safeWithCurrent ? `. Alles sicher wäre am ${shortDate(p.safeWithCurrent)}` : '.'}</p>
+        <p class="muted small">Mit ${p.auto ? 'der Automatik' : 'deiner jetzigen Einstellung'} (${p.per} pro Lerntag): bis ${shortDate(addDays(p.target, -PUFFER))} sitzen etwa ${curPct} % sicher${p.safeWithCurrent ? `. Alles sicher wäre am ${shortDate(p.safeWithCurrent)}` : '.'}</p>
       </div>
       ${rec.sim.late ? `<p class="muted small">Etwa ${plural(rec.sim.late, 'Karte', 'Karten')} aus Vorlesungen nach dem ${shortDate(p.lastUseful)} können bis zum Ziel noch nicht sicher sitzen, weil eine Karte mindestens eine Woche braucht. Die kommen danach dran.</p>` : ''}`;
   }
@@ -988,15 +1015,19 @@ function renderPlan() {
         <input type="date" data-setting="zielDatum" value="${esc(p.target)}" min="${p.today}">
       </label>
       <div class="chip-row plan-quick">${quick}</div>
+      <p class="plan-label">Lerntage pro Woche</p>
+      <div class="chip-row plan-quick">${[3, 4, 5, 6, 7].map((n) => `<button class="chip chip-link ${n === p.days ? 'is-current' : ''}" data-action="plan-tage" data-n="${n}">${n}</button>`).join('')}</div>
+      <p class="muted small">Mit weniger Lerntagen rechnet die App Luft ein: An den übrigen Tagen wird in der Rechnung gar nicht gelernt. Das ist dasselbe wie dein Wochenziel bei der Lernserie.</p>
     </div>
     <div class="panel plan-result">${result}</div>
     <h2>So wird gerechnet</h2>
     <div class="panel">
       <ul class="plan-facts">
         <li>${plural(cards.length, 'Karte', 'Karten')} sind schon in der App, davon ${p.offen} noch nicht sicher.</li>
-        <li>Dazu kommen geschätzt ${plural(p.upcomingTotal, 'Karte', 'Karten')} aus kommenden Vorlesungen (etwa ${p.perWeek} pro Vorlesungswoche, Weihnachtspause 19.12. bis 3.1.).</li>
+        <li>Bis zum Ziel kommen geschätzt ${plural(p.upcomingTotal, 'Karte', 'Karten')} aus kommenden Vorlesungen dazu (etwa ${p.perWeek} pro Vorlesungswoche, Weihnachtspause 19.12. bis 3.1.).</li>
         <li>Die App spielt deinen Wiederholungsplan Tag für Tag durch, als würdest du jede Karte mit „Gut“ beantworten. Weil auch mal „Nochmal“ kommt, soll laut Rechnung schon ${PUFFER} Tage vor dem Ziel alles sicher sein.</li>
-        <li>Fällige Wiederholungen kommen immer alle dran. Die Empfehlung betrifft nur die neuen Karten pro Tag (Einstellung unter Optionen).</li>
+        <li>An ${p.days === 7 ? 'jedem Tag' : `${p.days} von 7 Tagen`} wird gelernt${p.days < 7 ? '; an den übrigen bleiben Wiederholungen liegen bis zum nächsten Lerntag' : ''}.</li>
+        <li>Fällige Wiederholungen kommen immer alle dran. Die Empfehlung betrifft nur die neuen Karten pro Tag (Einstellung unter Optionen oder automatisch).</li>
         <li>Durchpauken beschleunigt: Neue Karten aus dem Durchpauken zählen auf das Tageslimit.</li>
       </ul>
     </div>
@@ -2469,16 +2500,19 @@ function renderSettings() {
       <label>Ziel: alles sicher bis
         <input type="date" data-setting="zielDatum" value="${esc(s.zielDatum || ZIEL_STANDARD)}">
       </label>
-      <label>Neue Karten pro Tag
+      <label class="plan-auto"><input type="checkbox" data-setting="autoPlan" ${s.autoPlan ? 'checked' : ''}> <span><strong>Neue Karten pro Tag automatisch</strong><span class="muted small">passend zum Ziel und zu deinen Lerntagen pro Woche (<a href="#/plan">Lernplan</a>)</span></span></label>
+      ${s.autoPlan
+        ? `<p class="muted small">Heute gelten automatisch ${newPerDayNow()} neue Karten.</p>`
+        : `<label>Neue Karten pro Tag
         <input type="number" inputmode="numeric" min="0" max="100" data-setting="newPerDay" value="${Number(s.newPerDay)}">
       </label>
-      <p class="muted small"><a href="#/plan">Lernplan</a>: Wie viele neue Karten pro Tag brauchst du für dein Ziel?</p>
+      <p class="muted small"><a href="#/plan">Lernplan</a>: Wie viele neue Karten pro Tag brauchst du für dein Ziel?</p>`}
       <p class="muted small">Fällige Wiederholungen kommen immer alle dran. Das Limit gilt nur für Karten, die du zum ersten Mal siehst.</p>
       <label>Tagesziel für die Lernserie
         <input type="number" inputmode="numeric" min="1" max="200" data-setting="dailyGoal" value="${Number(s.dailyGoal || DEFAULT_GOAL)}">
       </label>
       <p class="muted small">Ein Tag zählt für die Serie, wenn du die Tagesmission schaffst oder so viele Fragen beantwortest. Es zählen alle beantworteten Karten und Antworten bei „Methode erkennen“. Eine Änderung gilt auch für die zurückliegenden Tage.</p>
-      <label>Wochenziel (Lerntage pro Woche)
+      <label>Wochenziel (Lerntage pro Woche, auch für den Lernplan)
         <input type="number" inputmode="numeric" min="1" max="7" data-setting="weekGoal" value="${Number(s.weekGoal || DEFAULT_WEEK_GOAL)}">
       </label>
       <p class="muted small">Pro Woche überbrückt ein Joker automatisch einen verpassten Tag, damit die Serie nicht reißt.</p>
@@ -2629,6 +2663,7 @@ const actions = {
     renderPlan();
   },
   'plan-ziel': (el) => { store.setSettings({ zielDatum: el.dataset.d }); renderPlan(); },
+  'plan-tage': (el) => { store.setSettings({ weekGoal: Number(el.dataset.n) }); renderPlan(); },
   'pauken-start': (el) => {
     const t = themaById.get(el.dataset.thema);
     if (t) startPauken(t, el.dataset.n, el.dataset.only === 'aufgaben');
@@ -2793,6 +2828,12 @@ document.addEventListener('change', async (event) => {
     renderSheet();
   }
   if (el.dataset.setting === 'examDate') store.setSettings({ examDate: el.value });
+  if (el.dataset.setting === 'autoPlan') {
+    store.setSettings({ autoPlan: el.checked });
+    if (el.checked) toast(`📅 Automatisch: heute ${planCalc().eff} neue Karten`);
+    if (currentRoute().name === 'plan') renderPlan();
+    if (currentRoute().name === 'einstellungen') renderSettings();
+  }
   if (el.dataset.setting === 'zielDatum' && el.value) {
     store.setSettings({ zielDatum: el.value });
     if (currentRoute().name === 'plan') renderPlan();

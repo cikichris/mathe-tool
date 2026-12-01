@@ -16,6 +16,21 @@
 // =====================================================================
 import { schedule, isNew, addDays, daysBetween, GOOD, SAFE_INTERVAL } from './srs.js';
 
+/**
+ * Lerntage pro Woche: An den übrigen Tagen wird in der Simulation gar nicht
+ * gelernt (Wiederholungen bleiben liegen bis zum nächsten Lerntag). Die
+ * freien Tage sind über die Woche verteilt (0 = Montag). Heute zählt immer
+ * als Lerntag, denn die App ist ja gerade offen.
+ */
+const FREIE_TAGE = { 7: [], 6: [6], 5: [2, 6], 4: [1, 3, 6], 3: [1, 3, 5, 6], 2: [0, 1, 3, 4, 6], 1: [0, 1, 2, 3, 4, 6] };
+
+export function isLearnDay(day, perWeek = 7, today = null) {
+  if (day === today) return true;
+  const [y, m, d] = day.split('-').map(Number);
+  const wd = (new Date(y, m - 1, d).getDay() + 6) % 7;
+  return !(FREIE_TAGE[Math.max(1, Math.min(7, perWeek))] || []).includes(wd);
+}
+
 /** So viele Tage vor dem Ziel soll laut Simulation alles sicher sein. */
 export const PUFFER = 3;
 
@@ -59,7 +74,7 @@ export function upcomingCards({ today, phases = [], perWeek, thisWeek = 0 }) {
  * @returns { safe, total, counted, late, loads: [{ date, reviews, fresh }], allSafeOn }
  *   counted = Karten, die bis zum Ziel sicher werden können; safe = davon sicher
  */
-export function simulate({ states, today, until, perDay, newToday = 0, upcoming = [], maxIvl = () => 30, target = until, stopWhenSafe = false }) {
+export function simulate({ states, today, until, perDay, newToday = 0, upcoming = [], maxIvl = () => 30, target = until, stopWhenSafe = false, daysPerWeek = 7 }) {
   const pool = states.map((s) => (s && !isNew(s) ? { ...s } : null));
   const arrive = pool.map(() => today);
   for (const u of upcoming) for (let k = 0; k < u.n; k += 1) { pool.push(null); arrive.push(u.date); }
@@ -70,6 +85,7 @@ export function simulate({ states, today, until, perDay, newToday = 0, upcoming 
   const order = pool.map((s, i) => i).filter((i) => pool[i] === null);
 
   for (let day = today; day <= until; day = addDays(day, 1)) {
+    if (!isLearnDay(day, daysPerWeek, today)) { loads.push({ date: day, reviews: 0, fresh: 0, frei: true }); continue; }
     let reviews = 0;
     const cap = maxIvl(day);
     for (let i = 0; i < pool.length; i += 1) {
@@ -106,7 +122,7 @@ export function simulate({ states, today, until, perDay, newToday = 0, upcoming 
 
 /** Durchschnitt und Spitze der täglichen Karten (neu + Wiederholungen). */
 export function loadStats(loads, days = 14) {
-  const part = loads.slice(0, days);
+  const part = loads.slice(0, days).filter((l) => !l.frei);
   if (!part.length) return { avg: 0, max: 0 };
   const sums = part.map((l) => l.reviews + l.fresh);
   return { avg: Math.round(sums.reduce((a, b) => a + b, 0) / part.length), max: Math.max(...sums) };
@@ -121,9 +137,9 @@ export function loadStats(loads, days = 14) {
  */
 export const MAX_PRO_TAG = 80;
 
-export function recommend({ states, today, target, newToday = 0, upcoming = [], maxIvl, currentPerDay = 0 }) {
+export function recommend({ states, today, target, newToday = 0, upcoming = [], maxIvl, currentPerDay = 0, daysPerWeek = 7 }) {
   const until = addDays(target, -PUFFER);
-  const run = (perDay) => simulate({ states, today, until, perDay, newToday, upcoming, maxIvl, target });
+  const run = (perDay) => simulate({ states, today, until, perDay, newToday, upcoming, maxIvl, target, daysPerWeek });
   const ok = (sim) => sim.safe >= sim.counted;
   if (daysBetween(today, until) < 0) {
     const sim = run(currentPerDay);
@@ -143,7 +159,7 @@ export function recommend({ states, today, target, newToday = 0, upcoming = [], 
 }
 
 /** Ab wann wäre mit perDay alles sicher? (null, wenn nicht bis `limit`) */
-export function allSafeDate({ states, today, perDay, newToday = 0, upcoming = [], maxIvl, limit }) {
+export function allSafeDate({ states, today, perDay, newToday = 0, upcoming = [], maxIvl, limit, daysPerWeek = 7 }) {
   if (perDay <= 0) return null;
-  return simulate({ states, today, until: limit, perDay, newToday, upcoming, maxIvl, stopWhenSafe: true }).allSafeOn;
+  return simulate({ states, today, until: limit, perDay, newToday, upcoming, maxIvl, stopWhenSafe: true, daysPerWeek }).allSafeOn;
 }
