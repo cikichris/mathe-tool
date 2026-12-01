@@ -555,6 +555,18 @@ code { font-size: 0.9em; background: var(--surface-2); padding: 0.1em 0.35em; bo
 .live .step-text { font-size: 1.08rem; }
 .live-mine { margin-top: 0.9rem; padding: 0.7rem 0.9rem; border-radius: 10px; background: var(--surface-2); }
 .live-mine p { margin-top: 0.4rem; }
+.live-think-toggle {
+  flex: none; padding: 0.35rem 0.7rem; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--muted); font: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+}
+.live-think-toggle.is-on { border-color: var(--accent); color: var(--accent); background: var(--tip-bg); }
+.think {
+  margin-top: 1rem; padding: 0.8rem 1rem; border-radius: 12px; background: var(--tip-bg);
+  border: 2px dashed color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.think-label { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.think-q { margin-top: 0.3rem; font-weight: 700; font-size: 1.05rem; }
+.think p + p, .think p + ol, .think p + ul { margin-top: 0.4rem; }
 .live-bar {
   position: sticky; bottom: 0; margin: 0.8rem -1rem 0; padding: 0.7rem 1rem calc(0.7rem + env(safe-area-inset-bottom));
   background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-top: 1px solid var(--line);

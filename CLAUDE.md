@@ -104,19 +104,20 @@ Bedarf Supabase in Playwright nachbauen).
 - **Funktionen:** Abfrage mit Wiederholungsplan, Tagesmission, Lernserie mit
   Joker und Wochenziel, Klausurreife pro Thema, Fortschrittsseite,
   Meilensteine, Skyline mit Punkten und Extras, Übungsvorbereitung und
-  Live-Modus, eigene Lösung mit Foto prüfen, Methode erkennen, Formelblatt
+  Live-Modus (mit „Mitdenken“: Denkanstoß `denk` vor jedem Schritt,
+  Schalter pro Gerät in `localStorage`), eigene Lösung mit Foto prüfen, Methode erkennen, Formelblatt
   mit Druck, Vorlesung durchgehen, Lernmodus (Pomodoro) mit Atemübung,
   Konto erstellen.
+- **Neue Besprechungsaufgaben:** an jeden Schritt `denk` (Denkanstoß) hängen.
 - **Als Nächstes:** nach der Übung am 01.12. Fotos abgleichen (`abgleich`
   bei `ue07-a4*`), dann VL 15 und Übungsblatt 8. Neue Schnelltraining-
   Methoden seit VL 14: `abl-quotient`, `abl-umformen`.
 
 ## Vorgemerkte Ideen
 
-- **Übungsmodus verbessern** (dem Nutzer am 30.11. vorgeschlagen, noch nicht
-  entschieden): „Zwillingsaufgabe“ mit neuen Zahlen nach jeder
-  Besprechungsaufgabe; im Live-Modus „Weiß ich den nächsten Schritt?“ vor
-  dem Aufdecken; Fragenzettel (alle offenen Aufgaben und Notizen auf einer
+- **Übungsmodus verbessern** („Mitdenken“ ist am 30.11. eingebaut; der Rest
+  vorgeschlagen, noch nicht entschieden): „Zwillingsaufgabe“ mit neuen
+  Zahlen nach jeder Besprechungsaufgabe; Fragenzettel (alle offenen Aufgaben und Notizen auf einer
   Seite); Markierung „In der Übung anders gemacht“ plus Tafelfoto als
   Vorlage für den `abgleich`.
 

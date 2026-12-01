@@ -1375,6 +1375,28 @@ function prepTeaser() {
 
 const live = { unit: null, i: 0, lock: null };
 
+// Mitdenken: vor jedem Rechenschritt erst ein Denkanstoß, dann die Rechnung.
+// Gerätebezogene Einstellung (nur Bequemlichkeit), Standard: an.
+const MITDENKEN_KEY = 'mathe-tool.live-mitdenken';
+function mitdenkenAn() {
+  try { return localStorage.getItem(MITDENKEN_KEY) !== 'aus'; } catch { return true; }
+}
+function setMitdenken(on) {
+  try { localStorage.setItem(MITDENKEN_KEY, on ? 'an' : 'aus'); } catch { /* egal */ }
+}
+
+/** Denkanstoß für einen Schritt: eigenes Feld denk, sonst die Regel aus „Woher?“. */
+function denkHtml(card, i) {
+  const s = card.schritte[i];
+  const n = card.schritte.length;
+  let hint;
+  if (s.denk) hint = fmt(s.denk);
+  else if (s.q) hint = `<p>Diese Regel hilft:</p>${fmt(s.q)}`;
+  else hint = '<p>Überleg kurz, was du als Nächstes rechnen würdest. Dann aufdecken und vergleichen.</p>';
+  return `<div class="think" role="status"><span class="think-label">Mitdenken · Schritt ${i + 1} von ${n}</span>
+    <p class="think-q">Was kommt jetzt?</p>${hint}</div>`;
+}
+
 function liveTasks(unit) {
   return [...unit.karten.filter((c) => c.teil === 'besprechung'), ...unit.karten.filter((c) => c.teil === 'praesenz')];
 }
@@ -1421,21 +1443,26 @@ function renderLive(id) {
   } else {
     body += tipsHtml(card, ui.tips);
     if (ui.steps > 0) body += `<div class="solution"><h3>Lösungsweg · Schritt ${Math.min(ui.steps, total)} von ${total}</h3>${stepsHtml(card, ui.steps)}</div>`;
+    if (!done && ui.think) body += denkHtml(card, ui.steps);
     if (done) body += solutionEndHtml(card);
     else if (ui.result) body += resultHtml(card);
   }
 
+  const mitdenken = mitdenkenAn();
   let main;
   if (isMc) {
     main = ui.answer ? '' : prepButton('prep-answer', card.id, 'Antwort zeigen', 'btn-primary live-main');
   } else if (!done) {
-    main = prepButton('prep-step', card.id, ui.steps === 0 ? 'Ersten Schritt zeigen' : `Nächster Schritt (${ui.steps + 1}/${total})`, 'btn-primary live-main');
+    if (mitdenken && ui.think) main = prepButton('live-reveal', card.id, `Schritt ${ui.steps + 1} aufdecken`, 'btn-primary live-main');
+    else if (mitdenken) main = prepButton('live-think', card.id, ui.steps === 0 ? 'Mitdenken: erster Schritt' : `Mitdenken: Schritt ${ui.steps + 1}/${total}`, 'btn-primary live-main');
+    else main = prepButton('prep-step', card.id, ui.steps === 0 ? 'Ersten Schritt zeigen' : `Nächster Schritt (${ui.steps + 1}/${total})`, 'btn-primary live-main');
   } else {
     main = live.i + 1 < tasks.length ? '<button class="btn btn-primary live-main" data-action="live-next">Nächste Aufgabe ›</button>' : '';
   }
   const extra = [];
   if (!isMc && !done && ui.tips < tips.length) extra.push(prepButton('prep-tip', card.id, `Tipp ${ui.tips + 1}/${tips.length}`));
   if (!isMc && !done && !ui.result) extra.push(prepButton('prep-result', card.id, 'Ergebnis'));
+  if (!isMc && !done && mitdenken && !ui.think) extra.push(prepButton('prep-step', card.id, 'Direkt aufdecken'));
   if (!isMc && !done) extra.push(prepButton('prep-all', card.id, 'Alles'));
   if (ui.tips || ui.steps || ui.result || ui.answer) extra.push(prepButton('prep-reset', card.id, 'Zurücksetzen', 'btn-quiet'));
 
@@ -1446,6 +1473,7 @@ function renderLive(id) {
     <div class="session-bar">
       <a class="session-close" href="#/uebung/${unit.id}">Beenden</a>
       <span class="live-title">Blatt ${unit.nummer} · ${live.i + 1} / ${tasks.length}</span>
+      <button class="live-think-toggle ${mitdenken ? 'is-on' : ''}" data-action="live-mitdenken" aria-pressed="${mitdenken}">Mitdenken ${mitdenken ? 'an' : 'aus'}</button>
     </div>
     <nav class="live-dots" aria-label="Aufgabe wählen">${dots}</nav>
     <article class="card prep-card card-${card.typ}" id="prep-${card.id}">
@@ -1469,7 +1497,7 @@ function liveRefresh(scrollToEnd) {
   const y = window.scrollY;
   renderLive(live.unit);
   if (scrollToEnd) {
-    const steps = view.querySelectorAll('.steps li, .result, .tip');
+    const steps = view.querySelectorAll('.steps li, .result, .tip, .think');
     steps[steps.length - 1]?.scrollIntoView({ block: 'center', behavior: 'smooth' });
   } else window.scrollTo(0, y);
 }
@@ -2418,7 +2446,14 @@ const actions = {
     else { renderDrillStart(); window.scrollTo(0, 0); }
   },
   'prep-tip': (el) => { prepState(el.dataset.card).tips += 1; prepChanged(el.dataset.card, true); },
-  'prep-step': (el) => { prepState(el.dataset.card).steps += 1; prepChanged(el.dataset.card, true); },
+  'prep-step': (el) => { const ui = prepState(el.dataset.card); ui.steps += 1; ui.think = false; prepChanged(el.dataset.card, true); },
+  'live-think': (el) => { prepState(el.dataset.card).think = true; prepChanged(el.dataset.card, true); },
+  'live-reveal': (el) => { const ui = prepState(el.dataset.card); ui.steps += 1; ui.think = false; prepChanged(el.dataset.card, true); },
+  'live-mitdenken': () => {
+    setMitdenken(!mitdenkenAn());
+    for (const ui of prepUi.values()) ui.think = false;
+    liveRefresh(false);
+  },
   'prep-result': (el) => { prepState(el.dataset.card).result = true; prepChanged(el.dataset.card, true); },
   'prep-all': (el) => {
     const card = cardById.get(el.dataset.card);

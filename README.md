@@ -9,7 +9,7 @@ Lern-App für **Mathematik (RE), Wintersemester 26/27**. Vorlesungen und Übunge
 - **Fortschritt:** Klausurreife gesamt und pro Thema (mit „Üben“ pro Thema), Prognose bis zur Klausur, Lernaktivität der letzten 12 Wochen, Stand jeder Einheit, Trefferquote bei „Methode erkennen“, eigene Lösungen und Meilensteine.
 - **Inhalte:** alle Karten nach Woche, Vorlesung und Übung. Jede Einheit lässt sich frei üben.
 - **Aufgaben** mit gestuften Tipps, kommentiertem Lösungsweg, typischen Fehlern und dem Rezept für den Aufgabentyp.
-- **Übung:** Besprechungs- und Präsenzaufgaben mit Lösungsweg zum Aufdecken. Vorher markierst du pro Aufgabe „Selbst gelöst“, „Mit Hilfe“ oder „Offen“ und notierst Fragen. In der Übung zeigt der Live-Modus eine Aufgabe nach der anderen mit großen Knöpfen, und der Bildschirm bleibt an.
+- **Übung:** Besprechungs- und Präsenzaufgaben mit Lösungsweg zum Aufdecken. Vorher markierst du pro Aufgabe „Selbst gelöst“, „Mit Hilfe“ oder „Offen“ und notierst Fragen. In der Übung zeigt der Live-Modus eine Aufgabe nach der anderen mit großen Knöpfen, und der Bildschirm bleibt an. Mit **Mitdenken** (oben ein- und ausschaltbar) kommt vor jedem Rechenschritt zuerst ein Denkanstoß („Was kommt jetzt?“), erst beim nächsten Tippen die Rechnung.
 - **Eigene Lösung prüfen:** bei jeder Rechenaufgabe. Du rechnest auf Papier, fotografierst deine Lösung und gehst den Lösungsweg Schritt für Schritt durch: „Wie hier“, „Anders, aber richtig“ oder „Fehlt / falsch“. Danach gibt es eine Auswertung, einen Vorschlag für den Wiederholungsplan und die Möglichkeit, die Fotos für eine genauere Prüfung an Claude zu teilen. Die Fotos bleiben auf dem Gerät, die Ergebnisse werden mitgespeichert.
 - **Formelblatt:** Sammlung für das erlaubte A4-Blatt, mit Druckansicht.
 - **Optionen:** Konto erstellen, anmelden, Passwort zurücksetzen; Klausurtermin, neue Karten pro Tag, Tages- und Wochenziel.
@@ -74,7 +74,7 @@ Die Datei `supabase/schema.sql` kann beliebig oft ausgeführt werden. Vorhandene
    - `content/vlXX.js` mit Karten anlegen: Definitionen, Sätze, Formeln, Verständnisfragen und Rechenaufgaben mit Tipps, Lösungsweg (`schritte` mit „Woher?“ in `q`), Ergebnis, typischen Fehlern und `herkunft`.
    - `content/durchgang/vlXX.js`: Vorlesung durchgehen, Folie für Folie mit den handschriftlichen Zwischenschritten (`notizen`), `kern`, `check` und passenden `karten`. In `content/durchgang/index.js` eintragen.
    - `formelblatt`-Einträge für das A4-Blatt ergänzen.
-3. **Übungsblatt:** `content/ueXX.js` mit allen Aufgaben. Aufgaben, die in der Übung besprochen werden, bekommen `teil: 'besprechung'` (Präsenzaufgaben `teil: 'praesenz'`) und `nr`, das Blatt bekommt `besprechung: [Daten]`. Sie erscheinen dann unter „Übung“ und im Live-Modus.
+3. **Übungsblatt:** `content/ueXX.js` mit allen Aufgaben. Aufgaben, die in der Übung besprochen werden, bekommen `teil: 'besprechung'` (Präsenzaufgaben `teil: 'praesenz'`) und `nr`, das Blatt bekommt `besprechung: [Daten]`. Jeder Schritt einer Besprechungsaufgabe bekommt einen Denkanstoß `denk` für das Mitdenken im Live-Modus. Sie erscheinen dann unter „Übung“ und im Live-Modus.
 4. Neue Einheiten in `content/index.js` in die passende Woche eintragen.
 5. Neue Themen (Feld `thema`) in `content/themen.js` einem Klausurthema zuordnen. Kommt ein ganz neues Klausurthema dazu, bekommt es dort einen Eintrag mit `kurz`; die Skyline (`js/skyline.js`, derzeit auf 8 Türme ausgelegt) muss dann angepasst werden.
 6. Neue Aufgabentypen ins Schnelltraining `content/methoden.js` aufnehmen.
