@@ -12,6 +12,8 @@
 //    #/atmen            Atemübung
 //    #/durchgang/vl12   Vorlesung Folie für Folie mit den handschriftlichen Schritten
 //    #/formelblatt      Formelblatt-Builder
+//    #/plan             Lernplan: neue Karten pro Tag bis zum Zieldatum
+//    #/pauken/thema     Durchpauken: ein Klausurthema am Stück
 //    #/einstellungen    Klausurtermin, Login, Daten
 // =====================================================================
 import * as store from './store.js';
@@ -38,6 +40,10 @@ import { MUSTER, PHASE_TEXT, breathAt } from './atmen.js';
 import {
   skylineSVG, floorsFor, SHOP, REGELN, PUNKTE_PRO_STOCK, PUNKTE_MISSION, PUNKTE_MEILENSTEIN,
 } from './skyline.js';
+import {
+  recommend, upcomingCards, loadStats, allSafeDate, PUFFER, FRUEHESTENS_SICHER, MAX_PRO_TAG,
+} from './plan.js';
+import { VORLESUNGSZEIT } from '../content/index.js';
 
 const view = document.getElementById('view');
 let session = null;
@@ -302,6 +308,10 @@ function renderSession() {
     session.finished = true;
     const plan = todayPlan();
     const more = plan.due.length + plan.fresh.length;
+    if (session.mode === 'pauken' && session.thema) {
+      show(paukenSummary());
+      return;
+    }
     if (session.mission) {
       show(missionSummary(`${plural(session.done, 'Karte', 'Karten')} bearbeitet${session.again ? `, ${session.again}-mal „Nochmal“` : ''}.`, session.points));
       return;
@@ -689,7 +699,9 @@ function renderHome() {
     ${streakPanel()}
     ${missionPanel()}
     ${prepTeaser()}
+    ${planTeaser()}
     ${readinessTeaser()}
+    <a class="panel prep-teaser" href="#/pauken"><span><strong>⚡ Durchpauken</strong><span class="muted"> · ein Thema am Stück, ohne Tageslimit</span></span><span class="prep-teaser-go" aria-hidden="true">›</span></a>
     ${skylineTeaser()}
     <div class="panel today">${today}</div>
     ${drillTeaser()}
@@ -886,6 +898,247 @@ function forecastLine() {
   return `Noch ${plural(fresh, 'Karte', 'Karten')} nie gelernt. Bei ${per} pro Tag hast du am ${shortDate(until)} alles einmal gesehen${buffer !== null && buffer > 0 ? `, ${plural(buffer, 'Tag', 'Tage')} vor der Klausur` : ''}.`;
 }
 
+// ---------------------------------------------------------------------
+//  Lernplan: neue Karten pro Tag für „alles sicher bis …“
+// ---------------------------------------------------------------------
+
+const ZIEL_STANDARD = '2026-12-31';
+
+function zielDatum() {
+  return store.settings().zielDatum || ZIEL_STANDARD;
+}
+
+let planCache = null;
+
+/** Rechnet den Lernplan (zwischengespeichert, solange sich nichts ändert). */
+function planCalc() {
+  const today = dateStr();
+  const target = zielDatum();
+  const per = store.settings().newPerDay || 0;
+  const newToday = store.newCardsToday(today);
+  const states = cards.map((c) => stateOf(c.id));
+  const key = JSON.stringify([today, target, per, newToday, store.settings().examDate, states.map((s) => (s ? `${s.due}|${s.ivl}` : ''))]);
+  if (planCache?.key === key) return planCache.value;
+
+  const lastWeek = weeks[weeks.length - 1];
+  const perWeek = Math.round(cards.length / Math.max(1, weeks.length));
+  const thisWeek = lastWeek ? lastWeek.einheiten.reduce((n, u) => n + u.karten.length, 0) : 0;
+  const upcoming = upcomingCards({ today, phases: VORLESUNGSZEIT, perWeek, thisWeek });
+  const maxIvl = (d) => store.maxInterval(d);
+  const rec = recommend({ states, today, target, newToday, upcoming, maxIvl, currentPerDay: per });
+  const limit = store.settings().examDate || addDays(today, 120);
+  const value = {
+    today, target, per, perWeek, upcoming, rec,
+    upcomingTotal: upcoming.reduce((n, u) => n + u.n, 0),
+    offen: cards.filter((c) => stage(stateOf(c.id)) !== 'sicher').length,
+    load: loadStats(rec.sim.loads),
+    safeWithCurrent: allSafeDate({ states, today, perDay: per, newToday, upcoming, maxIvl, limit }),
+    lastUseful: addDays(target, -(PUFFER + FRUEHESTENS_SICHER)),
+  };
+  planCache = { key, value };
+  return value;
+}
+
+function planTeaser() {
+  const p = planCalc();
+  if (daysBetween(p.today, p.target) < 0) return '';
+  const rec = p.rec.perDay;
+  if (rec === null || rec <= p.per) return '';
+  return `<a class="panel prep-teaser plan-teaser" href="#/plan">
+    <span><strong>📅 Lernplan bis ${shortDate(p.target)}</strong><span class="muted"> · Empfohlen ${rec} neue Karten pro Tag, eingestellt sind ${p.per}</span></span>
+    <span class="prep-teaser-go" aria-hidden="true">›</span>
+  </a>`;
+}
+
+function renderPlan() {
+  const p = planCalc();
+  const { rec } = p;
+  const passed = daysBetween(p.today, p.target) < 0;
+  const quick = ['2026-12-24', '2026-12-31', '2027-01-06', '2027-01-15']
+    .filter((d) => d > p.today)
+    .map((d) => `<button class="chip chip-link ${d === p.target ? 'is-current' : ''}" data-action="plan-ziel" data-d="${d}">${shortDate(d)}</button>`).join('');
+
+  let result;
+  if (passed) {
+    result = '<p>Das Zieldatum liegt in der Vergangenheit. Wähle oben ein neues Ziel.</p>';
+  } else {
+    const cur = rec.current;
+    const curPct = cur.counted ? Math.round((cur.safe / cur.counted) * 100) : 100;
+    const apply = rec.perDay !== null && rec.perDay !== p.per
+      ? `<button class="btn btn-primary btn-wide" data-action="plan-apply" data-n="${rec.perDay}">${rec.perDay} neue Karten pro Tag übernehmen</button>`
+      : '<p class="plan-ok">✓ Deine Einstellung passt zum Ziel.</p>';
+    result = `<div class="plan-big"><strong>${rec.perDay ?? '–'}</strong><span>neue Karten pro Tag${rec.reachable ? '' : ' (Höchstwert)'}</span></div>
+      ${rec.reachable ? '' : `<p class="warn">Das Ziel ist sehr knapp. Selbst mit ${MAX_PRO_TAG} neuen Karten pro Tag sitzt bis ${shortDate(p.target)} nicht alles sicher. Wähle ein späteres Ziel oder pauke einzelne Themen durch.</p>`}
+      <p>Damit lernst du in den nächsten zwei Wochen im Schnitt etwa <strong>${p.load.avg} Karten am Tag</strong> (neue und Wiederholungen), an vollen Tagen bis zu ${p.load.max}.</p>
+      ${apply}
+      <div class="plan-compare">
+        <p class="muted small">Mit deiner jetzigen Einstellung (${p.per} pro Tag): bis ${shortDate(addDays(p.target, -PUFFER))} sitzen etwa ${curPct} % sicher${p.safeWithCurrent ? `. Alles sicher wäre am ${shortDate(p.safeWithCurrent)}` : '.'}</p>
+      </div>
+      ${rec.sim.late ? `<p class="muted small">Etwa ${plural(rec.sim.late, 'Karte', 'Karten')} aus Vorlesungen nach dem ${shortDate(p.lastUseful)} können bis zum Ziel noch nicht sicher sitzen, weil eine Karte mindestens eine Woche braucht. Die kommen danach dran.</p>` : ''}`;
+  }
+
+  show(`<section class="plan">
+    <header class="page-head">
+      <p class="eyebrow">${esc(COURSE_NAME)}</p>
+      <h1>Lernplan</h1>
+      <p class="muted">Wie viele neue Karten pro Tag brauchst du, damit bis zu deinem Ziel alles sicher sitzt? „Sicher“ heißt: Die Karte kommt erst in einer Woche oder später wieder.</p>
+    </header>
+    <div class="panel form">
+      <label>Ziel: alles sicher bis
+        <input type="date" data-setting="zielDatum" value="${esc(p.target)}" min="${p.today}">
+      </label>
+      <div class="chip-row plan-quick">${quick}</div>
+    </div>
+    <div class="panel plan-result">${result}</div>
+    <h2>So wird gerechnet</h2>
+    <div class="panel">
+      <ul class="plan-facts">
+        <li>${plural(cards.length, 'Karte', 'Karten')} sind schon in der App, davon ${p.offen} noch nicht sicher.</li>
+        <li>Dazu kommen geschätzt ${plural(p.upcomingTotal, 'Karte', 'Karten')} aus kommenden Vorlesungen (etwa ${p.perWeek} pro Vorlesungswoche, Weihnachtspause 19.12. bis 3.1.).</li>
+        <li>Die App spielt deinen Wiederholungsplan Tag für Tag durch, als würdest du jede Karte mit „Gut“ beantworten. Weil auch mal „Nochmal“ kommt, soll laut Rechnung schon ${PUFFER} Tage vor dem Ziel alles sicher sein.</li>
+        <li>Fällige Wiederholungen kommen immer alle dran. Die Empfehlung betrifft nur die neuen Karten pro Tag (Einstellung unter Optionen).</li>
+        <li>Durchpauken beschleunigt: Neue Karten aus dem Durchpauken zählen auf das Tageslimit.</li>
+      </ul>
+    </div>
+    <a class="btn btn-wide" href="#/pauken">⚡ Ein Thema durchpauken</a>
+  </section>`);
+}
+
+// ---------------------------------------------------------------------
+//  Durchpauken: ein Klausurthema am Stück, ohne Tageslimit
+// ---------------------------------------------------------------------
+
+const PAUKEN_GROESSE = [10, 25];
+
+function paukenCounts(t, today = dateStr()) {
+  const c = { neu: 0, lernend: 0, sicher: 0, faellig: 0 };
+  for (const card of t.karten) {
+    const st = stateOf(card.id);
+    c[stage(st)] += 1;
+    if (isDue(st, today)) c.faellig += 1;
+  }
+  return c;
+}
+
+/**
+ * Offene Karten eines Themas: fällig, dann in Arbeit (schwächste zuerst), dann neu in
+ * Vorlesungsreihenfolge. Was heute schon geübt wurde und nicht fällig ist, wartet auf
+ * seinen Termin, damit die nächste Runde Neues bringt.
+ */
+function paukenRank(c, today) {
+  const st = stateOf(c.id);
+  if (isDue(st, today)) return 0;
+  if (isNew(st)) return 2;
+  if (stage(st) === 'lernend') return st.last === today ? 4 : 1;
+  return 3;
+}
+
+function paukenQueue(t, onlyTasks) {
+  const today = dateStr();
+  const rank = (c) => paukenRank(c, today);
+  return t.karten
+    .filter((c) => (!onlyTasks || c.typ === 'aufgabe') && rank(c) < 3)
+    .map((c, i) => ({ c, i, r: rank(c), w: cardReadiness(stateOf(c.id), today) }))
+    .sort((a, b) => a.r - b.r || (a.r === 1 ? a.w - b.w : 0) || a.i - b.i)
+    .map((x) => x.c);
+}
+
+function paukenRow(t) {
+  const today = dateStr();
+  const r = readiness(t.karten, stateOf, today);
+  const c = paukenCounts(t, today);
+  const offen = paukenQueue(t, false).length;
+  return `<a class="panel pauken-row ${r >= THEMA_REIF ? 'is-ready' : ''}" href="#/pauken/${t.id}">
+    <span class="pauken-main"><strong>${esc(t.titel)}</strong>
+      <span class="meter meter-thin"><span style="width:${pct(r)}%"></span></span>
+      <span class="muted small">${pct(r)} % · ${c.neu} neu · ${c.lernend} in Arbeit · ${c.sicher} sicher${c.faellig ? ` · ${c.faellig} fällig` : ''}</span></span>
+    <span class="pauken-open"><strong>${offen}</strong><span class="muted small">offen</span></span>
+  </a>`;
+}
+
+function renderPauken(id) {
+  const t = id && themaById.get(id);
+  if (!t) {
+    show(`<section class="pauken">
+      <header class="page-head">
+        <p class="eyebrow">${esc(COURSE_NAME)}</p>
+        <h1>⚡ Durchpauken</h1>
+        <p class="muted">Ein Klausurthema am Stück: alle offenen Karten hintereinander, ohne Tageslimit. Gut, wenn du dich gezielt auf ein Thema konzentrieren willst.</p>
+      </header>
+      ${themen.map(paukenRow).join('')}
+      <p class="muted small explain">„Offen“ heißt: fällig, in Arbeit oder noch nie gelernt. Sichere Karten kommen erst wieder dran, wenn sie fällig sind.</p>
+    </section>`);
+    return;
+  }
+  const today = dateStr();
+  const r = readiness(t.karten, stateOf, today);
+  const c = paukenCounts(t, today);
+  const all = paukenQueue(t, false);
+  const tasks = paukenQueue(t, true);
+  const heute = t.karten.filter((k) => paukenRank(k, today) === 4).length;
+  const sizes = PAUKEN_GROESSE.filter((n) => n < all.length)
+    .map((n) => `<button class="btn" data-action="pauken-start" data-thema="${t.id}" data-n="${n}">Runde mit ${n} Karten</button>`).join('');
+  const units = [...new Set(t.karten.map((k) => k.unit?.kurz).filter(Boolean))];
+  show(`<section class="pauken">
+    <div class="session-bar"><a class="session-close" href="#/pauken">‹ Alle Themen</a></div>
+    <header class="page-head">
+      <p class="eyebrow">⚡ Durchpauken</p>
+      <h1>${esc(t.titel)}</h1>
+      <p class="muted small">${esc(units.join(', '))}</p>
+    </header>
+    <div class="panel ready-hero">
+      <div class="ready-hero-top"><span class="ready-big">${pct(r)}<small>%</small></span>
+        <span><strong>Klausurreife</strong><span class="muted small">${readinessLabel(r)}</span></span></div>
+      <span class="meter" role="img" aria-label="${pct(r)} Prozent"><span style="width:${pct(r)}%"></span><i style="left:${pct(THEMA_REIF)}%"></i></span>
+      <div class="stat-tiles four">
+        <div><strong>${c.faellig}</strong><span>fällig</span></div>
+        <div><strong>${c.lernend}</strong><span>in Arbeit</span></div>
+        <div><strong>${c.neu}</strong><span>neu</span></div>
+        <div><strong>${c.sicher}</strong><span>sicher</span></div>
+      </div>
+    </div>
+    ${all.length ? `<div class="panel pauken-start">
+      <p class="panel-title">Los geht's</p>
+      <div class="action-col">
+        ${sizes}
+        <button class="btn btn-primary" data-action="pauken-start" data-thema="${t.id}" data-n="all">Alle ${plural(all.length, 'offene Karte', 'offenen Karten')}</button>
+        ${tasks.length && tasks.length < all.length ? `<button class="btn" data-action="pauken-start" data-thema="${t.id}" data-n="all" data-only="aufgaben">Nur Rechenaufgaben (${tasks.length})</button>` : ''}
+      </div>
+      <p class="muted small">Reihenfolge: erst Fälliges, dann Karten in Arbeit (schwächste zuerst), dann neue in Vorlesungsreihenfolge. „Nochmal“ kommt in derselben Runde wieder. Neue Karten zählen auf dein Tageslimit.${heute ? ` ${plural(heute, 'Karte hast', 'Karten hast')} du heute schon geübt, sie kommen wieder, wenn sie fällig sind.` : ''}</p>
+    </div>` : `<div class="panel"><p class="today-done">Für heute alles durchgepaukt 🎉</p><p class="muted">In diesem Thema ist gerade nichts fällig oder neu${heute ? `, ${plural(heute, 'Karte hast', 'Karten hast')} du heute schon geübt` : ''}. Die Karten kommen wieder, wenn sie fällig sind. Wiederholen mit Abstand bringt jetzt mehr als noch eine Runde.</p></div>`}
+  </section>`);
+}
+
+function startPauken(t, n, onlyTasks) {
+  const list = paukenQueue(t, onlyTasks);
+  const pick = n === 'all' ? list : list.slice(0, Number(n));
+  if (!pick.length) return;
+  startSession(pick, 'pauken', t.titel);
+  Object.assign(session, { thema: t.id, before: readiness(t.karten, stateOf, dateStr()), size: n, onlyTasks });
+}
+
+function paukenSummary() {
+  const t = themaById.get(session.thema);
+  const after = readiness(t.karten, stateOf, dateStr());
+  const left = paukenQueue(t, session.onlyTasks).length;
+  return `<section class="summary">
+    <h1>⚡ Runde geschafft</h1>
+    <p class="summary-main">${plural(session.done, 'Karte', 'Karten')} in „${esc(t.titel)}“${session.again ? `, ${session.again}-mal „Nochmal“` : ''}.</p>
+    <div class="panel pauken-delta">
+      <span class="muted small">Klausurreife</span>
+      <strong>${pct(session.before)} % → ${pct(after)} %</strong>
+      <span class="meter" role="img" aria-label="${pct(after)} Prozent"><span style="width:${pct(after)}%"></span><i style="left:${pct(THEMA_REIF)}%"></i></span>
+    </div>
+    ${pointsNote(session.points)}
+    ${streakNote()}
+    <p class="muted">${left ? `Noch ${plural(left, 'offene Karte', 'offene Karten')} in diesem Thema.` : 'Für heute ist in diesem Thema nichts mehr offen.'} Was du heute gelernt hast, kommt in den nächsten Tagen zur Wiederholung.</p>
+    <div class="action-row">
+      ${left ? `<button class="btn btn-primary" data-action="pauken-start" data-thema="${t.id}" data-n="${session.size}" ${session.onlyTasks ? 'data-only="aufgaben"' : ''}>Nächste Runde</button>` : ''}
+      <a class="btn" href="#/pauken/${t.id}">Zum Thema</a>
+    </div>
+  </section>`;
+}
+
 function renderProgress() {
   const today = dateStr();
   const st = streakNow();
@@ -902,7 +1155,7 @@ function renderProgress() {
       <div class="theme-top"><strong>${esc(t.titel)}</strong><span class="theme-pct">${p} %</span></div>
       <span class="meter" role="img" aria-label="${p} Prozent"><span style="width:${p}%"></span><i style="left:${pct(THEMA_REIF)}%" title="klausurreif ab ${pct(THEMA_REIF)} %"></i></span>
       <div class="theme-foot"><span class="muted small">${readinessLabel(t.r)} · ${tSicher} von ${plural(tasks.length, 'Aufgabe', 'Aufgaben')} sicher</span>
-        <button class="btn btn-quiet btn-small" data-action="start-thema" data-thema="${t.id}">Üben</button></div>
+        <a class="btn btn-quiet btn-small" href="#/pauken/${t.id}">Durchpauken</a></div>
     </li>`;
   }).join('');
 
@@ -957,6 +1210,7 @@ function renderProgress() {
         <div><strong>${counts.lernend}</strong><span>in Arbeit</span></div>
       </div>
       <p class="muted small">${forecastLine()}</p>
+      <div class="action-row"><a class="btn btn-small" href="#/plan">📅 Lernplan bis ${shortDate(zielDatum())}</a><a class="btn btn-small" href="#/pauken">⚡ Durchpauken</a></div>
     </div>
 
     <h2>Klausurreife nach Thema</h2>
@@ -2212,9 +2466,13 @@ function renderSettings() {
       <label>Klausurtermin
         <input type="date" data-setting="examDate" value="${esc(s.examDate)}">
       </label>
+      <label>Ziel: alles sicher bis
+        <input type="date" data-setting="zielDatum" value="${esc(s.zielDatum || ZIEL_STANDARD)}">
+      </label>
       <label>Neue Karten pro Tag
         <input type="number" inputmode="numeric" min="0" max="100" data-setting="newPerDay" value="${Number(s.newPerDay)}">
       </label>
+      <p class="muted small"><a href="#/plan">Lernplan</a>: Wie viele neue Karten pro Tag brauchst du für dein Ziel?</p>
       <p class="muted small">Fällige Wiederholungen kommen immer alle dran. Das Limit gilt nur für Karten, die du zum ersten Mal siehst.</p>
       <label>Tagesziel für die Lernserie
         <input type="number" inputmode="numeric" min="1" max="200" data-setting="dailyGoal" value="${Number(s.dailyGoal || DEFAULT_GOAL)}">
@@ -2283,6 +2541,8 @@ function route() {
   else if (name === 'atmen') renderAtmen();
   else if (name === 'formelblatt') renderSheet();
   else if (name === 'einstellungen') renderSettings();
+  else if (name === 'plan') renderPlan();
+  else if (name === 'pauken') renderPauken(arg);
   else renderHome();
   window.scrollTo(0, 0);
 }
@@ -2362,6 +2622,16 @@ const actions = {
     };
     const list = [...t.karten].sort((a, b) => order(a) - order(b) || cardReadiness(stateOf(a.id), today) - cardReadiness(stateOf(b.id), today)).slice(0, 15);
     startSession(list, 'thema', t.titel);
+  },
+  'plan-apply': (el) => {
+    store.setSettings({ newPerDay: Number(el.dataset.n) });
+    toast(`📅 ${el.dataset.n} neue Karten pro Tag eingestellt`);
+    renderPlan();
+  },
+  'plan-ziel': (el) => { store.setSettings({ zielDatum: el.dataset.d }); renderPlan(); },
+  'pauken-start': (el) => {
+    const t = themaById.get(el.dataset.thema);
+    if (t) startPauken(t, el.dataset.n, el.dataset.only === 'aufgaben');
   },
   'start-weak': () => {
     const weak = cards.filter((c) => (store.cardState(c.id)?.lapses || 0) > 0);
@@ -2523,6 +2793,10 @@ document.addEventListener('change', async (event) => {
     renderSheet();
   }
   if (el.dataset.setting === 'examDate') store.setSettings({ examDate: el.value });
+  if (el.dataset.setting === 'zielDatum' && el.value) {
+    store.setSettings({ zielDatum: el.value });
+    if (currentRoute().name === 'plan') renderPlan();
+  }
   if (el.dataset.setting === 'dailyGoal') {
     const n = Math.max(1, Math.min(200, Math.round(Number(el.value) || DEFAULT_GOAL)));
     el.value = n;

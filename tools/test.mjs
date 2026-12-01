@@ -394,3 +394,42 @@ test('Lernmodus: Fokus, Pause, Weiterzählen über gesperrte Zeit', async () => 
   assert.equal(breathAt('ruhig', 12000).cycle, 1);
   assert.equal(breathAt('box', 13000).art, 'leer');
 });
+
+test('Lernplan: Empfehlung, kommende Karten, Puffer und zu späte Karten', async () => {
+  const P = await import('../js/plan.js');
+  const today = '2026-12-02';
+  // kommende Karten: Rest der laufenden Woche, dann montags, nicht in der Weihnachtspause
+  const up = P.upcomingCards({ today, phases: [['2026-10-05', '2026-12-18'], ['2027-01-04', '2027-01-29']], perWeek: 40, thisWeek: 16 });
+  assert.deepEqual(up.slice(0, 3), [{ date: '2026-12-04', n: 24 }, { date: '2026-12-07', n: 40 }, { date: '2026-12-14', n: 40 }]);
+  assert.ok(!up.some((u) => u.date > '2026-12-18' && u.date < '2027-01-04'));
+
+  // 100 neue Karten, Ziel in 30 Tagen: Empfehlung reicht genau, eins weniger nicht
+  const states = Array(100).fill(null);
+  const rec = P.recommend({ states, today, target: '2027-01-01', currentPerDay: 2 });
+  assert.ok(rec.reachable);
+  assert.equal(rec.sim.safe, 100);
+  const less = P.simulate({ states, today, until: addDays('2027-01-01', -P.PUFFER), perDay: rec.perDay - 1 });
+  assert.ok(less.safe < 100);
+  assert.ok(rec.current.safe < 100);
+
+  // sichere Karten brauchen nichts Neues
+  const safe = { due: '2026-12-20', ivl: 14, ease: 2.5, reps: 4, lapses: 0, first: '2026-11-01', last: '2026-12-01' };
+  assert.equal(P.recommend({ states: [safe, safe], today, target: '2027-01-01' }).sim.safe, 2);
+
+  // Karten, die zu spät kommen, zählen nicht gegen das Ziel
+  const late = P.simulate({ states: [], today, until: '2026-12-28', perDay: 10, upcoming: [{ date: '2026-12-27', n: 5 }], target: '2026-12-31' });
+  assert.equal(late.late, 5);
+  assert.equal(late.counted, 0);
+
+  // Ziel zu nah: nicht erreichbar
+  const tight = P.recommend({ states: Array(50).fill(null), today, target: '2026-12-08' });
+  assert.equal(tight.reachable, false);
+
+  // Tageslimit berücksichtigt heute schon gelernte Karten
+  const sim = P.simulate({ states: Array(10).fill(null), today, until: today, perDay: 5, newToday: 3 });
+  assert.equal(sim.loads[0].fresh, 2);
+
+  // Wann ist alles sicher?
+  const d = P.allSafeDate({ states: Array(20).fill(null), today, perDay: 10, limit: '2027-02-01' });
+  assert.ok(d && d > today && d < '2026-12-20');
+});

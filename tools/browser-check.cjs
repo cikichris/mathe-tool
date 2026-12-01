@@ -20,16 +20,18 @@ const BASE = process.env.BASE || 'http://localhost:8765/';
   });
 
   await page.goto(BASE);
-  const { units, uebungen, durchgaenge } = await page.evaluate(async () => {
+  const { units, uebungen, durchgaenge, themen: THEMEN_IDS } = await page.evaluate(async () => {
     const c = await import('/js/content.js');
     return {
       units: c.units.map((u) => u.id),
       uebungen: c.uebungen.map((u) => u.id),
+      themen: c.themen.map((t) => t.id),
       durchgaenge: c.units.filter((u) => u.durchgang).map((u) => [u.id, u.durchgang.abschnitte.length]),
     };
   });
 
-  const routes = ['#/', '#/fortschritt', '#/skyline', '#/fokus', '#/atmen', '#/methoden', '#/inhalte', '#/formelblatt', '#/einstellungen',
+  const routes = ['#/', '#/fortschritt', '#/skyline', '#/fokus', '#/atmen', '#/methoden', '#/inhalte', '#/formelblatt', '#/einstellungen', '#/plan', '#/pauken',
+    ...THEMEN_IDS.map((t) => `#/pauken/${t}`),
     ...units.map((u) => `#/inhalte/${u}`), ...uebungen.map((u) => `#/uebung/${u}`), ...uebungen.map((u) => `#/live/${u}`)];
   const leftover = async () => page.evaluate(() => {
     const t = document.getElementById('view').innerText;

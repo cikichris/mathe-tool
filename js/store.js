@@ -15,7 +15,7 @@ function blank() {
     cards: {},          // card_id -> Zustand (siehe srs.js) + upd (Zeitstempel in ms)
     dirty: {},          // card_id -> true: noch nicht in der Datenbank
     pending: [],        // Bewertungen, die noch hochgeladen werden müssen
-    settings: { examDate: '', newPerDay: 15, dailyGoal: 10, weekGoal: 5, upd: 0 },
+    settings: { examDate: '', zielDatum: '', newPerDay: 15, dailyGoal: 10, weekGoal: 5, upd: 0 },
     settingsDirty: false,
     sheet: { sel: {}, upd: 0 },   // Formelblatt: item_id -> true/false
     sheetDirty: false,

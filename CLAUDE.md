@@ -60,7 +60,8 @@ erklären und bei jedem Rechenschritt zeigen, woher die Formel kommt
   `js/streak.js` (Serie, Joker, Wochenziel), `js/progress.js`
   (Klausurreife, Meilensteine), `js/skyline.js` (Punkte und Skyline,
   ein Turm pro Klausurthema, derzeit 9), `js/fokus.js` + `js/atmen.js` (Lernmodus, Atemübung),
-  `js/plot.js` (Funktionsgraphen als SVG), `js/render.js` (Formeln).
+  `js/plot.js` (Funktionsgraphen als SVG), `js/render.js` (Formeln),
+  `js/plan.js` (Lernplan-Simulation).
 - Lerninhalte in `content/`:
   - `vlXX.js`, `ueXX.js`: Karten (Felder siehe Kommentar in
     `content/index.js`), Wochen in `content/index.js`
@@ -112,7 +113,11 @@ Bedarf Supabase in Playwright nachbauen).
   Live-Modus (mit „Mitdenken“: Denkanstoß `denk` vor jedem Schritt,
   Schalter pro Gerät in `localStorage`), eigene Lösung mit Foto prüfen, Methode erkennen, Formelblatt
   mit Druck, Vorlesung durchgehen, Lernmodus (Pomodoro) mit Atemübung,
-  Konto erstellen.
+  Konto erstellen, **Lernplan** (`#/plan`, `js/plan.js`: simuliert den
+  Wiederholungsplan, empfiehlt neue Karten pro Tag für `settings.zielDatum`,
+  Standard 31.12.; Vorlesungszeiten für die Schätzung kommender Karten in
+  `content/index.js` → `VORLESUNGSZEIT`), **Durchpauken** (`#/pauken/<thema>`:
+  ein Klausurthema am Stück ohne Tageslimit, Modus `pauken`).
 - **Denkanstöße (`denk`):** an allen 191 Schritten der Besprechungs- und
   Präsenzaufgaben von Blatt 1–7 (seit 01.12.). Neue Besprechungsaufgaben
   bekommen sie immer gleich mit.

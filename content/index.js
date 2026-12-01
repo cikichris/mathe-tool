@@ -49,6 +49,11 @@ import ue05 from './ue05.js';
 import ue06 from './ue06.js';
 import ue07 from './ue07.js';
 
+// Vorlesungszeiten für den Lernplan (Schätzung neuer Karten pro Woche).
+// Annahme: Weihnachtspause 19.12. bis 3.1., letzte Vorlesungswoche Ende Januar.
+// Bei Bedarf anpassen.
+export const VORLESUNGSZEIT = [['2026-10-05', '2026-12-18'], ['2027-01-04', '2027-01-29']];
+
 export const WOCHEN = [
   { nr: 1, titel: 'Grundbegriffe, Funktionen und Geraden', einheiten: [vl01, vl02, ue01] },
   { nr: 2, titel: 'Polynomfunktionen', einheiten: [vl03, vl04, ue02] },
