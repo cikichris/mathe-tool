@@ -32,7 +32,7 @@ Das Konzept steht in [KONZEPT.md](KONZEPT.md).
 | 8 | 15 Monotonie und Extrema, 16 Stammfunktionen und Integrale | 8 Extrema und Integrale |
 | 9 | 17 Integration durch Substitution | |
 
-Insgesamt 352 Karten, davon 190 Rechenaufgaben, plus 116 Aufgaben im Schnelltraining „Methode erkennen“. Zu den Vorlesungen 1–7 und 9–17 gibt es den Durchgang mit den handschriftlichen Notizen (120 Abschnitte). Präsenzübungen 1 bis 7 sind bei den Übungsblättern eingetragen.
+Insgesamt 352 Karten, davon 190 Rechenaufgaben, plus 116 Aufgaben im Schnelltraining „Methode erkennen“. Zu den Vorlesungen 1–7 und 9–17 gibt es den Durchgang mit den handschriftlichen Notizen (120 Abschnitte). Präsenzübungen 1 bis 8 sind bei den Übungsblättern eingetragen.
 
 Bei jeder Aufgabe steht, woher die Lösung stammt: aus der offiziellen Lösung, aus der Vorlesung oder von Claude (dann noch nicht mit einer Musterlösung abgeglichen).
 
