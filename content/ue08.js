@@ -1,4 +1,4 @@
-// Übungsblatt 8 (Besprechung 08.12.2026): Kurvendiskussion, unbestimmte und bestimmte Integrale
+// Übungsblatt 8 (Besprechung 08.12.2026): Kurvendiskussion, unbestimmte und bestimmte Integrale; Präsenzübung 08
 const r = String.raw;
 
 const MONO = r`VL 15, Folie 5: $f' \ge 0$ auf $I$ $\Rightarrow$ monoton wachsend, $f' \le 0$ $\Rightarrow$ monoton fallend`;
@@ -13,6 +13,8 @@ const POTENZ_INT = r`VL 16, Folie 8: $\int x^r\,dx = \frac{1}{r + 1}x^{r+1} + c$
 const LIN = r`VL 16, Folie 11 (Linearität): Summen gliedweise integrieren, Faktoren bleiben stehen`;
 const HAUPT = r`VL 16, Folie 17 (Hauptsatz): $\int_a^b f(x)\,dx = F(b) - F(a)$`;
 const WURZEL = r`VL 5, Folie 3: $\sqrt[n]{x^m} = x^{\frac{m}{n}}$ und $\frac{1}{x^n} = x^{-n}$`;
+const LEIBNIZ = r`VL 17, Folie 7 (Leibniz-Notation): $\frac{dz}{dx} = z'(x) \Leftrightarrow dx = \frac{dz}{z'(x)}$`;
+const LOGGESETZ = r`VL 5, Folie 14 (Logarithmengesetz): $\log_a(x^b) = b \cdot \log_a(x)$`;
 
 export default {
   id: 'ue08',
@@ -21,7 +23,7 @@ export default {
   datum: '2026-12-08',
   besprechung: ['2026-12-08'],
   titel: 'Extrema und Integrale',
-  ueberblick: r`Alle Aufgaben sind von Claude gelöst und mit dem Computer nachgerechnet. Die offiziellen Ergebnisse zu Aufgabe 1 bis 4 kommen etwa eine Woche später in campUAS, dann wird abgeglichen. Aufgabe 5 wird in der Übung besprochen.`,
+  ueberblick: r`Alle Aufgaben sind von Claude gelöst und mit dem Computer nachgerechnet. Die offiziellen Ergebnisse zu Aufgabe 1 bis 4 kommen etwa eine Woche später in campUAS, dann wird abgeglichen. Aufgabe 5 wird in der Übung besprochen. Dazu die Präsenzübung 08 (Substitution, vom Foto der Folie).`,
 
   karten: [
     // ---------------- Aufgabe 1 ----------------
@@ -192,6 +194,67 @@ export default {
         r`Beim Zusammenfassen $\sqrt{9 - x^2} \cdot \sqrt{9 - x^2} = 9 - x^2$ nicht nutzen und mit Doppelbrüchen weiterrechnen.`,
         r`Die Randwerte $f(\pm 3) = 0$ nicht vergleichen.`,
       ],
+    },
+
+    // ---------------- Präsenzübung 08 (08.12.2026, vom Foto der Folie) ----------------
+    {
+      id: 'ue08-p1a',
+      typ: 'aufgabe',
+      teil: 'praesenz',
+      nr: 'P1 a)',
+      thema: 'Integrale',
+      quelle: 'Präsenzübung 08, Aufgabe 1 a',
+      herkunft: 'claude',
+      rezept: 'vl17-vorgehen',
+      frage: r`Bilde mit einer geeigneten Substitution: $\displaystyle\int \tan(x)\,dx$`,
+      tipps: [r`$\tan(x) = \frac{\sin(x)}{\cos(x)}$ (so auch an der Folie notiert).`, r`$z = \cos(x)$, dann ist $z' = -\sin(x)$.`, r`Es bleibt $-\int \frac{1}{z}\,dz$.`],
+      schritte: [
+        { denk: r`$\tan$ steht nicht in der Tabelle der Grundintegrale. Wie kannst du $\tan(x)$ anders schreiben?`, t: r`$\int \tan(x)\,dx = \int \dfrac{\sin(x)}{\cos(x)}\,dx$`, q: r`VL 9: $\tan(x) = \frac{\sin(x)}{\cos(x)}$` },
+        { denk: r`Welcher Teil ist die innere Funktion? Tipp: Die Ableitung von $\cos(x)$ steht (bis aufs Vorzeichen) im Zähler.`, t: r`$z(x) = \cos(x) \Rightarrow \dfrac{dz}{dx} = -\sin(x) \Leftrightarrow dx = \dfrac{dz}{-\sin(x)}$`, q: LEIBNIZ },
+        { denk: r`$z$ und $dx$ einsetzen. Was kürzt sich weg?`, t: r`$\int \dfrac{\sin(x)}{z} \cdot \dfrac{dz}{-\sin(x)} = -\int \dfrac{1}{z}\,dz$`, w: r`$\sin(x)$ kürzt sich, das Minus kommt vors Integral.` },
+        { denk: r`Welches Grundintegral ist $\int \frac{1}{z}\,dz$? Dann zurück-substituieren.`, t: r`$= -\ln|z| + c = -\ln|\cos(x)| + c$, $c \in \mathbb{R}$`, w: r`Probe: $(-\ln|\cos x|)' = -\frac{1}{\cos x} \cdot (-\sin x) = \tan(x)$ ✓`, q: r`VL 16, Folie 9: $\int \frac{1}{z}\,dz = \ln|z| + c$` },
+      ],
+      ergebnis: r`$\int \tan(x)\,dx = -\ln|\cos(x)| + c$`,
+      fehler: [r`Das Minus aus $(\cos x)' = -\sin x$ verlieren.`, r`$\int \frac{1}{z}\,dz = z^0$: Für $\frac{1}{z}$ gilt die Potenzregel nicht, es ist $\ln|z|$.`],
+    },
+    {
+      id: 'ue08-p1b',
+      typ: 'aufgabe',
+      teil: 'praesenz',
+      nr: 'P1 b)',
+      thema: 'Integrale',
+      quelle: 'Präsenzübung 08, Aufgabe 1 b',
+      herkunft: 'claude',
+      rezept: 'vl17-vorgehen',
+      frage: r`Berechne mit einer geeigneten Substitution: $\displaystyle\int_1^{e^5} \frac{\ln(x^2)}{x}\,dx$`,
+      tipps: [r`Erst umformen: $\ln(x^2) = 2\ln(x)$.`, r`Dann wie in VL 17, Beispiel 3: $z = \ln(x)$, $dx = x\,dz$.`, r`$\ln(e^5) = 5$, $\ln(1) = 0$.`],
+      schritte: [
+        { denk: r`Kann man $\ln(x^2)$ vorher einfacher schreiben?`, t: r`$\int \dfrac{\ln(x^2)}{x}\,dx = \int \dfrac{2\ln(x)}{x}\,dx = 2\int \ln(x) \cdot \dfrac{1}{x}\,dx$`, q: LOGGESETZ },
+        { denk: r`Welche innere Funktion hat ihre Ableitung als Faktor dabei?`, t: r`$z(x) = \ln(x) \Rightarrow \dfrac{dz}{dx} = \dfrac{1}{x} \Leftrightarrow x\,dz = dx$`, q: LEIBNIZ },
+        { denk: r`Einsetzen, vereinfachen, in $z$ integrieren, zurück-substituieren.`, t: r`$2\int \dfrac{z}{x} \cdot x\,dz = 2\int z\,dz = z^2 + c = (\ln(x))^2 + c$`, q: POTENZ_INT },
+        { denk: r`Grenzen einsetzen. Was ist $\ln(e^5)$?`, t: r`$\left[(\ln(x))^2\right]_1^{e^5} = (\ln(e^5))^2 - (\ln(1))^2 = 5^2 - 0 = 25$`, w: r`Ohne Umformung geht es auch mit $z = \ln(x^2)$: Dann ist $dx = \frac{x}{2}\,dz$ und man erhält $\frac{1}{4}(\ln(x^2))^2$, also wieder $\frac{100}{4} = 25$.`, q: HAUPT },
+      ],
+      ergebnis: r`$25$`,
+      fehler: [r`$\ln(x^2) = (\ln x)^2$ setzen: Das Quadrat steht im Logarithmus, also $2\ln(x)$.`],
+    },
+    {
+      id: 'ue08-p1c',
+      typ: 'aufgabe',
+      teil: 'praesenz',
+      nr: 'P1 c)',
+      thema: 'Integrale',
+      quelle: 'Präsenzübung 08, Aufgabe 1 c',
+      herkunft: 'claude',
+      rezept: 'vl17-vorgehen',
+      frage: r`Bilde mit einer geeigneten Substitution: $\displaystyle\int e^x \cdot \sqrt{e^x + 1}\,dx$`,
+      tipps: [r`Innere Funktion: was unter der Wurzel steht, $z = e^x + 1$.`, r`$z' = e^x$ steht genau als Faktor davor.`],
+      schritte: [
+        { denk: r`Wo steckt die verkettete Funktion, und ist die Ableitung der inneren Funktion als Faktor dabei?`, t: r`$z(x) = e^x + 1 \Rightarrow \dfrac{dz}{dx} = e^x \Leftrightarrow dx = \dfrac{dz}{e^x}$`, q: LEIBNIZ },
+        { denk: r`Einsetzen. Was kürzt sich weg?`, t: r`$\int e^x \cdot \sqrt{z} \cdot \dfrac{dz}{e^x} = \int \sqrt{z}\,dz = \int z^{\frac{1}{2}}\,dz$`, q: WURZEL },
+        { denk: r`Potenzregel fürs Integrieren: Exponent $+1$, durch den neuen Exponenten teilen.`, t: r`$= \dfrac{2}{3}z^{\frac{3}{2}} + c$`, w: r`$\frac{1}{2} + 1 = \frac{3}{2}$, durch $\frac{3}{2}$ teilen heißt mal $\frac{2}{3}$.`, q: POTENZ_INT },
+        { denk: r`Zurück-substituieren.`, t: r`$= \dfrac{2}{3}(e^x + 1)^{\frac{3}{2}} + c = \dfrac{2}{3}\sqrt{(e^x + 1)^3} + c$, $c \in \mathbb{R}$`, w: r`Probe: $\left(\frac{2}{3}(e^x + 1)^{\frac{3}{2}}\right)' = (e^x + 1)^{\frac{1}{2}} \cdot e^x$ ✓` },
+      ],
+      ergebnis: r`$\dfrac{2}{3}\sqrt{(e^x + 1)^3} + c$`,
     },
   ],
 

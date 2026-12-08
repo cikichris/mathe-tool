@@ -105,7 +105,8 @@ Bedarf Supabase in Playwright nachbauen).
 - **Übungen:** Blatt 1–7 (Aufgaben + Ergebnisse), Blatt 8 (nur Aufgaben, alle
   Lösungen von Claude, mit sympy nachgerechnet; Besprechung Di 08.12., laut
   Blatt auch Fr 11.12.; Ergebnisse zu 1–4 kommen etwa am 15.12. →
-  `abgleich` bei `ue08-*`), Präsenzübungen 1–7
+  `abgleich` bei `ue08-*`), Präsenzübungen 1–8
+  (8: Substitution a–c vom Foto der Folie, bei `ue08-p1*`, von Claude gelöst)
   (6: Wassermenge, bei `ue06-p1*`; 7: nur Aufgabe 1 a–e vom Foto der Folie,
   bei `ue07-p1*`; beide von Claude gelöst und mit sympy nachgerechnet).
   Blatt 7 (Aufgabe 4 a–d, erste und zweite Ableitung, Lösung von Claude,
@@ -126,9 +127,9 @@ Bedarf Supabase in Playwright nachbauen).
   `content/index.js` → `VORLESUNGSZEIT`), **Durchpauken** (`#/pauken/<thema>`:
   ein Klausurthema am Stück ohne Tageslimit, Modus `pauken`).
 - **Denkanstöße (`denk`):** an allen 191 Schritten der Besprechungs- und
-  Präsenzaufgaben von Blatt 1–7 (seit 01.12.). Neue Besprechungsaufgaben
+  Präsenzaufgaben (Blatt 1–8). Neue Besprechungsaufgaben
   bekommen sie immer gleich mit.
-- **Als Nächstes:** VL 18 ff., Ergebnisse zu Blatt 8 abgleichen, Präsenzübung 8,
+- **Als Nächstes:** VL 18 ff., Ergebnisse zu Blatt 8 abgleichen,
   Fotos aus den Übungen abgleichen (`abgleich` bei `ue07-a4*`, `ue07-p1*`, `ue08-a5`).
   Idee angeboten, noch nicht entschieden: Häppchen-Modus (Tageskarten in
   Runden zu 10) und Wochenrückblick; Nutzer kämpft mit der Motivation bei
