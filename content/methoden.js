@@ -62,6 +62,11 @@ export const METHODEN = {
   'ext-f2': "$f'(x) = 0$ lösen, Kandidaten in $f''$ einsetzen",
   'ext-vzw': "Vorzeichenwechsel von $f'$ mit Testwerten prüfen",
   'ext-rand': 'Lokale Extrema und Randwerte vergleichen',
+  // Integrale
+  'int-potenz': 'Als Potenz schreiben, Exponent $+1$, durch neuen Exponenten teilen',
+  'int-grund': 'Grundintegral aus der Tabelle ($\\sin$, $\\cos$, $e^x$, $\\frac{1}{x}$ …)',
+  'int-haupt': 'Stammfunktion, dann $F(b) - F(a)$',
+  'int-subst': 'Substitution: innere Funktion $= z$, $dx = \\frac{dz}{z\'}$',
   // Dreiecke
   'dr-sin': 'Sinus: Gegenkathete durch Hypotenuse',
   'dr-cos': 'Cosinus: Ankathete durch Hypotenuse',
@@ -79,6 +84,7 @@ export const GRUPPEN = [
   { id: 'symmetrie', titel: 'Symmetrie', methoden: ['sym-allg', 'sym-gegen', 'sym-d'] },
   { id: 'ableitung', titel: 'Ableitungen', methoden: ['abl-potenz', 'abl-summe', 'abl-trig', 'abl-exp', 'abl-log', 'abl-kette', 'abl-produkt', 'abl-quotient', 'abl-umformen', 'abl-tangente', 'abl-sekante'] },
   { id: 'extrema', titel: 'Monotonie und Extrema', methoden: ['mono-f1', 'ext-f2', 'ext-vzw', 'ext-rand'] },
+  { id: 'integral', titel: 'Integrale', methoden: ['int-potenz', 'int-grund', 'int-haupt', 'int-subst'] },
   { id: 'dreieck', titel: 'Dreiecke', methoden: ['dr-sin', 'dr-cos', 'dr-tan', 'dr-pyth', 'dr-winkel'] },
 ];
 
@@ -310,6 +316,28 @@ export const AUFGABEN = [
     w: r`$f'(x) = e^x + 1 > 0$ für alle $x$: Es gibt gar keine Nullstelle von $f'$, also überall wachsend.`, q: r`VL 15, Folie 5` },
   { id: 'm-x08', g: 'extrema', a: r`Wo hat $f(x) = x^2$ auf $[-1; 3]$ sein globales Maximum?`, m: 'ext-rand',
     w: r`Im Inneren gibt es nur das Minimum bei 0. Das Maximum muss am Rand liegen: $f(-1) = 1$, $f(3) = 9$.`, q: r`VL 15, Folien 17 und 20` },
+
+  // ---------------- Integrale ----------------
+  { id: 'm-i01', g: 'integral', a: r`Bestimme $\int \dfrac{1}{\sqrt{x}}\,dx$.`, m: 'int-potenz',
+    w: r`Wurzel im Nenner: als $x^{-\frac{1}{2}}$ schreiben, dann Potenzregel fürs Integrieren.`, q: r`VL 16, Folien 7 und 8` },
+  { id: 'm-i02', g: 'integral', a: r`Bestimme $\int (\pi\cos(x) + 8x^3)\,dx$.`, m: 'int-grund', auch: ['int-potenz'],
+    w: r`$\cos$ steht in der Tabelle: $\int \cos(x)\,dx = \sin(x) + c$. Der Rest gliedweise.`, q: r`VL 16, Folien 10 und 12` },
+  { id: 'm-i03', g: 'integral', a: r`Berechne $\int_0^1 2x\,dx$.`, m: 'int-haupt',
+    w: r`Grenzen am Integral: bestimmtes Integral, also Stammfunktion und $F(1) - F(0)$.`, q: r`VL 16, Folien 17 und 18` },
+  { id: 'm-i04', g: 'integral', a: r`Bestimme $\int \cos(2x^3) \cdot x^2\,dx$.`, m: 'int-subst',
+    w: r`Verkettete Funktion mal (bis auf einen Faktor) die Ableitung der inneren: $z = 2x^3$.`, q: r`VL 17, Folie 9` },
+  { id: 'm-i05', g: 'integral', a: r`Bestimme $\int \dfrac{\ln(x)}{x}\,dx$.`, m: 'int-subst',
+    w: r`$\frac{1}{x}$ ist die Ableitung von $\ln(x)$: $z = \ln(x)$.`, q: r`VL 17, Folie 11` },
+  { id: 'm-i06', g: 'integral', a: r`Bestimme $\int \left(x^3 - \dfrac{1}{x}\right)dx$.`, m: 'int-grund', auch: ['int-potenz'],
+    w: r`$\frac{1}{x}$ geht nicht mit der Potenzregel ($r = -1$), sondern ist das Grundintegral $\ln|x|$.`, q: r`VL 16, Folie 9` },
+  { id: 'm-i07', g: 'integral', a: r`Bestimme $\int 2\sqrt[5]{x^3}\,dx$.`, m: 'int-potenz',
+    w: r`$\sqrt[5]{x^3} = x^{\frac{3}{5}}$, dann Exponent $+1$.`, q: r`Übung 8, Aufgabe 3 d` },
+  { id: 'm-i08', g: 'integral', a: r`Bestimme $\int \sin(2x + 1)\,dx$.`, m: 'int-subst',
+    w: r`Innen steht $2x + 1$ statt $x$: Substitution $z = 2x + 1$, also Faktor $\frac{1}{2}$.`, q: r`VL 17, Folie 11` },
+  { id: 'm-i09', g: 'integral', a: r`Bestimme $\int \sin(x)\,dx$.`, m: 'int-grund',
+    w: r`Grundintegral mit Minus: $-\cos(x) + c$.`, q: r`VL 16, Folie 10` },
+  { id: 'm-i10', g: 'integral', a: r`Bestimme $\int x \cdot e^{x^2}\,dx$.`, m: 'int-subst',
+    w: r`$x$ ist (bis auf den Faktor 2) die Ableitung von $x^2$: $z = x^2$, Ergebnis $\frac{1}{2}e^{x^2} + c$.`, q: r`VL 17, Folien 6 und 8` },
 
   // ---------------- Dreiecke ----------------
   { id: 'm-d01', g: 'dreieck', a: r`Dreieck mit $\gamma = 90^\circ$, $\alpha = 40^\circ$, $c = 5$ cm. Gesucht: $a$.`, m: 'dr-sin',
