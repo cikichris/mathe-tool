@@ -63,6 +63,12 @@ export const THEMEN = [
     titel: 'Monotonie und Extrema',
     themen: ['Monotonie', 'Extrema'],
   },
+  {
+    id: 'integrale',
+    kurz: 'Integral',
+    titel: 'Integralrechnung',
+    themen: ['Integrale'],
+  },
 ];
 
 /** Karten mit diesen Themen gehören zu keinem Klausurthema (z. B. Klausurregeln). */
