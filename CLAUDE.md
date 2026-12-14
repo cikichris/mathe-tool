@@ -59,7 +59,7 @@ erklären und bei jedem Rechenschritt zeigen, woher die Formel kommt
   `js/store.js` (Lernstand), `js/srs.js` (Wiederholungsplan),
   `js/streak.js` (Serie, Joker, Wochenziel), `js/progress.js`
   (Klausurreife, Meilensteine), `js/skyline.js` (Punkte und Skyline,
-  ein Turm pro Klausurthema, derzeit 10), `js/fokus.js` + `js/atmen.js` (Lernmodus, Atemübung),
+  ein Turm pro Klausurthema, derzeit 11), `js/fokus.js` + `js/atmen.js` (Lernmodus, Atemübung),
   `js/plot.js` (Funktionsgraphen als SVG), `js/render.js` (Formeln),
   `js/plan.js` (Lernplan-Simulation).
 - Lerninhalte in `content/`:
@@ -67,7 +67,7 @@ erklären und bei jedem Rechenschritt zeigen, woher die Formel kommt
     `content/index.js`), Wochen in `content/index.js`
   - `durchgang/vlXX.js`: „Vorlesung durchgehen“ mit den handschriftlichen
     Notizen, Folie für Folie
-  - `themen.js`: Zuordnung der Themen zu den 10 Klausurthemen
+  - `themen.js`: Zuordnung der Themen zu den 11 Klausurthemen
   - `methoden.js`: Schnelltraining „Methode erkennen“
 - Formeln immer in `String.raw`-Strings (`r\`...\``), sonst gehen Backslashes
   verloren. `id`s von Karten und Abschnitten nie ändern (Lernstand hängt dran).
@@ -93,19 +93,21 @@ Supabase und das jsdelivr-CDN sind aus der Cloud-Sandbox meist nicht
 erreichbar. Login und Abgleich lassen sich dort nicht echt testen (bei
 Bedarf Supabase in Playwright nachbauen).
 
-## Aktueller Stand (08.12.2026)
+## Aktueller Stand (14.12.2026)
 
-- **Vorlesungen:** VL 1–17 als Karten (VL 8 war Selbststudium per Video).
-  „Vorlesung durchgehen“ für VL 1–7 und 9–17 (120 Abschnitte).
-  352 Karten, 116 Aufgaben im Schnelltraining.
-- **Klausurthemen:** 10; seit VL 15 „Monotonie und Extrema“
+- **Vorlesungen:** VL 1–19 als Karten (VL 8 war Selbststudium per Video).
+  „Vorlesung durchgehen“ für VL 1–7 und 9–19 (134 Abschnitte).
+  385 Karten, 127 Aufgaben im Schnelltraining.
+- **Klausurthemen:** 11; seit VL 15 „Monotonie und Extrema“
   (`kurvendiskussion`, Themen `Monotonie`, `Extrema`, Schnelltraining-Gruppe
   `extrema`), seit VL 16 „Integralrechnung“ (`integrale`, Thema `Integrale`,
-  Gruppe `integral`). Woche 9 enthält bisher nur VL 17.
-- **Übungen:** Blatt 1–7 (Aufgaben + Ergebnisse), Blatt 8 (nur Aufgaben, alle
-  Lösungen von Claude, mit sympy nachgerechnet; Besprechung Di 08.12., laut
-  Blatt auch Fr 11.12.; Ergebnisse zu 1–4 kommen etwa am 15.12. →
-  `abgleich` bei `ue08-*`), Präsenzübungen 1–8
+  Gruppe `integral`), seit VL 19 „Komplexe Zahlen“ (`komplex`, Thema
+  `Komplexe Zahlen`, Gruppe `komplex`). Woche 10 enthält bisher nur VL 19.
+- **Übungen:** Blatt 1–8 (Aufgaben + Ergebnisse; Blatt 8 am 14.12. mit den
+  offiziellen Ergebnissen abgeglichen, `abgleich` bei `ue08-a1`–`a4b`),
+  Blatt 9 (nur Aufgaben, alle Lösungen von Claude, mit sympy nachgerechnet;
+  Besprechung Di 15.12., laut Blatt auch Fr 18.12.; Ergebnisse zu 1–4 kommen
+  etwa am 21.12. → abgleichen), Präsenzübungen 1–8
   (8: Substitution a–c vom Foto der Folie, bei `ue08-p1*`, von Claude gelöst)
   (6: Wassermenge, bei `ue06-p1*`; 7: nur Aufgabe 1 a–e vom Foto der Folie,
   bei `ue07-p1*`; beide von Claude gelöst und mit sympy nachgerechnet).
@@ -126,11 +128,11 @@ Bedarf Supabase in Playwright nachbauen).
   Empfehlung, höchstens 40, über `newPerDayNow()`; Vorlesungszeiten für die Schätzung kommender Karten in
   `content/index.js` → `VORLESUNGSZEIT`), **Durchpauken** (`#/pauken/<thema>`:
   ein Klausurthema am Stück ohne Tageslimit, Modus `pauken`).
-- **Denkanstöße (`denk`):** an allen 191 Schritten der Besprechungs- und
-  Präsenzaufgaben (Blatt 1–8). Neue Besprechungsaufgaben
+- **Denkanstöße (`denk`):** an allen Schritten der Besprechungs- und
+  Präsenzaufgaben (Blatt 1–9). Neue Besprechungsaufgaben
   bekommen sie immer gleich mit.
-- **Als Nächstes:** VL 18 ff., Ergebnisse zu Blatt 8 abgleichen,
-  Fotos aus den Übungen abgleichen (`abgleich` bei `ue07-a4*`, `ue07-p1*`, `ue08-a5`).
+- **Als Nächstes:** VL 20 ff., Präsenzübung 9, Ergebnisse zu Blatt 9 abgleichen,
+  Fotos aus den Übungen abgleichen (`abgleich` bei `ue07-a4*`, `ue07-p1*`, `ue08-a5`, `ue09-a5`, `ue09-a6*`).
   Idee angeboten, noch nicht entschieden: Häppchen-Modus (Tageskarten in
   Runden zu 10) und Wochenrückblick; Nutzer kämpft mit der Motivation bei
   vielen Karten, Rat war: Zieldatum später (15.1.). Neue Schnelltraining-

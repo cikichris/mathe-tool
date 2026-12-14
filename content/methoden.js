@@ -67,6 +67,11 @@ export const METHODEN = {
   'int-grund': 'Grundintegral aus der Tabelle ($\\sin$, $\\cos$, $e^x$, $\\frac{1}{x}$ …)',
   'int-haupt': 'Stammfunktion, dann $F(b) - F(a)$',
   'int-subst': 'Substitution: innere Funktion $= z$, $dx = \\frac{dz}{z\'}$',
+  'int-partiell': "Partielle Integration $\\int uv' = uv - \\int u'v$",
+  // Komplexe Zahlen
+  'kx-reell': 'Diskriminante $D \\ge 0$: reelle Lösungen mit $pq$-Formel',
+  'kx-komplex': 'Diskriminante $D < 0$: $x_{1/2} = -\\frac{p}{2} \\pm i\\sqrt{-D}$',
+  'kx-direkt': '$x^2 = $ negative Zahl: $x = \\pm i\\sqrt{\\ldots}$',
   // Dreiecke
   'dr-sin': 'Sinus: Gegenkathete durch Hypotenuse',
   'dr-cos': 'Cosinus: Ankathete durch Hypotenuse',
@@ -84,7 +89,8 @@ export const GRUPPEN = [
   { id: 'symmetrie', titel: 'Symmetrie', methoden: ['sym-allg', 'sym-gegen', 'sym-d'] },
   { id: 'ableitung', titel: 'Ableitungen', methoden: ['abl-potenz', 'abl-summe', 'abl-trig', 'abl-exp', 'abl-log', 'abl-kette', 'abl-produkt', 'abl-quotient', 'abl-umformen', 'abl-tangente', 'abl-sekante'] },
   { id: 'extrema', titel: 'Monotonie und Extrema', methoden: ['mono-f1', 'ext-f2', 'ext-vzw', 'ext-rand'] },
-  { id: 'integral', titel: 'Integrale', methoden: ['int-potenz', 'int-grund', 'int-haupt', 'int-subst'] },
+  { id: 'integral', titel: 'Integrale', methoden: ['int-potenz', 'int-grund', 'int-haupt', 'int-subst', 'int-partiell'] },
+  { id: 'komplex', titel: 'Komplexe Zahlen', methoden: ['kx-reell', 'kx-komplex', 'kx-direkt'] },
   { id: 'dreieck', titel: 'Dreiecke', methoden: ['dr-sin', 'dr-cos', 'dr-tan', 'dr-pyth', 'dr-winkel'] },
 ];
 
@@ -338,6 +344,31 @@ export const AUFGABEN = [
     w: r`Grundintegral mit Minus: $-\cos(x) + c$.`, q: r`VL 16, Folie 10` },
   { id: 'm-i10', g: 'integral', a: r`Bestimme $\int x \cdot e^{x^2}\,dx$.`, m: 'int-subst',
     w: r`$x$ ist (bis auf den Faktor 2) die Ableitung von $x^2$: $z = x^2$, Ergebnis $\frac{1}{2}e^{x^2} + c$.`, q: r`VL 17, Folien 6 und 8` },
+
+  { id: 'm-i11', g: 'integral', a: r`Bestimme $\int x \cdot \sin(x)\,dx$.`, m: 'int-partiell',
+    w: r`Produkt aus $x$ und einer Funktion, keine Verkettung mit passender Ableitung: partiell mit $u = x$.`, q: r`VL 18, Folie 7` },
+  { id: 'm-i12', g: 'integral', a: r`Bestimme $\int \ln(x)\,dx$.`, m: 'int-partiell', auch: ['int-grund'],
+    w: r`Trick: $\ln(x) \cdot 1$, dann partiell mit $u = \ln(x)$. Steht seit VL 19 auch in der Tabelle.`, q: r`VL 18, Folie 7, Beispiel 3` },
+  { id: 'm-i13', g: 'integral', a: r`Bestimme $\int \dfrac{e^{\tan(x)}}{\cos^2(x)}\,dx$.`, m: 'int-subst',
+    w: r`$\frac{1}{\cos^2(x)}$ ist die Ableitung von $\tan(x)$, und $\tan(x)$ ist die innere Funktion.`, q: r`VL 18, Folie 12` },
+  { id: 'm-i14', g: 'integral', a: r`Bestimme $\int \dfrac{x - 1}{e^x}\,dx$.`, m: 'int-partiell',
+    w: r`$(x - 1) \cdot e^{-x}$: $x - 1$ wird beim Ableiten zu 1.`, q: r`VL 18, Folie 12` },
+  { id: 'm-i15', g: 'integral', a: r`Bestimme $\int \dfrac{(\arctan(x))^5}{x^2 + 1}\,dx$.`, m: 'int-subst',
+    w: r`$\frac{1}{1 + x^2}$ ist die Ableitung von $\arctan(x)$: $z = \arctan(x)$.`, q: r`Übung 9, Aufgabe 6 b` },
+  { id: 'm-i16', g: 'integral', a: r`Bestimme $\int x^4 \ln|x|\,dx$.`, m: 'int-partiell',
+    w: r`Partiell mit $u = \ln|x|$ (wird zu $\frac{1}{x}$) und $v' = x^4$, nicht andersherum.`, q: r`Übung 9, Aufgabe 6 a` },
+
+  // ---------------- Komplexe Zahlen ----------------
+  { id: 'm-k01', g: 'komplex', a: r`Löse $x^2 - 6x + 13 = 0$ in $\mathbb{C}$.`, m: 'kx-komplex',
+    w: r`$D = 9 - 13 = -4 < 0$: zwei komplex konjugierte Lösungen $3 \pm 2i$.`, q: r`VL 19, Folie 15` },
+  { id: 'm-k02', g: 'komplex', a: r`Löse $x^2 - 5x + 6 = 0$ in $\mathbb{C}$.`, m: 'kx-reell',
+    w: r`$D = \frac{25}{4} - 6 = \frac{1}{4} > 0$: zwei reelle Lösungen (2 und 3). Komplex wird es nur bei $D < 0$.`, q: r`VL 19, Folie 14` },
+  { id: 'm-k03', g: 'komplex', a: r`Löse $x^2 + 9 = 0$ in $\mathbb{C}$.`, m: 'kx-direkt',
+    w: r`Kein $x$-Term: $x^2 = -9$, also direkt $x = \pm 3i$ (die $pq$-Formel mit $p = 0$ ginge auch).`, q: r`VL 19, Folien 8 und 9` },
+  { id: 'm-k04', g: 'komplex', a: r`Löse $x^2 + 2x + 5 = 0$ in $\mathbb{C}$.`, m: 'kx-komplex',
+    w: r`$D = 1 - 5 = -4 < 0$: $x = -1 \pm 2i$.`, q: r`VL 19, Folie 14` },
+  { id: 'm-k05', g: 'komplex', a: r`Löse $x^2 - 4x + 4 = 0$ in $\mathbb{C}$.`, m: 'kx-reell',
+    w: r`$D = 4 - 4 = 0$: doppelte reelle Lösung $x = 2$.`, q: r`VL 19, Folie 14` },
 
   // ---------------- Dreiecke ----------------
   { id: 'm-d01', g: 'dreieck', a: r`Dreieck mit $\gamma = 90^\circ$, $\alpha = 40^\circ$, $c = 5$ cm. Gesucht: $a$.`, m: 'dr-sin',

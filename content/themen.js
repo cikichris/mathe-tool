@@ -69,6 +69,12 @@ export const THEMEN = [
     titel: 'Integralrechnung',
     themen: ['Integrale'],
   },
+  {
+    id: 'komplex',
+    kurz: 'ℂ',
+    titel: 'Komplexe Zahlen',
+    themen: ['Komplexe Zahlen'],
+  },
 ];
 
 /** Karten mit diesen Themen gehören zu keinem Klausurthema (z. B. Klausurregeln). */
