@@ -24,19 +24,29 @@ export const REGELN = [
   ['Meilenstein erreicht', String(PUNKTE_MEILENSTEIN)],
 ];
 
+// Reihenfolge = Reihenfolge im Laden (nach Preis). Extras mit „reif“ zeigen
+// sich nur an klausurreifen Türmen: Sie belohnen echtes Lernen.
 export const SHOP = [
+  { id: 'wolken', icon: '☁️', titel: 'Wolken', text: 'Ziehen langsam über den Himmel', preis: 25 },
   { id: 'baeume', icon: '🌳', titel: 'Bäume', text: 'Grün zwischen den Türmen', preis: 30 },
   { id: 'mond', icon: '🌙', titel: 'Mond und Sterne', text: 'Für lange Lernabende', preis: 40 },
+  { id: 'schnee', icon: '❄️', titel: 'Schneefall', text: 'Winterstimmung für die Lernphase', preis: 45 },
   { id: 'kran', icon: '🏗️', titel: 'Baukran', text: 'Steht beim kleinsten Turm, da wird noch gebaut', preis: 50 },
   { id: 'park', icon: '⛲', titel: 'Park', text: 'Wiese, Bank und Büsche vor der Skyline', preis: 60 },
+  { id: 'lichter', icon: '✨', titel: 'Lichterketten', text: 'Bunte Lichter an den Dachkanten', preis: 65 },
   { id: 'antenne', icon: '📡', titel: 'Antenne', text: 'Blinkt auf deinem höchsten Turm', preis: 70 },
   { id: 'fluss', icon: '🌊', titel: 'Fluss', text: 'Ein Fluss vor der Skyline', preis: 80 },
   { id: 'ballon', icon: '🎈', titel: 'Heißluftballon', text: 'Schwebt über der Stadt', preis: 90 },
+  { id: 'fahnen', icon: '🚩', titel: 'Siegesfahnen', text: 'Wehen auf jedem klausurreifen Turm', preis: 95, reif: true },
   { id: 'schiff', icon: '⛴️', titel: 'Ausflugsschiff', text: 'Fährt auf dem Fluss', preis: 100, braucht: 'fluss' },
   { id: 'tram', icon: '🚋', titel: 'Straßenbahn', text: 'Fährt am Fuß der Türme entlang', preis: 110 },
+  { id: 'flugzeug', icon: '✈️', titel: 'Flugzeug mit Banner', text: 'Zieht den Countdown bis zur Klausur über die Stadt', preis: 120 },
   { id: 'heli', icon: '🚁', titel: 'Hubschrauber', text: 'Dreht seine Runden', preis: 130 },
+  { id: 'riesenrad', icon: '🎡', titel: 'Riesenrad', text: 'Dreht sich am Stadtrand', preis: 150 },
   { id: 'bruecke', icon: '🌉', titel: 'Brücke', text: 'Stahlbrücke über den Fluss', preis: 160, braucht: 'fluss' },
+  { id: 'scheinwerfer', icon: '🔦', titel: 'Scheinwerfer', text: 'Lichtkegel von klausurreifen Türmen, nachts', preis: 180, reif: true },
   { id: 'feuerwerk', icon: '🎆', titel: 'Feuerwerk', text: 'Für die Feier nach der Klausur', preis: 200 },
+  { id: 'gold', icon: '👑', titel: 'Goldene Türme', text: 'Jeder klausurreife Turm glänzt golden', preis: 250, reif: true },
 ];
 
 export const floorsFor = (points) => Math.floor(Math.max(0, points) / PUNKTE_PRO_STOCK);
@@ -76,7 +86,7 @@ function tree(x, y, s = 1) {
 /**
  * towers: [{ id, kurz, floors, ready (0–1), reif (bool) }] in fester Reihenfolge
  * items:  Set der gebauten Extras
- * opts:   { night, mini, animate }
+ * opts:   { night, mini, animate, banner } (banner: Text für das Flugzeug)
  */
 export function skylineSVG(towers, items, opts = {}) {
   const has = (id) => items.has(id);
@@ -95,6 +105,13 @@ export function skylineSVG(towers, items, opts = {}) {
     }
     parts.push(`<circle class="sk-moon" cx="352" cy="40" r="13"/><circle class="sk-sky-cut" cx="358" cy="35" r="11"/>`);
   }
+  if (has('wolken')) {
+    // gleichmäßig über die 80-Sekunden-Runde verteilt, damit immer Wolken zu sehen sind
+    const clouds = [[30, 1, 0], [52, 0.8, -27], [22, 1.1, -54]];
+    for (const [y, s, delay] of clouds) {
+      parts.push(`<g class="sk-cloud" style="animation-delay:${delay}s"><g transform="translate(0 ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="14" ry="6"/><ellipse cx="-9" cy="2" rx="9" ry="5"/><ellipse cx="9" cy="2" rx="10" ry="5"/><ellipse cx="2" cy="-4" rx="8" ry="6"/></g></g>`);
+    }
+  }
   if (has('feuerwerk') && !opts.mini) {
     const bursts = [[90, 60, 0, 'a'], [210, 42, 1.3, 'b'], [310, 72, 2.4, 'c']];
     for (const [x, y, delay, c] of bursts) {
@@ -109,6 +126,7 @@ export function skylineSVG(towers, items, opts = {}) {
   // Türme
   let tallest = null;
   let smallest = null;
+  const infos = [];
   // Breite pro Turm richtet sich nach der Zahl der Klausurthemen
   const n = Math.max(1, towers.length);
   const SLOT = W / n;
@@ -140,12 +158,39 @@ export function skylineSVG(towers, items, opts = {}) {
       }
       if (t.reif) g.push(`<circle class="tw-beacon" cx="${r1(x + w / 2)}" cy="${r1(top - (t.floors >= 2 ? roofH : 0) - 4)}" r="2.4"/>`);
     }
-    parts.push(`<g class="tw tw-c${i % 3}">${g.join('')}</g>`);
-    const info = { i, x, w, top: t.floors === 0 ? GROUND : top - (t.floors >= 2 ? roofH : 0), floors: t.floors };
+    const gold = has('gold') && t.reif && t.floors > 0;
+    parts.push(`<g class="tw tw-c${i % 3}${gold ? ' tw-gold' : ''}">${g.join('')}</g>`);
+    const info = { i, x, w, body: top, top: t.floors === 0 ? GROUND : top - (t.floors >= 2 ? roofH : 0), floors: t.floors, reif: t.reif };
+    infos.push(info);
     if (!tallest || info.floors > tallest.floors) tallest = info;
     if (!smallest || info.floors < smallest.floors) smallest = info;
   });
 
+  if (has('lichter')) {
+    for (const t of infos) {
+      if (t.floors < 1) continue;
+      let k = 0;
+      for (let lx = t.x + 2; lx <= t.x + t.w - 1; lx += 3.5, k += 1) {
+        parts.push(`<circle class="sk-light sk-light-${k % 4}" cx="${r1(lx)}" cy="${r1(t.body + 0.8)}" r="1.3" style="animation-delay:${r1((k % 4) * 0.4)}s"/>`);
+      }
+    }
+  }
+  if (has('fahnen')) {
+    for (const t of infos) {
+      if (!t.reif || t.floors < 1) continue;
+      const px = r1(t.x + t.w - 2.5);
+      const py = r1(t.body - 13);
+      parts.push(`<g class="sk-flag-pole"><line class="sk-mast" x1="${px}" y1="${r1(t.body)}" x2="${px}" y2="${py}"/><path class="sk-flag" d="M${px} ${py} l9 2.5 l-9 2.5 Z"/></g>`);
+    }
+  }
+  if (has('scheinwerfer') && opts.night && !opts.mini) {
+    const reif = infos.filter((t) => t.reif && t.floors > 0);
+    reif.forEach((t, k) => {
+      const cx = r1(t.x + t.w / 2);
+      const by = r1(t.top);
+      parts.push(`<polygon class="sk-beam" points="${cx},${by} ${r1(cx - 16)},${r1(by - 150)} ${r1(cx + 16)},${r1(by - 150)}" style="transform-origin:${cx}px ${by}px;animation-delay:${r1(-k * 1.7)}s"/>`);
+    });
+  }
   if (has('ballon') && !opts.mini) {
     parts.push(`<g class="sk-balloon"><path class="sk-balloon-env" d="M60 52 C46 52 44 70 55 80 L58 86 L62 86 L65 80 C76 70 74 52 60 52 Z"/><path class="sk-balloon-stripe" d="M60 52 C55 60 55 74 58 86 L62 86 C65 74 65 60 60 52 Z"/><rect class="sk-basket" x="57" y="89" width="6" height="5" rx="1"/><line class="sk-rope" x1="58" y1="86" x2="57.5" y2="89"/><line class="sk-rope" x1="62" y1="86" x2="62.5" y2="89"/></g>`);
   }
@@ -163,6 +208,25 @@ export function skylineSVG(towers, items, opts = {}) {
     let lattice = '';
     for (let y = GROUND; y > mastTop + 4; y -= 6) lattice += `<line class="sk-crane-thin" x1="${mx - 2}" y1="${y}" x2="${mx + 2}" y2="${y - 6}"/>`;
     parts.push(`<g class="sk-crane"><line class="sk-crane-mast" x1="${mx}" y1="${GROUND}" x2="${mx}" y2="${mastTop}"/>${lattice}<line class="sk-crane-jib" x1="${r1(mx - 30)}" y1="${mastTop}" x2="${r1(mx + 12)}" y2="${mastTop}"/><rect class="sk-crane-weight" x="${r1(mx + 7)}" y="${mastTop}" width="6" height="4"/><line class="sk-crane-thin sk-crane-hook" x1="${r1(mx - 22)}" y1="${mastTop}" x2="${r1(mx - 22)}" y2="${r1(mastTop + 22)}"/><rect class="sk-crane-weight" x="${r1(mx - 24)}" y="${r1(mastTop + 22)}" width="4" height="3"/></g>`);
+  }
+
+  if (has('flugzeug') && !opts.mini) {
+    const text = String(opts.banner || 'Mathe – du schaffst das!').replace(/[<>&"]/g, '');
+    const bw = Math.max(60, Math.round(text.length * 3.3 + 10));
+    parts.push(`<g class="sk-plane"><g transform="translate(0 66)"><line class="sk-rope" x1="${-bw}" y1="0" x2="-4" y2="0"/><rect class="sk-banner" x="${-bw - 4}" y="-5" width="${bw}" height="10" rx="1"/><text class="sk-banner-text" x="${-bw / 2 - 4}" y="2.2" text-anchor="middle">${text}</text><path class="sk-plane-body" d="M0 -2 L18 -2 Q24 0 18 2 L0 2 Z"/><path class="sk-plane-body" d="M8 -2 L5 -9 L9 -9 L13 -2 Z"/><path class="sk-plane-body" d="M8 2 L5 8 L9 8 L13 2 Z"/><path class="sk-plane-body" d="M0 -2 L-2 -7 L2 -7 L3 -2 Z"/></g></g>`);
+  }
+  if (has('riesenrad')) {
+    const cx = 372;
+    const cy = GROUND - 27;
+    const rad = 22;
+    let spokes = '';
+    for (let k = 0; k < 8; k += 1) {
+      const a = (k / 8) * Math.PI * 2;
+      const ex = r1(cx + Math.cos(a) * rad);
+      const ey = r1(cy + Math.sin(a) * rad);
+      spokes += `<line class="sk-wheel-spoke" x1="${cx}" y1="${cy}" x2="${ex}" y2="${ey}"/><rect class="sk-wheel-cab sk-light-${k % 4}" x="${r1(ex - 2)}" y="${r1(ey - 1.5)}" width="4" height="3" rx="0.8"/>`;
+    }
+    parts.push(`<g class="sk-wheel"><line class="sk-wheel-leg" x1="${cx}" y1="${cy}" x2="${cx - 12}" y2="${GROUND}"/><line class="sk-wheel-leg" x1="${cx}" y1="${cy}" x2="${cx + 12}" y2="${GROUND}"/><g class="sk-wheel-rot" style="transform-origin:${cx}px ${cy}px"><circle class="sk-wheel-rim" cx="${cx}" cy="${cy}" r="${rad}"/>${spokes}</g><circle class="sk-wheel-hub" cx="${cx}" cy="${cy}" r="2"/></g>`);
   }
 
   // Boden
@@ -199,6 +263,13 @@ export function skylineSVG(towers, items, opts = {}) {
     if (has('schiff')) {
       const sy = ry + 30;
       parts.push(`<g class="sk-ship"><path class="sk-ship-hull" d="M0 ${sy} L44 ${sy} L39 ${sy + 6} L5 ${sy + 6} Z"/><rect class="sk-ship-deck" x="8" y="${sy - 6}" width="26" height="6" rx="1"/>${[11, 17, 23, 29].map((wx) => `<rect class="sk-tram-win" x="${wx}" y="${sy - 4.5}" width="3" height="2.5"/>`).join('')}<rect class="sk-ship-funnel" x="18" y="${sy - 10}" width="4" height="4"/></g>`);
+    }
+  }
+
+  if (has('schnee') && !opts.mini) {
+    for (let k = 0; k < 45; k += 1) {
+      const dur = r1(7 + rand(k, 11, 3) * 7);
+      parts.push(`<circle class="sk-snow" cx="${r1(rand(k, 2, 8) * W)}" cy="-6" r="${r1(0.7 + rand(k, 9, 4) * 1.1)}" style="animation-duration:${dur}s;animation-delay:${r1(-rand(k, 4, 6) * dur)}s"/>`);
     }
   }
 

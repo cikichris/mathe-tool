@@ -116,7 +116,10 @@ Bedarf Supabase in Playwright nachbauen).
   Fr 04.12., der Nutzer geht dienstags). Noch keine `abgleich`-Einträge.
 - **Funktionen:** Abfrage mit Wiederholungsplan, Tagesmission, Lernserie mit
   Joker und Wochenziel, Klausurreife pro Thema, Fortschrittsseite,
-  Meilensteine, Skyline mit Punkten und Extras, Übungsvorbereitung und
+  Meilensteine, Skyline mit Punkten und 20 Extras (seit 14.12. u. a. Wolken,
+  Schnee, Lichterketten, Riesenrad, Flugzeug mit Klausur-Countdown; Extras mit
+  `reif: true` zeigen sich nur an klausurreifen Türmen: Siegesfahnen,
+  Scheinwerfer, goldene Türme), Übungsvorbereitung und
   Live-Modus (mit „Mitdenken“: Denkanstoß `denk` vor jedem Schritt,
   Schalter pro Gerät in `localStorage`), eigene Lösung mit Foto prüfen, Methode erkennen, Formelblatt
   mit Druck, Vorlesung durchgehen, Lernmodus (Pomodoro) mit Atemübung,
