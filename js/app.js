@@ -757,6 +757,15 @@ function isNight() {
   return globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches || h < 7 || h >= 19;
 }
 
+/** Text für das Flugzeug-Banner: Countdown bis zur Klausur. */
+function skylineBanner() {
+  const exam = store.settings().examDate;
+  const left = exam ? daysBetween(dateStr(), exam) : null;
+  if (left === null || left < 0) return 'Mathe – du schaffst das!';
+  if (left === 0) return 'Heute ist Klausur – viel Erfolg!';
+  return `Noch ${left} ${left === 1 ? 'Tag' : 'Tage'} bis zur Klausur`;
+}
+
 function skylineTowers() {
   const today = dateStr();
   const byKey = store.pointsByKey();
@@ -807,7 +816,7 @@ function renderSkyline() {
     const need = blocked ? `braucht ${esc(SHOP.find((y) => y.id === x.braucht).titel)}` : '';
     return `<li class="shop-item ${own ? 'is-own' : ''}">
       <span class="shop-icon" aria-hidden="true">${x.icon}</span>
-      <span class="shop-text"><strong>${esc(x.titel)}</strong><small>${esc(x.text)}</small></span>
+      <span class="shop-text"><strong>${esc(x.titel)}</strong><small>${esc(x.text)}${x.reif ? ` · zeigt sich bei ${lit} von ${towers.length} Türmen` : ''}</small></span>
       ${own ? '<span class="shop-done">✓ gebaut</span>'
         : `<button class="btn btn-small ${afford && !blocked ? 'btn-primary' : ''}" data-action="sky-buy" data-id="${x.id}" ${afford && !blocked ? '' : 'disabled'} title="${need}">⭐ ${x.preis}</button>`}
       ${!own && need ? `<small class="shop-need">${need}</small>` : ''}
@@ -822,7 +831,7 @@ function renderSkyline() {
       <p class="muted">Jedes Klausurthema ist ein Hochhaus. Was du lernst, lässt den Turm des Themas wachsen. Die Fenster leuchten, je klausurreifer das Thema ist. Vergisst du etwas, gehen dort Lichter aus.</p>
     </header>
     <div class="sky-scene">
-      ${skylineSVG(towers, items, { night: isNight() })}
+      ${skylineSVG(towers, items, { night: isNight(), banner: skylineBanner() })}
       ${skylineLabels(towers)}
     </div>
     <div class="stat-tiles four sky-stats">

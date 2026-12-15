@@ -43,6 +43,8 @@ import vl14 from './vl14.js';
 import vl15 from './vl15.js';
 import vl16 from './vl16.js';
 import vl17 from './vl17.js';
+import vl18 from './vl18.js';
+import vl19 from './vl19.js';
 import ue01 from './ue01.js';
 import ue02 from './ue02.js';
 import ue03 from './ue03.js';
@@ -51,6 +53,7 @@ import ue05 from './ue05.js';
 import ue06 from './ue06.js';
 import ue07 from './ue07.js';
 import ue08 from './ue08.js';
+import ue09 from './ue09.js';
 
 // Vorlesungszeiten für den Lernplan (Schätzung neuer Karten pro Woche).
 // Annahme: Weihnachtspause 19.12. bis 3.1., letzte Vorlesungswoche Ende Januar.
@@ -66,5 +69,6 @@ export const WOCHEN = [
   { nr: 6, titel: 'Cosinus-/Tangensgleichungen und Ableitungen', einheiten: [vl11, vl12, ue06] },
   { nr: 7, titel: 'Ketten-, Produkt- und Quotientenregel', einheiten: [vl13, vl14, ue07] },
   { nr: 8, titel: 'Extrema und Integrale', einheiten: [vl15, vl16, ue08] },
-  { nr: 9, titel: 'Integration durch Substitution', einheiten: [vl17] },
+  { nr: 9, titel: 'Substitution und partielle Integration', einheiten: [vl17, vl18, ue09] },
+  { nr: 10, titel: 'Komplexe Zahlen', einheiten: [vl19] },
 ];

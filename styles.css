@@ -943,9 +943,40 @@ p > .part:first-child { margin-top: 0; }
 .skyline .sk-fw-b line { stroke: #ffd65a; }
 .skyline .sk-fw-c line { stroke: #7fd3ff; }
 .skyline .sk-firework { opacity: 0; transform-box: fill-box; transform-origin: center; animation: sk-burst 3.6s ease-out infinite; }
+.skyline .sk-cloud ellipse { fill: #ffffff; opacity: 0.92; }
+.skyline.is-night .sk-cloud ellipse { fill: #4a5280; opacity: 0.55; }
+.skyline .sk-cloud { animation: sk-cloud 80s linear infinite; }
+.skyline .sk-snow { fill: #ffffff; opacity: 0.9; animation: sk-snow 10s linear infinite; }
+.skyline.is-day .sk-snow { fill: #f4f8ff; stroke: #c8d6ea; stroke-width: 0.3; }
+.skyline .sk-light { animation: sk-blink 1.6s ease-in-out infinite; }
+.skyline .sk-light-0 { fill: #ff5a5a; } .skyline .sk-light-1 { fill: #ffd65a; }
+.skyline .sk-light-2 { fill: #5ad17a; } .skyline .sk-light-3 { fill: #5ab4ff; }
+.skyline .sk-flag { fill: #e2553f; animation: sk-flag 1.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: left center; }
+.skyline .sk-beam { fill: #fff6c8; opacity: 0.16; transform-box: view-box; animation: sk-sweep 7s ease-in-out infinite alternate; }
+.skyline .tw-gold .tw-body { fill: #b8891f; }
+.skyline .tw-gold .tw-win { fill: #d9bf72; }
+.skyline .tw-gold .tw-win.is-lit, .skyline.is-day .tw-gold .tw-win.is-lit { fill: #fff6d6; }
+.skyline.is-night .tw-gold .tw-body { fill: #7d6417; }
+.skyline.is-night .tw-gold .tw-win { fill: #4a3c10; }
+.skyline.is-night .tw-gold .tw-win.is-lit { fill: #ffe9a0; }
+.skyline .sk-plane { animation: sk-plane 34s linear infinite; }
+.skyline .sk-plane-body { fill: #e8ecf2; stroke: var(--ink-sk); stroke-width: 0.4; }
+.skyline .sk-banner { fill: #fffdf3; stroke: #e2553f; stroke-width: 0.6; }
+.skyline .sk-banner-text { font: 700 5.4px system-ui, sans-serif; fill: #b0302a; }
+.skyline .sk-wheel-leg { stroke: var(--steel); stroke-width: 1.6; }
+.skyline .sk-wheel-rim { fill: none; stroke: var(--steel); stroke-width: 1.2; }
+.skyline .sk-wheel-spoke { stroke: var(--steel); stroke-width: 0.5; }
+.skyline .sk-wheel-hub { fill: var(--steel); }
+.skyline .sk-wheel-rot { transform-box: view-box; animation: sk-spin 28s linear infinite; }
 .skyline.no-anim *, .skyline.no-anim { animation: none !important; }
 .skyline.no-anim .sk-firework { opacity: 0; }
 @keyframes sk-twinkle { 50% { opacity: 0.3; } }
+@keyframes sk-cloud { from { transform: translateX(-60px); } to { transform: translateX(420px); } }
+@keyframes sk-snow { from { transform: translate(0, 0); } to { transform: translate(14px, 272px); } }
+@keyframes sk-flag { to { transform: scaleX(0.72); } }
+@keyframes sk-sweep { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+@keyframes sk-plane { from { transform: translateX(-20px); } to { transform: translateX(560px); } }
+@keyframes sk-spin { to { transform: rotate(360deg); } }
 @keyframes sk-blink { 50% { opacity: 0.2; } }
 @keyframes sk-drift { to { transform: translateX(20px); } }
 @keyframes sk-ship { from { transform: translateX(10px); } to { transform: translateX(340px); } }

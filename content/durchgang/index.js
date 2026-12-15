@@ -29,5 +29,7 @@ import vl14 from './vl14.js';
 import vl15 from './vl15.js';
 import vl16 from './vl16.js';
 import vl17 from './vl17.js';
+import vl18 from './vl18.js';
+import vl19 from './vl19.js';
 
-export const DURCHGAENGE = Object.fromEntries([vl01, vl02, vl03, vl04, vl05, vl06, vl07, vl09, vl10, vl11, vl12, vl13, vl14, vl15, vl16, vl17].map((d) => [d.unit, d]));
+export const DURCHGAENGE = Object.fromEntries([vl01, vl02, vl03, vl04, vl05, vl06, vl07, vl09, vl10, vl11, vl12, vl13, vl14, vl15, vl16, vl17, vl18, vl19].map((d) => [d.unit, d]));
