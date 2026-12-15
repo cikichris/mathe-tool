@@ -92,6 +92,8 @@ export function milestones(ctx) {
     { id: 'advent-alle', gruppe: 'Endspurt', icon: '🎆', titel: 'Ganzer Kalender', text: 'Alle Türchen bis Silvester geöffnet', p: [ctx.tuerchen || 0, ctx.tuerchenTotal || 17] },
 
     { id: 'vorbereitet', gruppe: 'Übung', icon: '📝', titel: 'Gut vorbereitet', text: 'Alle Aufgaben eines Blatts vor der Übung markiert', p: [ctx.prepFull, 1] },
+    { id: 'live-1', gruppe: 'Übung', icon: '🎓', titel: 'Übung live dabei', text: 'Im Live-Modus alle Aufgaben eines Blatts durchgegangen', p: [ctx.liveUebungen || 0, 1] },
+    { id: 'live-5', gruppe: 'Übung', icon: '🎓', titel: 'Fünf Übungen live', text: '5 Blätter im Live-Modus komplett durchgegangen', p: [ctx.liveUebungen || 0, 5] },
 
     { id: 'reif-50', gruppe: 'Klausur', icon: '⛰️', titel: 'Halbzeit', text: 'Gesamte Klausurreife 50 %', p: [Math.round(ctx.overall * 100), 50] },
     { id: 'reif-80', gruppe: 'Klausur', icon: '🏔️', titel: 'Fast am Gipfel', text: 'Gesamte Klausurreife 80 %', p: [Math.round(ctx.overall * 100), 80] },

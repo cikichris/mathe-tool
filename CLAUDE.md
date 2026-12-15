@@ -138,7 +138,12 @@ Bedarf Supabase in Playwright nachbauen).
   (Türchen ab 100 Antworten, Diamant-Tag holt ein verpasstes nach, Extras
   `adv-*` in `js/skyline.js`), Panel „Endspurt bis Silvester“ auf Heute
   (gesehen / verstanden / sicher), Runden-Pause alle 25 Karten (`RUNDE`).
-  Lernplan-Automatik höchstens 60 neue Karten pro Tag.
+  Lernplan-Automatik höchstens 60 neue Karten pro Tag. **Übungs-Belohnungen**
+  (seit 15.12., je einmal, gemerkt in `prep.lohn`, beim Abgleich vereinigt):
+  +5 pro vor der Übung markierter Aufgabe, +20 fürs ganze Blatt, im Live-Modus
+  mit Mitdenken jeder Schritt = 1 Antwort (`store.countAnswer`) + 1 Punkt,
+  alle Aufgaben Schritt für Schritt durch („Alles“ zählt nicht) = +25 und
+  Meilensteine `live-1`, `live-5`.
 - **Denkanstöße (`denk`):** an allen Schritten der Besprechungs- und
   Präsenzaufgaben (Blatt 1–9). Neue Besprechungsaufgaben
   bekommen sie immer gleich mit.
