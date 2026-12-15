@@ -14,6 +14,7 @@
 //    #/formelblatt      Formelblatt-Builder
 //    #/plan             Lernplan: neue Karten pro Tag bis zum Zieldatum
 //    #/pauken/thema     Durchpauken: ein Klausurthema am Stück
+//    #/advent           Adventskalender bis Silvester
 //    #/einstellungen    Klausurtermin, Login, Daten
 // =====================================================================
 import * as store from './store.js';
@@ -44,6 +45,9 @@ import {
   recommend, upcomingCards, loadStats, allSafeDate, PUFFER, FRUEHESTENS_SICHER, MAX_PRO_TAG,
 } from './plan.js';
 import { VORLESUNGSZEIT } from '../content/index.js';
+import {
+  STUFEN, stufeFor, nextStufe, faktorFor, stufenTage, ADVENT, TUERCHEN, NACHHOL_AB, offeneTuerchen, adventExtras, adventLaeuft,
+} from './endspurt.js';
 
 const view = document.getElementById('view');
 let session = null;
@@ -329,6 +333,10 @@ function renderSession() {
     </section>`);
     return;
   }
+  if (session.pause) {
+    show(rundeHtml());
+    return;
+  }
   const card = cardById.get(session.queue[0]);
   const ui = session.ui;
   const pct = Math.round((session.done / session.total) * 100);
@@ -337,6 +345,7 @@ function renderSession() {
       <a class="session-close" href="#/" aria-label="Abfrage beenden">Beenden</a>
       <div class="session-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${session.total}" aria-valuenow="${session.done}"><span style="width:${pct}%"></span></div>
       <span class="session-count">${session.done} / ${session.total}</span>
+      <span class="session-tier" title="Antworten heute">${stufeFor(answersToday())?.icon || '⚡'} ${answersToday()}</span>
     </div>
     <article class="card card-${card.typ}">
       ${cardHead(card)}
@@ -349,6 +358,7 @@ function renderSession() {
 function rateCurrent(rating) {
   const id = session.queue.shift();
   const card = cardById.get(id);
+  const before = answersToday();
   store.rate(id, rating, session.mode);
   store.countPart('k');
   let pts = 1;
@@ -357,13 +367,16 @@ function rateCurrent(rating) {
     if (rating !== AGAIN) pts = 3;
     if (rating >= GOOD && session.ui.tips === 0) { store.bump('ohneTipp'); pts += 2; }
   }
+  pts = Math.round(pts * faktorFor(answersToday()));
   store.earn(card.klausurthema, pts);
   session.points += pts;
+  afterAnswer(before);
   if (rating === AGAIN) {
     session.again += 1;
     session.queue.push(id);
   } else {
     session.done += 1;
+    if (session.done % RUNDE === 0 && session.queue.length && session.total > RUNDE && !session.mission) session.pause = true;
   }
   session.ui = freshUi(cardById.get(session.queue[0]));
   renderSession();
@@ -593,6 +606,10 @@ function milestoneContext() {
     overall: readiness(themen.flatMap((t) => t.karten), stateOf, today),
     blaetter,
     themen: themenR,
+    goldTage: stufenTage(store.activityDays(), 'gold'),
+    diamantTage: stufenTage(store.activityDays(), 'diamant'),
+    tuerchen: offeneTuerchen(store.activityDays(), today).size,
+    tuerchenTotal: TUERCHEN.length,
   };
 }
 
@@ -684,7 +701,7 @@ function renderHome() {
   } else if (plan.freshTotal) {
     today = `<p class="today-done">Für heute ist alles erledigt.</p>
       <p class="muted">Es warten noch ${plural(plan.freshTotal, 'neue Karte', 'neue Karten')}. Dein Tageslimit ist erreicht.</p>
-      <button class="btn btn-wide" data-action="start-extra">10 weitere neue Karten lernen</button>`;
+      <button class="btn btn-wide" data-action="start-extra">25 weitere neue Karten lernen</button>`;
   } else {
     today = `<p class="today-done">Für heute ist alles erledigt.</p>
       <p class="muted">Alle Karten sind eingeplant. Unter „Inhalte“ kannst du jederzeit frei üben.</p>`;
@@ -698,6 +715,7 @@ function renderHome() {
     </header>
     ${streakPanel()}
     ${missionPanel()}
+    ${endspurtPanel()}
     ${prepTeaser()}
     ${planTeaser()}
     ${readinessTeaser()}
@@ -785,7 +803,7 @@ function skylineTeaser() {
   const towers = skylineTowers();
   const floors = towers.reduce((a, t) => a + t.floors, 0);
   return `<a class="panel sky-teaser" href="#/skyline">
-    <div class="sky-teaser-art">${skylineSVG(towers, new Set(Object.keys(store.shop())), { night: isNight(), mini: true, animate: false })}</div>
+    <div class="sky-teaser-art">${skylineSVG(towers, skylineItems(), { night: isNight(), mini: true, animate: false })}</div>
     <span class="sky-teaser-text"><strong>Deine Skyline</strong><span class="muted small">${plural(floors, 'Stockwerk', 'Stockwerke')} · ${pts.balance} Punkte zum Bauen</span></span>
     <span class="prep-teaser-go" aria-hidden="true">›</span>
   </a>`;
@@ -795,7 +813,8 @@ function renderSkyline() {
   const pts = pointsSummary();
   const towers = skylineTowers();
   const bought = store.shop();
-  const items = new Set(Object.keys(bought));
+  const items = skylineItems();
+  const offen = offeneTuerchen(store.activityDays(), dateStr());
   const floors = towers.reduce((a, t) => a + t.floors, 0);
   const lit = towers.filter((t) => t.reif).length;
 
@@ -844,6 +863,15 @@ function renderSkyline() {
     <h2>Bauen</h2>
     <p class="muted small">Extras kosten Punkte. Deine Türme schrumpfen dadurch nicht: Sie zählen alles, was du je gesammelt hast.</p>
     <ul class="shop">${shopHtml}</ul>
+
+    <h2>Aus dem Adventskalender</h2>
+    <p class="muted small">Diese Extras gibt es nicht zu kaufen: Jedes Türchen öffnet sich an einem Tag mit ${ADVENT.ziel} Antworten. <a href="#/advent">Zum Kalender</a></p>
+    <ul class="shop">${TUERCHEN.map((t) => {
+      const [, m, d] = t.d.split('-');
+      const own = offen.has(t.d);
+      const state = own ? '<span class="shop-done">✓ offen</span>' : t.d < dateStr() ? '<span class="muted small">verpasst</span>' : `<span class="muted small">🔒 ${Number(d)}.${Number(m)}.</span>`;
+      return `<li class="shop-item ${own ? 'is-own' : ''}"><span class="shop-icon" aria-hidden="true">${t.icon}</span><span class="shop-text"><strong>${esc(t.titel)}</strong><small>Türchen am ${Number(d)}.${Number(m)}.</small></span>${state}</li>`;
+    }).join('')}</ul>
 
     <h2>Die Türme</h2>
     <div class="panel table-wrap">
@@ -908,6 +936,156 @@ function forecastLine() {
 }
 
 // ---------------------------------------------------------------------
+//  Endspurt: Tagesstufen, Adventskalender, Ziel Silvester
+// ---------------------------------------------------------------------
+
+const SILVESTER = ADVENT.ende;
+/** Nach so vielen Karten gibt es eine kurze Pause mit Zwischenstand. */
+const RUNDE = 25;
+
+const answersToday = () => store.activityDays()[dateStr()] || 0;
+const faktorText = (f) => `×${String(f).replace('.', ',')}`;
+
+/** Alle sichtbaren Skyline-Extras: gekaufte plus Adventskalender. */
+function skylineItems() {
+  return new Set([...Object.keys(store.shop()), ...adventExtras(store.activityDays(), dateStr())]);
+}
+
+/** Nach einer Antwort: Hinweis, wenn eine Stufe oder das Türchen erreicht wurde. */
+function afterAnswer(before) {
+  const after = answersToday();
+  const today = dateStr();
+  const reached = STUFEN.filter((x) => before < x.ab && after >= x.ab).pop();
+  const door = adventLaeuft(today) && before < ADVENT.ziel && after >= ADVENT.ziel ? TUERCHEN.find((t) => t.d === today) : null;
+  const parts = [];
+  if (reached) parts.push(`${reached.icon} <strong>${reached.name}-Tag!</strong> Ab jetzt ${faktorText(reached.faktor)} Punkte`);
+  if (door) parts.push(`🎄 Türchen offen: ${door.icon} <strong>${esc(door.titel)}</strong> steht jetzt in deiner <a href="#/skyline">Skyline</a>`);
+  if (reached?.ab === NACHHOL_AB && adventLaeuft(today)) {
+    const caught = [...offeneTuerchen(store.activityDays(), today)].filter(([, how]) => how === 'nachgeholt').length;
+    const before2 = [...offeneTuerchen({ ...store.activityDays(), [today]: before }, today)].filter(([, how]) => how === 'nachgeholt').length;
+    if (caught > before2) parts.push('💎 Ein verpasstes Türchen wurde nachgeholt');
+  }
+  if (parts.length) toast(parts.join('<br>'));
+}
+
+/** Tagesstufe mit Fortschritt zur nächsten Stufe. */
+function stufeHtml(n = answersToday()) {
+  const cur = stufeFor(n);
+  const next = nextStufe(n);
+  const from = cur ? cur.ab : 0;
+  const p = next ? Math.round(((n - from) / (next.ab - from)) * 100) : 100;
+  return `<div class="stufe">
+    <div class="stufe-top"><strong>${cur ? `${cur.icon} ${cur.name}` : 'Heute'} · ${plural(n, 'Antwort', 'Antworten')}</strong>
+      <span class="muted small">${cur ? `${faktorText(cur.faktor)} Punkte` : 'normale Punkte'}${next ? ` · bis ${next.icon} ${next.name} noch ${next.ab - n}` : ' · Höchste Stufe!'}</span></div>
+    <span class="meter meter-thin"><span style="width:${p}%"></span></span>
+  </div>`;
+}
+
+function silvesterStand() {
+  const today = dateStr();
+  const tage = Math.max(1, daysBetween(today, SILVESTER) + 1);
+  const gesehen = cards.filter((c) => !isNew(stateOf(c.id))).length;
+  const sicher = cards.filter((c) => stage(stateOf(c.id)) === 'sicher').length;
+  const abschnitte = [...abschnittById.values()];
+  const ok = abschnitte.filter((a) => store.walkStatus(a.id) === 'ok').length;
+  const naechste = units.find((u) => u.durchgang && u.durchgang.abschnitte.some((a) => store.walkStatus(a.id) !== 'ok'));
+  return { today, tage, gesehen, sicher, ok, abschnitte: abschnitte.length, naechste };
+}
+
+function zielZeile(label, n, total, proTag, extra = '') {
+  const p = total ? Math.round((n / total) * 100) : 100;
+  return `<li class="ziel-row">
+    <div class="ziel-top"><strong>${label}</strong><span class="muted small">${n} / ${total}</span></div>
+    <span class="meter meter-thin"><span style="width:${p}%"></span></span>
+    <span class="muted small">${n >= total ? '✓ geschafft' : proTag}${extra}</span>
+  </li>`;
+}
+
+function endspurtPanel() {
+  const s = silvesterStand();
+  if (s.today > SILVESTER) return '';
+  const door = TUERCHEN.find((t) => t.d === s.today);
+  const offen = offeneTuerchen(store.activityDays(), s.today);
+  const n = answersToday();
+  const restNeu = cards.length - s.gesehen;
+  const restAb = s.abschnitte - s.ok;
+  const doorLine = door
+    ? (offen.has(s.today)
+      ? `<p class="door-line is-open">🎄 Türchen heute offen: ${door.icon} ${esc(door.titel)}</p>`
+      : `<p class="door-line">🎄 Türchen heute: ${door.icon} <strong>${esc(door.titel)}</strong> · noch ${ADVENT.ziel - n} Antworten</p>`)
+    : '';
+  return `<div class="panel endspurt">
+    <div class="endspurt-head"><strong>🎆 Endspurt bis Silvester</strong><span class="muted small">noch ${plural(s.tage, 'Tag', 'Tage')}</span></div>
+    ${stufeHtml(n)}
+    ${doorLine}
+    <ul class="ziel-list">
+      ${zielZeile('Alles einmal gesehen', s.gesehen, cards.length, `etwa ${Math.ceil(restNeu / s.tage)} neue Karten pro Tag`)}
+      ${zielZeile('Alles verstanden', s.ok, s.abschnitte, `etwa ${Math.ceil(restAb / s.tage)} Vorlesungsabschnitte pro Tag`, s.naechste ? ` · <a href="#/durchgang/${s.naechste.id}">weiter mit ${esc(s.naechste.kurz)}</a>` : '')}
+      ${zielZeile('Sicher', s.sicher, cards.length, 'wächst mit jeder Wiederholung', ' · <a href="#/plan">Lernplan</a>')}
+    </ul>
+    <div class="action-row">
+      <button class="btn btn-primary" data-action="${todayPlan().due.length + todayPlan().fresh.length ? 'start-today' : 'start-extra'}">Jetzt lernen</button>
+      ${adventLaeuft(s.today) ? '<a class="btn" href="#/advent">🎄 Adventskalender</a>' : ''}
+    </div>
+  </div>`;
+}
+
+function renderAdvent() {
+  const today = dateStr();
+  const days = store.activityDays();
+  const offen = offeneTuerchen(days, today);
+  const doors = TUERCHEN.map((t) => {
+    const n = days[t.d] || 0;
+    const [, , d] = t.d.split('-');
+    let cls = 'is-future';
+    let body = '<span class="door-lock">🔒</span>';
+    if (offen.has(t.d)) {
+      cls = 'is-open';
+      body = `<span class="door-icon">${t.icon}</span><span class="door-name">${esc(t.titel)}</span>${offen.get(t.d) === 'nachgeholt' ? '<span class="door-tag">💎 nachgeholt</span>' : ''}`;
+    } else if (t.d === today) {
+      cls = 'is-today';
+      body = `<span class="door-progress">${n} / ${ADVENT.ziel}</span><span class="meter meter-thin"><span style="width:${Math.min(100, Math.round((n / ADVENT.ziel) * 100))}%"></span></span>`;
+    } else if (t.d < today) {
+      cls = 'is-missed';
+      body = '<span class="door-missed">verpasst</span>';
+    }
+    return `<li class="door ${cls}"><span class="door-day">${Number(d)}</span>${body}</li>`;
+  }).join('');
+  const count = offen.size;
+  show(`<section class="advent">
+    <header class="page-head">
+      <p class="eyebrow">${esc(COURSE_NAME)}</p>
+      <h1>🎄 Adventskalender</h1>
+      <p class="muted">Jeden Tag bis Silvester ein Türchen. Es öffnet sich, wenn du an dem Tag <strong>${ADVENT.ziel} Antworten</strong> schaffst (Karten und „Methode erkennen“). Dahinter steckt ein Extra für deine Skyline, das es nur hier gibt.</p>
+    </header>
+    <div class="panel">${stufeHtml()}</div>
+    <ol class="door-grid">${doors}</ol>
+    <p class="muted small explain">${count} von ${TUERCHEN.length} Türchen offen. 💎 Ein Diamant-Tag (${NACHHOL_AB} Antworten) öffnet zusätzlich das früheste verpasste Türchen. Am 31.12. wartet das große Silvester-Feuerwerk.</p>
+    <div class="action-row">
+      <button class="btn btn-primary" data-action="${todayPlan().due.length + todayPlan().fresh.length ? 'start-today' : 'start-extra'}">Jetzt lernen</button>
+      <a class="btn" href="#/skyline">Zur Skyline</a>
+    </div>
+  </section>`);
+}
+
+/** Zwischenstand nach jeder Runde. */
+function rundeHtml() {
+  const k = Math.round(session.done / RUNDE);
+  const left = session.queue.length;
+  return `<section class="summary runde">
+    <h1>💪 Runde ${k} geschafft</h1>
+    <p class="summary-main">${plural(session.done, 'Karte', 'Karten')} in dieser Abfrage, noch ${plural(left, 'Karte', 'Karten')}.</p>
+    ${pointsNote(session.points)}
+    <div class="panel">${stufeHtml()}</div>
+    <p class="muted">Kurz durchatmen, Wasser trinken, weiter geht's. Oder Pause machen: Was übrig ist, bleibt für später.</p>
+    <div class="action-row">
+      <button class="btn btn-primary" data-action="runde-weiter">Weiter mit Runde ${k + 1}</button>
+      <a class="btn" href="#/">Pause</a>
+    </div>
+  </section>`;
+}
+
+// ---------------------------------------------------------------------
 //  Lernplan: neue Karten pro Tag für „alles sicher bis …“
 // ---------------------------------------------------------------------
 
@@ -920,7 +1098,7 @@ function zielDatum() {
 let planCache = null;
 
 /** Höchstens so viele neue Karten pro Tag stellt die Automatik ein. */
-const AUTO_MAX = 40;
+const AUTO_MAX = 60;
 
 /** Lerntage pro Woche, mit denen der Lernplan rechnet (= Wochenziel der Lernserie). */
 const lerntage = () => store.settings().weekGoal || DEFAULT_WEEK_GOAL;
@@ -2586,6 +2764,7 @@ function route() {
   else if (name === 'einstellungen') renderSettings();
   else if (name === 'plan') renderPlan();
   else if (name === 'pauken') renderPauken(arg);
+  else if (name === 'advent') renderAdvent();
   else renderHome();
   window.scrollTo(0, 0);
 }
@@ -2600,7 +2779,7 @@ const actions = {
     startSession([...plan.due, ...plan.fresh], 'heute', 'Heute');
   },
   'start-extra': () => {
-    const fresh = cards.filter((c) => isNew(store.cardState(c.id))).slice(0, 10);
+    const fresh = cards.filter((c) => isNew(store.cardState(c.id))).slice(0, 25);
     startSession(fresh, 'heute', 'Neue Karten');
   },
   'mission-go': () => {
@@ -2671,6 +2850,7 @@ const actions = {
     toast(`📅 ${el.dataset.n} neue Karten pro Tag eingestellt`);
     renderPlan();
   },
+  'runde-weiter': () => { session.pause = false; renderSession(); window.scrollTo(0, 0); },
   'plan-ziel': (el) => { store.setSettings({ zielDatum: el.dataset.d }); renderPlan(); },
   'plan-tage': (el) => { store.setSettings({ weekGoal: Number(el.dataset.n) }); renderPlan(); },
   'pauken-start': (el) => {
@@ -2741,7 +2921,9 @@ const actions = {
     const ok = drill.picked === item.m;
     if (ok) drill.right += 1;
     else drill.missed.push(item.id);
+    const before = answersToday();
     store.recordDrill(item.id, ok);
+    afterAnswer(before);
     store.countPart('m');
     if (ok) { store.earn(null, 1); drill.points += 1; }
     renderDrill();

@@ -30,7 +30,7 @@ const BASE = process.env.BASE || 'http://localhost:8765/';
     };
   });
 
-  const routes = ['#/', '#/fortschritt', '#/skyline', '#/fokus', '#/atmen', '#/methoden', '#/inhalte', '#/formelblatt', '#/einstellungen', '#/plan', '#/pauken',
+  const routes = ['#/', '#/fortschritt', '#/skyline', '#/fokus', '#/atmen', '#/methoden', '#/inhalte', '#/formelblatt', '#/einstellungen', '#/plan', '#/pauken', '#/advent',
     ...THEMEN_IDS.map((t) => `#/pauken/${t}`),
     ...units.map((u) => `#/inhalte/${u}`), ...uebungen.map((u) => `#/uebung/${u}`), ...uebungen.map((u) => `#/live/${u}`)];
   const leftover = async () => page.evaluate(() => {

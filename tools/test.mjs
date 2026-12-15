@@ -457,3 +457,45 @@ test('Lernplan: weniger Lerntage pro Woche brauchen mehr neue Karten pro Lerntag
   const d7 = P.allSafeDate({ states, today, perDay: r5.perDay, daysPerWeek: 7, limit: '2027-03-01' });
   assert.ok(d7 < d5);
 });
+
+test('Endspurt: Tagesstufen und Adventskalender mit Nachholen', async () => {
+  const E = await import('../js/endspurt.js');
+  assert.equal(E.stufeFor(49), null);
+  assert.equal(E.stufeFor(50).id, 'bronze');
+  assert.equal(E.stufeFor(199).id, 'gold');
+  assert.equal(E.stufeFor(250).id, 'diamant');
+  assert.equal(E.nextStufe(120).id, 'gold');
+  assert.equal(E.nextStufe(200), null);
+  assert.equal(E.faktorFor(10), 1);
+  assert.equal(E.faktorFor(100), 1.5);
+  assert.equal(E.stufenTage({ a: 160, b: 90, c: 220 }, 'gold'), 2);
+
+  // 17 Türchen vom 15. bis 31.12., jeden Tag eins
+  assert.equal(E.TUERCHEN.length, 17);
+  assert.equal(new Set(E.TUERCHEN.map((t) => t.d)).size, 17);
+  assert.equal(E.TUERCHEN[0].d, E.ADVENT.start);
+  assert.equal(E.TUERCHEN.at(-1).d, E.ADVENT.ende);
+
+  // 15.: geschafft, 16.: verpasst, 17.: verpasst, 18.: Diamant -> eigenes + 16. nachgeholt
+  const days = { '2026-12-15': 120, '2026-12-16': 30, '2026-12-17': 0, '2026-12-18': 210 };
+  const offen = E.offeneTuerchen(days, '2026-12-19');
+  assert.equal(offen.get('2026-12-15'), 'tag');
+  assert.equal(offen.get('2026-12-16'), 'nachgeholt');
+  assert.equal(offen.has('2026-12-17'), false);
+  assert.equal(offen.get('2026-12-18'), 'tag');
+  // heute noch offen, nicht als verpasst gezählt; Zukunft zählt nicht
+  assert.equal(E.offeneTuerchen({ '2026-12-20': 50 }, '2026-12-20').size, 0);
+  assert.equal(E.offeneTuerchen({ '2026-12-25': 300 }, '2026-12-20').size, 0);
+  assert.deepEqual(E.adventExtras(days, '2026-12-19'), ['adv-schneemann', 'adv-tanne', 'adv-stand2']);
+  assert.equal(E.adventLaeuft('2026-12-14'), false);
+  assert.equal(E.adventLaeuft('2026-12-31'), true);
+
+  // Skyline zeichnet alle Türchen-Extras ohne Fehler
+  const { skylineSVG } = await import('../js/skyline.js');
+  const towers = [{ id: 'a', kurz: 'A', floors: 8, ready: 0.9, reif: true }, { id: 'b', kurz: 'B', floors: 0, ready: 0, reif: false }];
+  for (const night of [true, false]) {
+    const svg = skylineSVG(towers, new Set(E.TUERCHEN.map((t) => t.id)), { night });
+    assert.ok(svg.includes('sk-snowman') && svg.includes('sk-xtree') && svg.includes('sk-clock'));
+    assert.ok(!/NaN|undefined/.test(svg));
+  }
+});

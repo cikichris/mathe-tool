@@ -968,9 +968,54 @@ p > .part:first-child { margin-top: 0; }
 .skyline .sk-wheel-spoke { stroke: var(--steel); stroke-width: 0.5; }
 .skyline .sk-wheel-hub { fill: var(--steel); }
 .skyline .sk-wheel-rot { transform-box: view-box; animation: sk-spin 28s linear infinite; }
+.skyline .sk-aurora { fill: none; stroke-width: 16; stroke-linecap: round; opacity: 0.22; animation: sk-aurora 9s ease-in-out infinite alternate; }
+.skyline .sk-aurora-a { stroke: #5cf2a0; }
+.skyline .sk-aurora-b { stroke: #a77bff; animation-delay: -4s; }
+.skyline .sk-xstar { fill: #ffd84d; filter: drop-shadow(0 0 3px #ffe58a); }
+.skyline .sk-shoot { opacity: 0; animation: sk-shoot 7s ease-out infinite; }
+.skyline .sk-shoot line { stroke: #fffbe0; stroke-width: 1; stroke-linecap: round; }
+.skyline .sk-shoot circle { fill: #fffbe0; }
+.skyline .sk-2027 { font: 800 15px system-ui, sans-serif; fill: #ffd84d; stroke: #8a5a00; stroke-width: 0.6; paint-order: stroke; letter-spacing: 1px; animation: sk-blink 2s ease-in-out infinite; }
+.skyline .sk-snowcap { fill: #f7fbff; }
+.skyline .sk-sparkle line { stroke: #fff3b0; stroke-width: 0.8; stroke-linecap: round; }
+.skyline .sk-sparkle { animation: sk-twinkle 1.2s ease-in-out infinite; }
+.skyline .sk-clock circle { fill: #fffdf3; stroke: var(--ink-sk); stroke-width: 0.6; }
+.skyline .sk-clock line { stroke: #2a2f3a; stroke-width: 0.8; stroke-linecap: round; }
+.skyline .sk-santa { animation: sk-santa 45s linear infinite; }
+.skyline .sk-sleigh-red { fill: #d33b2f; }
+.skyline .sk-sleigh { fill: #8a5a33; }
+.skyline.is-night .sk-sleigh { fill: #c29a72; }
+.skyline .sk-sleigh-line { stroke: #8a5a33; stroke-width: 0.6; }
+.skyline .sk-lantern line { stroke: var(--ink-sk); stroke-width: 0.9; }
+.skyline .sk-lantern circle { fill: #ffd65a; }
+.skyline.is-night .sk-lantern circle { filter: drop-shadow(0 0 3px #ffd65a); }
+.skyline .sk-ice { fill: #cfe9fb; stroke: #9dc7e6; stroke-width: 0.6; }
+.skyline .sk-penguin ellipse, .skyline .sk-penguin circle { fill: #1f2330; }
+.skyline .sk-penguin .sk-penguin-belly { fill: #f4f6fa; }
+.skyline .sk-penguin-beak { fill: #f0a020; }
+.skyline .sk-stand-body { fill: #8a5a33; }
+.skyline .sk-stand-counter { fill: #f4e3c3; }
+.skyline .sk-stand-roof-a { fill: #c0392b; }
+.skyline .sk-stand-roof-b { fill: #2e8b57; }
+.skyline .sk-stand-roof-c { fill: #2748b8; }
+.skyline .sk-steam { fill: none; stroke: #ffffff; stroke-width: 0.8; opacity: 0.7; animation: sk-steam 2.6s ease-in-out infinite; }
+.skyline .sk-carousel-base { fill: #8a5a33; }
+.skyline .sk-carousel-pole { stroke: #d9b45a; stroke-width: 0.8; }
+.skyline .sk-carousel-roof { fill: #d33b2f; }
+.skyline .sk-xtree path { fill: #2f7d3a; }
+.skyline.is-night .sk-xtree path { fill: #276b33; }
+.skyline .sk-xtree-trunk { fill: var(--trunk); }
+.skyline .sk-snowman circle { fill: #fbfdff; stroke: #c8d6ea; stroke-width: 0.4; }
+.skyline .sk-snowman .sk-snowman-eye { fill: #1f2330; stroke: none; }
+.skyline .sk-snowman-nose { fill: #f08a24; }
+.skyline .sk-snowman-hat { fill: #1f2330; }
 .skyline.no-anim *, .skyline.no-anim { animation: none !important; }
 .skyline.no-anim .sk-firework { opacity: 0; }
 @keyframes sk-twinkle { 50% { opacity: 0.3; } }
+@keyframes sk-aurora { to { transform: translateY(8px); opacity: 0.35; } }
+@keyframes sk-shoot { 0% { opacity: 0; transform: translate(0, 0); } 4% { opacity: 1; } 14% { opacity: 0; transform: translate(60px, 20px); } 100% { opacity: 0; } }
+@keyframes sk-santa { from { transform: translateX(-60px); } to { transform: translateX(460px); } }
+@keyframes sk-steam { 0% { opacity: 0; transform: translateY(2px); } 40% { opacity: 0.7; } 100% { opacity: 0; transform: translateY(-4px); } }
 @keyframes sk-cloud { from { transform: translateX(-60px); } to { transform: translateX(420px); } }
 @keyframes sk-snow { from { transform: translate(0, 0); } to { transform: translate(14px, 272px); } }
 @keyframes sk-flag { to { transform: scaleX(0.72); } }
@@ -1138,3 +1183,35 @@ p > .part:first-child { margin-top: 0; }
 .action-col .btn { width: 100%; }
 .pauken-delta { display: flex; flex-direction: column; gap: 0.4rem; text-align: left; }
 .pauken-delta strong { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+
+/* ---------- Endspurt, Tagesstufen, Adventskalender ---------- */
+
+.endspurt { border-color: color-mix(in srgb, #d33b2f 35%, var(--line)); }
+.endspurt-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.6rem; margin-bottom: 0.6rem; }
+.stufe { display: flex; flex-direction: column; gap: 0.35rem; }
+.stufe-top { display: flex; flex-direction: column; gap: 0.1rem; }
+.door-line { margin-top: 0.7rem; padding: 0.5rem 0.7rem; border-radius: 10px; background: var(--surface-2); font-size: 0.92rem; }
+.door-line.is-open { color: var(--good); font-weight: 700; }
+.ziel-list { list-style: none; padding: 0; margin: 0.8rem 0 0.4rem; display: flex; flex-direction: column; gap: 0.7rem; }
+.ziel-row { display: flex; flex-direction: column; gap: 0.25rem; }
+.ziel-top { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+.session-tier { flex: none; font-size: 0.78rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.runde .panel { text-align: left; margin: 1rem 0; }
+
+.door-grid { list-style: none; padding: 0; margin: 1rem 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 0.5rem; }
+.door {
+  position: relative; min-height: 96px; padding: 1.6rem 0.4rem 0.5rem; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; text-align: center;
+}
+.door-day { position: absolute; top: 0.35rem; left: 0.5rem; font-weight: 800; font-size: 0.9rem; color: var(--muted); }
+.door.is-future { background: repeating-linear-gradient(135deg, var(--surface), var(--surface) 8px, var(--surface-2) 8px, var(--surface-2) 16px); }
+.door.is-today { border: 2px solid #d33b2f; }
+.door.is-open { background: color-mix(in srgb, var(--good) 12%, var(--surface)); border-color: color-mix(in srgb, var(--good) 45%, var(--line)); }
+.door.is-missed { opacity: 0.55; }
+.door-icon { font-size: 1.7rem; line-height: 1; }
+.door-name { font-size: 0.72rem; font-weight: 700; line-height: 1.2; }
+.door-tag { font-size: 0.62rem; color: var(--muted); }
+.door-lock { font-size: 1.2rem; opacity: 0.6; }
+.door-missed { font-size: 0.75rem; color: var(--muted); }
+.door-progress { font-weight: 800; font-variant-numeric: tabular-nums; }
+.door .meter { width: 100%; }
