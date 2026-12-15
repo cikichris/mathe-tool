@@ -104,7 +104,8 @@ Bedarf Supabase in Playwright nachbauen).
   Gruppe `integral`), seit VL 19 „Komplexe Zahlen“ (`komplex`, Thema
   `Komplexe Zahlen`, Gruppe `komplex`). Woche 10 enthält bisher nur VL 19.
 - **Übungen:** Blatt 1–8 (Aufgaben + Ergebnisse; Blatt 8 am 14.12. mit den
-  offiziellen Ergebnissen abgeglichen, `abgleich` bei `ue08-a1`–`a4b`),
+  offiziellen Ergebnissen abgeglichen: `herkunft: 'offiziell'`, abweichende
+  Wege als `w`-Hinweis im Schritt; `abgleich` nur für Abgleich mit der Übung),
   Blatt 9 (nur Aufgaben, alle Lösungen von Claude, mit sympy nachgerechnet;
   Besprechung Di 15.12., laut Blatt auch Fr 18.12.; Ergebnisse zu 1–4 kommen
   etwa am 21.12. → abgleichen), Präsenzübungen 1–8

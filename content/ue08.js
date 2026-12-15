@@ -23,7 +23,7 @@ export default {
   datum: '2026-12-08',
   besprechung: ['2026-12-08'],
   titel: 'Extrema und Integrale',
-  ueberblick: r`Aufgaben 1 bis 4 mit den offiziellen Ergebnissen aus campUAS abgeglichen (14.12.). Aufgabe 5 und die Präsenzübung sind von Claude gelöst und mit dem Computer nachgerechnet. Aufgabe 5 wird in der Übung besprochen. Dazu die Präsenzübung 08 (Substitution, vom Foto der Folie).`,
+  ueberblick: r`Aufgaben 1 bis 4 mit den offiziellen Ergebnissen aus campUAS (die Lösungswege stimmen überein; wo die offizielle Lösung anders rechnet, steht es beim Schritt). Aufgabe 5 und die Präsenzübung sind von Claude gelöst und mit dem Computer nachgerechnet. Aufgabe 5 wird in der Übung besprochen. Dazu die Präsenzübung 08 (Substitution, vom Foto der Folie).`,
 
   karten: [
     // ---------------- Aufgabe 1 ----------------
@@ -37,15 +37,14 @@ export default {
       frage: r`Bestimme von $f: \mathbb{R} \to \mathbb{R},\ f(x) = 4e^{-2x} - 4e^{-x}$ die Nullstellen, die Symmetrie, die lokalen Extrempunkte und die Monotonieintervalle.`,
       tipps: [r`$e^{-2x} = (e^{-x})^2$. Klammere $4e^{-x}$ aus.`, r`$e^{-x}$ ist nie 0.`, r`$f'(x) = -8e^{-2x} + 4e^{-x} = 4e^{-x}(1 - 2e^{-x})$.`],
       schritte: [
-        { t: r`Nullstellen: $4e^{-x}(e^{-x} - 1) = 0$. Da $4e^{-x} > 0$: $e^{-x} = 1 \Leftrightarrow -x = 0 \Leftrightarrow x = 0$`, w: r`$e^{-2x} = e^{-x} \cdot e^{-x}$, also $4e^{-x}$ ausklammern.`, q: NP + r`. VL 5: $e^{x} > 0$ für alle $x$.` },
+        { t: r`Nullstellen: $4e^{-x}(e^{-x} - 1) = 0$. Da $4e^{-x} > 0$: $e^{-x} = 1 \Leftrightarrow -x = 0 \Leftrightarrow x = 0$`, w: r`$e^{-2x} = e^{-x} \cdot e^{-x}$, also $4e^{-x}$ ausklammern. Die offizielle Lösung geht ohne Ausklammern: $4e^{-2x} = 4e^{-x} \Rightarrow e^{-2x} = e^{-x} \Rightarrow -2x = -x$ (mit $\ln$). Beide Wege sind richtig.`, q: NP + r`. VL 5: $e^{x} > 0$ für alle $x$.` },
         { t: r`Symmetrie: $f(1) = 4e^{-2} - 4e^{-1} \approx -0{,}93$, $\ f(-1) = 4e^2 - 4e \approx 18{,}7$: weder $f(-1) = f(1)$ noch $f(-1) = -f(1)$, also weder gerade noch ungerade`, q: r`VL 3: Ein Gegenbeispiel genügt.` },
         { t: r`$f'(x) = 4e^{-2x} \cdot (-2) - 4e^{-x} \cdot (-1) = -8e^{-2x} + 4e^{-x}$, $\ f''(x) = 16e^{-2x} - 4e^{-x}$`, q: KETTE },
-        { t: r`$f'(x) = 0 \Leftrightarrow 4e^{-x}(1 - 2e^{-x}) = 0 \Leftrightarrow e^{-x} = \frac{1}{2} \Leftrightarrow -x = \ln\left(\frac{1}{2}\right) \Leftrightarrow x = \ln(2)$`, w: r`$-\ln\left(\frac{1}{2}\right) = \ln(2)$.`, q: NP },
+        { t: r`$f'(x) = 0 \Leftrightarrow 4e^{-x}(1 - 2e^{-x}) = 0 \Leftrightarrow e^{-x} = \frac{1}{2} \Leftrightarrow -x = \ln\left(\frac{1}{2}\right) \Leftrightarrow x = \ln(2)$`, w: r`$-\ln\left(\frac{1}{2}\right) = \ln(2)$. Offizieller Weg: $4e^{-x} = 8e^{-2x} \Rightarrow \frac{e^{-x}}{e^{-2x}} = e^{x} = 2 \Rightarrow x = \ln(2)$.`, q: NP },
         { t: r`$f''(\ln 2) = 16 \cdot \frac{1}{4} - 4 \cdot \frac{1}{2} = 2 > 0$: lokales Minimum; $\ f(\ln 2) = 4 \cdot \frac{1}{4} - 4 \cdot \frac{1}{2} = -1$`, w: r`$e^{-2\ln 2} = (e^{-\ln 2})^2 = \left(\frac{1}{2}\right)^2 = \frac{1}{4}$.`, q: F2 },
         { t: r`Monotonie: Vorzeichen von $f'(x) = 4e^{-x}(1 - 2e^{-x})$ hängt nur an $1 - 2e^{-x}$. Für $x < \ln 2$ ist $e^{-x} > \frac{1}{2}$, also $f' < 0$; für $x > \ln 2$ ist $f' > 0$`, w: r`Testwerte gehen auch: $f'(0) = -4 < 0$, $f'(1) \approx 0{,}93 > 0$.`, q: MONO },
       ],
       ergebnis: r`Nullstelle $x = 0$; weder gerade noch ungerade; Tiefpunkt $(\ln 2; -1)$; monoton fallend in $(-\infty; \ln 2]$, monoton wachsend in $[\ln 2; \infty)$`,
-      abgleich: { datum: '2026-12-14', status: 'bestaetigt', text: r`Stimmt mit den offiziellen Ergebnissen überein. Die offizielle Lösung rechnet Nullstelle und Extremstelle ohne Ausklammern: $4e^{-2x} = 4e^{-x} \Rightarrow -2x = -x$ (mit $\ln$) bzw. $\frac{e^{-x}}{e^{-2x}} = e^{x} = 2$ (Potenzgesetz). Beide Wege sind richtig.` },
       fehler: [r`$(e^{-2x})' = e^{-2x}$: Die innere Ableitung $-2$ fehlt.`],
     },
 
@@ -67,7 +66,6 @@ export default {
         { t: r`Vergleich: kleinster Wert $-10$ bei $x = -4$, größter Wert $54$ bei $x = 4$` },
       ],
       ergebnis: r`lokales Maximum $(-2; 18)$, lokales Minimum $\left(\frac{4}{3}; -\frac{14}{27}\right)$; globales Minimum $(-4; -10)$, globales Maximum $(4; 54)$ (Randextrema)`,
-      abgleich: { datum: '2026-12-14', status: 'bestaetigt', text: r`Stimmt mit den offiziellen Ergebnissen überein.` },
       fehler: [r`Die Randwerte nicht prüfen und $(-2; 18)$ für das globale Maximum halten.`],
     },
     {
@@ -87,7 +85,6 @@ export default {
         { t: r`Vergleich: kleinster Wert $0$ bei $x = 0$, größter Wert $4e^{-2}$ bei $x = 2$`, w: r`Weil $x^2 \ge 0$ und $e^{-x} > 0$, ist $f(x) \ge 0$: Das Minimum 0 kann gar nicht unterboten werden.` },
       ],
       ergebnis: r`lokales und globales Minimum $(0; 0)$, lokales und globales Maximum $\left(2; \frac{4}{e^2}\right) \approx (2; 0{,}54)$`,
-      abgleich: { datum: '2026-12-14', status: 'abweichung', text: r`Die Zahlen stimmen. Unterschied: Die offizielle Lösung nennt $x = 0$ ein **lokales und globales Minimum** (geprüft mit $f''(0) = 2 > 0$). Claude hatte $x = 0$ als reines Randminimum eingeordnet, weil es am Rand von $[0; 5]$ liegt. Für die Klausur gilt die offizielle Sicht; der Lösungsweg ist entsprechend angepasst.` },
     },
 
     // ---------------- Aufgabe 3 ----------------
@@ -105,7 +102,6 @@ export default {
         { t: r`b) $\frac{1}{4}x^4 - \ln|x| + c$`, q: r`VL 16, Folie 9: $\int \frac{1}{x}\,dx = \ln|x| + c$` },
       ],
       ergebnis: r`a) $x^3 - 2x^2 + x + c$ $\quad$ b) $\frac{1}{4}x^4 - \ln|x| + c$ $\quad (c \in \mathbb{R})$`,
-      abgleich: { datum: '2026-12-14', status: 'bestaetigt', text: r`Stimmt mit den offiziellen Ergebnissen überein.` },
       fehler: [r`b) $\frac{1}{x} = x^{-1}$ mit der Potenzregel integrieren: Man würde durch 0 teilen.`],
     },
     {
@@ -123,7 +119,6 @@ export default {
         { t: r`$= \frac{5}{4}x^{\frac{8}{5}} - 8x^{-\frac{1}{2}} + c = \frac{5}{4}\sqrt[5]{x^8} - \frac{8}{\sqrt{x}} + c$` },
       ],
       ergebnis: r`c) $\frac{4}{3}\sqrt{x^3} - 3x + c$ $\quad$ d) $\frac{5}{4}\sqrt[5]{x^8} - \frac{8}{\sqrt{x}} + c$ $\quad (c \in \mathbb{R})$`,
-      abgleich: { datum: '2026-12-14', status: 'bestaetigt', text: r`Stimmt mit den offiziellen Ergebnissen überein.` },
       fehler: [r`Beim negativen Exponenten das Vorzeichen verlieren: $\frac{1}{-\frac{1}{2}} = -2$.`],
     },
 
@@ -142,7 +137,6 @@ export default {
         { t: r`$\left[2\sqrt{x} - x^3\right]_1^4 = (2 \cdot 2 - 64) - (2 \cdot 1 - 1) = -60 - 1 = -61$`, q: HAUPT },
       ],
       ergebnis: r`$-61$`,
-      abgleich: { datum: '2026-12-14', status: 'bestaetigt', text: r`Stimmt mit den offiziellen Ergebnissen überein.` },
       fehler: [r`Die Klammer um $F(1)$ vergessen: $-60 - 2 - 1$ wäre falsch.`],
     },
     {
@@ -160,7 +154,6 @@ export default {
         { t: r`$\int_{\frac{\pi}{2}}^{\pi} \ldots\,dx = \pi - 3\pi = -2\pi$`, q: HAUPT },
       ],
       ergebnis: r`$-2\pi \approx -6{,}28$`,
-      abgleich: { datum: '2026-12-14', status: 'bestaetigt', text: r`Stimmt mit den offiziellen Ergebnissen überein.` },
     },
 
     // ---------------- Aufgabe 5 (Besprechung) ----------------

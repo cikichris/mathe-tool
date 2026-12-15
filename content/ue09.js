@@ -189,7 +189,7 @@ export default {
         r`$(-\sqrt[5]{e})^5 = -e$ und $\ln|-\sqrt[5]{e}| = \frac{1}{5}$.`,
       ],
       schritte: [
-        { denk: r`Welcher Faktor wird beim Ableiten einfacher, welchen kannst du integrieren?`, t: r`$u(x) = \ln|x|$, $u'(x) = \dfrac{1}{x}$; $\ v'(x) = x^4$, $v(x) = \dfrac{x^5}{5}$`, w: r`$\ln|x|$ abgeleitet ist $\frac{1}{x}$ (auch für negative $x$). $x^4$ integrieren ist leicht. Andersherum müsste man $\ln$ integrieren.`, q: WAHL },
+        { denk: r`Welcher Faktor wird beim Ableiten einfacher, welchen kannst du integrieren?`, t: r`$u(x) = \ln|x|$, $u'(x) = \dfrac{1}{x}$; $\ v'(x) = x^4$, $v(x) = \dfrac{x^5}{5}$`, w: r`Für negative $x$ ist $\ln|x| = \ln(-x)$, und mit der Kettenregel gilt $(\ln(-x))' = \frac{1}{-x} \cdot (-1) = \frac{1}{x}$. Also ist $(\ln|x|)' = \frac{1}{x}$ für alle $x \ne 0$. $x^4$ integrieren ist leicht; andersherum müsste man $\ln$ integrieren.`, q: WAHL + '. ' + r`VL 13, Folie 3: $(\ln x)' = \frac{1}{x}$; ` + KETTE },
         { denk: r`Formel einsetzen. Was ergibt $\frac{1}{x} \cdot \frac{x^5}{5}$?`, t: r`$\int x^4\ln|x|\,dx = \dfrac{x^5}{5}\ln|x| - \int \dfrac{1}{x} \cdot \dfrac{x^5}{5}\,dx = \dfrac{x^5}{5}\ln|x| - \int \dfrac{x^4}{5}\,dx$`, q: PARTIELL },
         { denk: r`Das Restintegral mit der Potenzregel.`, t: r`$= \dfrac{x^5}{5}\ln|x| - \dfrac{x^5}{25} + c$`, q: POTENZ_INT },
         { denk: r`Obere Grenze $-1$ einsetzen. Was ist $\ln(1)$?`, t: r`$F(-1) = \dfrac{-1}{5} \cdot \ln(1) - \dfrac{-1}{25} = 0 + \dfrac{1}{25} = \dfrac{1}{25}$` },
