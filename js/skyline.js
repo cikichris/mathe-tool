@@ -112,6 +112,36 @@ export function skylineSVG(towers, items, opts = {}) {
       parts.push(`<g class="sk-cloud" style="animation-delay:${delay}s"><g transform="translate(0 ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="14" ry="6"/><ellipse cx="-9" cy="2" rx="9" ry="5"/><ellipse cx="9" cy="2" rx="10" ry="5"/><ellipse cx="2" cy="-4" rx="8" ry="6"/></g></g>`);
     }
   }
+  // Adventskalender: Himmel
+  if (has('adv-polarlicht') && opts.night && !opts.mini) {
+    parts.push(`<path class="sk-aurora sk-aurora-a" d="M-10 70 C 60 30, 120 90, 200 50 S 340 30, 410 60"/><path class="sk-aurora sk-aurora-b" d="M-10 90 C 80 60, 150 110, 230 70 S 360 60, 410 85"/>`);
+  }
+  if (has('adv-stern')) {
+    const star = [];
+    for (let k = 0; k < 10; k += 1) {
+      const a = -Math.PI / 2 + (k * Math.PI) / 5;
+      const rr = k % 2 ? 4 : 10;
+      star.push(`${r1(200 + Math.cos(a) * rr)},${r1(24 + Math.sin(a) * rr)}`);
+    }
+    parts.push(`<polygon class="sk-xstar" points="${star.join(' ')}"/>`);
+  }
+  if (has('adv-sternschnuppe') && !opts.mini) {
+    for (const [x, y, delay] of [[80, 20, 0], [260, 34, 3.5]]) {
+      parts.push(`<g class="sk-shoot" style="animation-delay:${delay}s"><line x1="${x}" y1="${y}" x2="${x - 26}" y2="${y - 9}"/><circle cx="${x}" cy="${y}" r="1.4"/></g>`);
+    }
+  }
+  if (has('adv-silvester') && !opts.mini) {
+    const bursts = [[60, 50, 0, 'a', 22], [140, 30, 0.8, 'c', 18], [255, 45, 1.6, 'b', 24], [345, 28, 2.4, 'a', 18], [110, 88, 3.1, 'c', 20]];
+    for (const [x, y, delay, c, len] of bursts) {
+      let rays = '';
+      for (let k = 0; k < 16; k += 1) {
+        const a = (k / 16) * Math.PI * 2;
+        rays += `<line x1="0" y1="0" x2="${r1(Math.cos(a) * len)}" y2="${r1(Math.sin(a) * len)}"/>`;
+      }
+      parts.push(`<g transform="translate(${x} ${y})"><g class="sk-firework sk-fw-${c}" style="animation-delay:${delay}s">${rays}</g></g>`);
+    }
+    parts.push(`<text class="sk-2027" x="300" y="100" text-anchor="middle">2027</text>`);
+  }
   if (has('feuerwerk') && !opts.mini) {
     const bursts = [[90, 60, 0, 'a'], [210, 42, 1.3, 'b'], [310, 72, 2.4, 'c']];
     for (const [x, y, delay, c] of bursts) {
@@ -166,6 +196,23 @@ export function skylineSVG(towers, items, opts = {}) {
     if (!smallest || info.floors < smallest.floors) smallest = info;
   });
 
+  if (has('adv-schneedach')) {
+    for (const t of infos) {
+      if (t.floors < 1) continue;
+      parts.push(`<rect class="sk-snowcap" x="${r1(t.x - 0.8)}" y="${r1(t.body - 2.2)}" width="${r1(t.w + 1.6)}" height="3" rx="1.5"/>`);
+    }
+  }
+  if (has('adv-wunderkerzen')) {
+    let k = 0;
+    for (const t of infos) {
+      if (t.floors < 3) continue;
+      for (let j = 0; j < 2; j += 1, k += 1) {
+        const sx = r1(t.x + 4 + rand(t.i, j, 7) * (t.w - 8));
+        const sy = r1(t.body + 4 + rand(t.i, j, 9) * (GROUND - t.body - 10));
+        parts.push(`<g class="sk-sparkle" style="animation-delay:${r1((k % 5) * 0.35)}s"><line x1="${sx - 2.5}" y1="${sy}" x2="${sx + 2.5}" y2="${sy}"/><line x1="${sx}" y1="${sy - 2.5}" x2="${sx}" y2="${sy + 2.5}"/></g>`);
+      }
+    }
+  }
   if (has('lichter')) {
     for (const t of infos) {
       if (t.floors < 1) continue;
@@ -190,6 +237,17 @@ export function skylineSVG(towers, items, opts = {}) {
       const by = r1(t.top);
       parts.push(`<polygon class="sk-beam" points="${cx},${by} ${r1(cx - 16)},${r1(by - 150)} ${r1(cx + 16)},${r1(by - 150)}" style="transform-origin:${cx}px ${by}px;animation-delay:${r1(-k * 1.7)}s"/>`);
     });
+  }
+  if (has('adv-uhr') && tallest && tallest.floors >= 4) {
+    const t = infos[tallest.i];
+    const cx = r1(t.x + t.w / 2);
+    const cy = r1(t.body + 9);
+    // Silvester: fünf vor zwölf
+    parts.push(`<g class="sk-clock"><circle cx="${cx}" cy="${cy}" r="5.5"/><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${r1(cy - 4.2)}"/><line x1="${cx}" y1="${cy}" x2="${r1(cx - 1.6)}" y2="${r1(cy - 2.8)}"/></g>`);
+  }
+  if (has('adv-schlitten') && !opts.mini) {
+    const deer = (dx) => `<path class="sk-sleigh" d="M${dx} 0 l7 0 l2 -3 l1.5 0 l-1 3 l0 3 l-1.2 0 l0 -2 l-6 0 l0 2 l-1.2 0 Z"/><line class="sk-sleigh-line" x1="${dx + 9}" y1="-3" x2="${dx + 10.5}" y2="-6"/>`;
+    parts.push(`<g class="sk-santa"><g transform="translate(0 40)"><path class="sk-sleigh-red" d="M0 0 l12 0 l3 -5 l2 0 l-2 7 l-15 0 Z"/><line class="sk-sleigh-line" x1="-2" y1="4" x2="17" y2="4"/><line class="sk-sleigh-line" x1="15" y1="-1" x2="22" y2="-1"/>${deer(22)}${deer(34)}</g></g>`);
   }
   if (has('ballon') && !opts.mini) {
     parts.push(`<g class="sk-balloon"><path class="sk-balloon-env" d="M60 52 C46 52 44 70 55 80 L58 86 L62 86 L65 80 C76 70 74 52 60 52 Z"/><path class="sk-balloon-stripe" d="M60 52 C55 60 55 74 58 86 L62 86 C65 74 65 60 60 52 Z"/><rect class="sk-basket" x="57" y="89" width="6" height="5" rx="1"/><line class="sk-rope" x1="58" y1="86" x2="57.5" y2="89"/><line class="sk-rope" x1="62" y1="86" x2="62.5" y2="89"/></g>`);
@@ -242,6 +300,39 @@ export function skylineSVG(towers, items, opts = {}) {
     for (const [x, s] of [[18, 0.9], [130, 0.7], [255, 0.8], [385, 0.9]]) parts.push(tree(x, GROUND + 9, s));
     for (const x of [60, 175, 300, 340]) parts.push(`<circle class="sk-bush" cx="${x}" cy="${GROUND + 9}" r="3.2"/>`);
     parts.push(`<g class="sk-bench"><rect x="205" y="${GROUND + 5}" width="12" height="1.6"/><rect x="205" y="${GROUND + 2.5}" width="12" height="1.2"/><rect x="206" y="${GROUND + 6.5}" width="1.2" height="3"/><rect x="214.8" y="${GROUND + 6.5}" width="1.2" height="3"/></g>`);
+  }
+  // Adventskalender: Platz vor den Türmen
+  if (has('adv-laternen')) {
+    for (let k = 0; k < 9; k += 1) {
+      const lx = 14 + k * 47;
+      parts.push(`<g class="sk-lantern"><line x1="${lx}" y1="${GROUND + 3}" x2="${lx}" y2="${GROUND - 13}"/><circle cx="${lx}" cy="${GROUND - 14}" r="2"/></g>`);
+    }
+  }
+  if (has('adv-eisbahn')) {
+    parts.push(`<ellipse class="sk-ice" cx="330" cy="${GROUND + 7}" rx="32" ry="5.5"/>`);
+  }
+  if (has('adv-pinguine')) {
+    const iy = GROUND + (has('adv-eisbahn') ? 6 : 2);
+    for (const [px, s] of [[316, 1], [329, 0.8], [343, 1]]) {
+      parts.push(`<g class="sk-penguin" transform="translate(${px} ${iy}) scale(${s})"><ellipse cx="0" cy="-4" rx="2.6" ry="4"/><ellipse class="sk-penguin-belly" cx="0.5" cy="-3.6" rx="1.5" ry="2.8"/><circle cx="0" cy="-8.5" r="1.9"/><path class="sk-penguin-beak" d="M1.6 -8.8 l1.8 0.5 l-1.8 0.5 Z"/></g>`);
+    }
+  }
+  const stand = (x, roofCls, steam) => `<g class="sk-stand"><rect class="sk-stand-body" x="${x - 9}" y="${GROUND - 9}" width="18" height="9"/><rect class="sk-stand-counter" x="${x - 9}" y="${GROUND - 4}" width="18" height="1.5"/><path class="${roofCls}" d="M${x - 11} ${GROUND - 9} L${x} ${GROUND - 16} L${x + 11} ${GROUND - 9} Z"/>${steam ? `<path class="sk-steam" d="M${x - 3} ${GROUND - 17} q-2 -3 0 -6 q2 -3 0 -6"/><path class="sk-steam" style="animation-delay:1s" d="M${x + 3} ${GROUND - 17} q-2 -3 0 -6 q2 -3 0 -6"/>` : ''}</g>`;
+  if (has('adv-stand1')) parts.push(stand(150, 'sk-stand-roof-a', !opts.mini));
+  if (has('adv-stand2')) parts.push(stand(250, 'sk-stand-roof-b', false));
+  if (has('adv-stand3')) parts.push(stand(110, 'sk-stand-roof-c', false));
+  if (has('adv-karussell')) {
+    const kx = 288;
+    parts.push(`<g class="sk-carousel"><rect class="sk-carousel-base" x="${kx - 13}" y="${GROUND - 3}" width="26" height="3" rx="1"/>${[-9, -3, 3, 9].map((dx) => `<line class="sk-carousel-pole" x1="${kx + dx}" y1="${GROUND - 3}" x2="${kx + dx}" y2="${GROUND - 15}"/>`).join('')}${[-9, 3].map((dx, k) => `<rect class="sk-light-${k + 1}" x="${kx + dx - 2}" y="${GROUND - 9}" width="4" height="3" rx="1"/>`).join('')}<path class="sk-carousel-roof" d="M${kx - 15} ${GROUND - 15} L${kx} ${GROUND - 25} L${kx + 15} ${GROUND - 15} Z"/><circle class="sk-light-1" cx="${kx}" cy="${GROUND - 26}" r="1.4"/></g>`);
+  }
+  if (has('adv-tanne')) {
+    const tx = 200;
+    const ornaments = [[-6, -12], [5, -16], [-3, -22], [4, -27], [-7, -6], [7, -8]];
+    parts.push(`<g class="sk-xtree"><rect class="sk-xtree-trunk" x="${tx - 2}" y="${GROUND - 5}" width="4" height="5"/><path d="M${tx - 13} ${GROUND - 5} L${tx} ${GROUND - 22} L${tx + 13} ${GROUND - 5} Z"/><path d="M${tx - 10} ${GROUND - 15} L${tx} ${GROUND - 30} L${tx + 10} ${GROUND - 15} Z"/><path d="M${tx - 7} ${GROUND - 24} L${tx} ${GROUND - 37} L${tx + 7} ${GROUND - 24} Z"/>${ornaments.map(([dx, dy], k) => `<circle class="sk-light sk-light-${k % 4}" cx="${tx + dx}" cy="${GROUND + dy}" r="1.3" style="animation-delay:${r1(k * 0.3)}s"/>`).join('')}<polygon class="sk-xstar" points="${tx},${GROUND - 42} ${tx + 1.6},${GROUND - 38.5} ${tx + 4},${GROUND - 38.5} ${tx + 2},${GROUND - 36.5} ${tx + 2.8},${GROUND - 33.5} ${tx},${GROUND - 35.3} ${tx - 2.8},${GROUND - 33.5} ${tx - 2},${GROUND - 36.5} ${tx - 4},${GROUND - 38.5} ${tx - 1.6},${GROUND - 38.5}"/></g>`);
+  }
+  if (has('adv-schneemann')) {
+    const sx = 24;
+    parts.push(`<g class="sk-snowman"><circle cx="${sx}" cy="${GROUND - 6}" r="6"/><circle cx="${sx}" cy="${GROUND - 15.5}" r="4.5"/><circle cx="${sx}" cy="${GROUND - 23}" r="3.4"/><circle class="sk-snowman-eye" cx="${sx - 1.2}" cy="${GROUND - 23.8}" r="0.5"/><circle class="sk-snowman-eye" cx="${sx + 1.2}" cy="${GROUND - 23.8}" r="0.5"/><path class="sk-snowman-nose" d="M${sx} ${GROUND - 22.6} l4 0.6 l-4 0.6 Z"/><rect class="sk-snowman-hat" x="${sx - 3.5}" y="${GROUND - 27}" width="7" height="1.2"/><rect class="sk-snowman-hat" x="${sx - 2.3}" y="${GROUND - 31}" width="4.6" height="4.2"/></g>`);
   }
   if (river) {
     const ry = GROUND + 14;

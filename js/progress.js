@@ -85,6 +85,12 @@ export function milestones(ctx) {
     { id: 'methode-50', gruppe: 'Methode erkennen', icon: '⚡', titel: '50 erkannt', text: '50-mal die richtige Methode gewählt', p: [ctx.drillRight, 50] },
     { id: 'methode-alle', gruppe: 'Methode erkennen', icon: '⚡', titel: 'Alle Methoden', text: 'Jede Aufgabe im Schnelltraining einmal richtig', p: [ctx.drillCovered, ctx.drillTotal] },
 
+    { id: 'gold-1', gruppe: 'Endspurt', icon: '🥇', titel: 'Goldener Tag', text: 'An einem Tag 150 Antworten gegeben', p: [ctx.goldTage || 0, 1] },
+    { id: 'gold-5', gruppe: 'Endspurt', icon: '🥇', titel: 'Fünf goldene Tage', text: '5 Tage mit mindestens 150 Antworten', p: [ctx.goldTage || 0, 5] },
+    { id: 'diamant-1', gruppe: 'Endspurt', icon: '💎', titel: 'Diamant-Tag', text: 'An einem Tag 200 Antworten gegeben', p: [ctx.diamantTage || 0, 1] },
+    { id: 'advent-7', gruppe: 'Endspurt', icon: '🎄', titel: 'Sieben Türchen', text: '7 Türchen im Adventskalender geöffnet', p: [ctx.tuerchen || 0, 7] },
+    { id: 'advent-alle', gruppe: 'Endspurt', icon: '🎆', titel: 'Ganzer Kalender', text: 'Alle Türchen bis Silvester geöffnet', p: [ctx.tuerchen || 0, ctx.tuerchenTotal || 17] },
+
     { id: 'vorbereitet', gruppe: 'Übung', icon: '📝', titel: 'Gut vorbereitet', text: 'Alle Aufgaben eines Blatts vor der Übung markiert', p: [ctx.prepFull, 1] },
 
     { id: 'reif-50', gruppe: 'Klausur', icon: '⛰️', titel: 'Halbzeit', text: 'Gesamte Klausurreife 50 %', p: [Math.round(ctx.overall * 100), 50] },

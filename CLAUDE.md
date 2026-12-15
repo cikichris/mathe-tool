@@ -131,15 +131,22 @@ Bedarf Supabase in Playwright nachbauen).
   `settings.autoPlan` setzt die neuen Karten pro Tag automatisch auf die
   Empfehlung, höchstens 40, über `newPerDayNow()`; Vorlesungszeiten für die Schätzung kommender Karten in
   `content/index.js` → `VORLESUNGSZEIT`), **Durchpauken** (`#/pauken/<thema>`:
-  ein Klausurthema am Stück ohne Tageslimit, Modus `pauken`).
+  ein Klausurthema am Stück ohne Tageslimit, Modus `pauken`), **Endspurt**
+  (seit 15.12., `js/endspurt.js`, alles aus `activityDays()` berechnet, kein
+  neuer Speicher): Tagesstufen 50/100/150/200 Antworten mit Punktefaktor
+  ×1,25–×2 (`faktorFor` in `rateCurrent`), Adventskalender `#/advent` 15.–31.12.
+  (Türchen ab 100 Antworten, Diamant-Tag holt ein verpasstes nach, Extras
+  `adv-*` in `js/skyline.js`), Panel „Endspurt bis Silvester“ auf Heute
+  (gesehen / verstanden / sicher), Runden-Pause alle 25 Karten (`RUNDE`).
+  Lernplan-Automatik höchstens 60 neue Karten pro Tag.
 - **Denkanstöße (`denk`):** an allen Schritten der Besprechungs- und
   Präsenzaufgaben (Blatt 1–9). Neue Besprechungsaufgaben
   bekommen sie immer gleich mit.
 - **Als Nächstes:** VL 20 ff., Präsenzübung 9, Ergebnisse zu Blatt 9 abgleichen,
   Fotos aus den Übungen abgleichen (`abgleich` bei `ue07-a4*`, `ue07-p1*`, `ue08-a5`, `ue09-a5`, `ue09-a6*`).
-  Idee angeboten, noch nicht entschieden: Häppchen-Modus (Tageskarten in
-  Runden zu 10) und Wochenrückblick; Nutzer kämpft mit der Motivation bei
-  vielen Karten, Rat war: Zieldatum später (15.1.). Neue Schnelltraining-
+  Nutzer will bis 31.12. alles gesehen und verstanden haben und hat bis
+  Silvester viel Zeit (dafür Endspurt-Paket am 15.12. gebaut). Offen:
+  Wochenrückblick. Neue Schnelltraining-
   Methoden seit VL 14: `abl-quotient`, `abl-umformen`.
 
 ## Vorgemerkte Ideen
