@@ -499,3 +499,18 @@ test('Endspurt: Tagesstufen und Adventskalender mit Nachholen', async () => {
     assert.ok(!/NaN|undefined/.test(svg));
   }
 });
+
+test('Übungs-Belohnungen: nur einmal, beim Abgleich zusammengeführt', () => {
+  assert.equal(store.setPrepLohn('vor:x1', '2026-12-15'), true);
+  assert.equal(store.setPrepLohn('vor:x1', '2026-12-15'), false);
+  assert.equal(store.prepLohn('vor:x1'), true);
+  store.setPrepLohn('live:ue99', '2026-12-15');
+  assert.equal(store.prepLohnCount('live:'), 1);
+  // Server hat eine andere Belohnung und ist neuer: beide bleiben erhalten, die lokale wird hochgeladen
+  store.applyRemote({ userData: [{ key: 'prep', value: { status: {}, notes: {}, lohn: { 'vor:x2': '2026-12-14' } }, updated_at: new Date(Date.now() + 60000).toISOString() }] });
+  assert.equal(store.prepLohn('vor:x1'), true);
+  assert.equal(store.prepLohn('vor:x2'), true);
+  const before = store.activityDays()['2026-12-15'] || 0;
+  store.countAnswer('2026-12-15');
+  assert.equal(store.activityDays()['2026-12-15'], before + 1);
+});

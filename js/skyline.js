@@ -20,6 +20,9 @@ export const REGELN = [
   ['Methode richtig erkannt', '1'],
   ['Fokusblock geschafft', '3'],
   ['Vorlesungsabschnitt verstanden', '2'],
+  ['Übungsaufgabe vorbereitet', '5'],
+  ['Schritt mitgedacht (Live-Modus)', '1'],
+  ['Übung live komplett', '25'],
   ['Tagesmission geschafft', String(PUNKTE_MISSION)],
   ['Meilenstein erreicht', String(PUNKTE_MEILENSTEIN)],
 ];

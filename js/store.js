@@ -25,7 +25,7 @@ function blank() {
     // (Karten in Abfragen, Rechenaufgaben, Methode erkennen); mission: Datum -> true
     activity: { days: {}, parts: {}, mission: {}, backfilled: false },
     activityDirty: false,
-    prep: { status: {}, notes: {}, upd: 0 }, // Übungsvorbereitung: card_id -> Status bzw. Frage
+    prep: { status: {}, notes: {}, lohn: {}, upd: 0 }, // Übungsvorbereitung: card_id -> Status bzw. Frage; lohn: schon vergebene Übungs-Belohnungen
     prepDirty: false,
     checks: { list: {}, upd: 0 }, // Eigene Lösung geprüft: card_id -> [{ d, ok, of, result }]
     checksDirty: false,
@@ -63,6 +63,7 @@ export function load() {
     state.points = { ...blank().points, ...state.points };
     state.walk ||= blank().walk;
     state.prep ||= blank().prep;
+    state.prep.lohn ||= {};
     state.checks ||= blank().checks;
     state.settings = { ...blank().settings, ...state.settings };
   } catch {
@@ -256,6 +257,28 @@ export function setPrepStatus(id, status) {
   else delete state.prep.status[id];
   state.prep.upd = Date.now();
   state.prepDirty = true;
+  save();
+}
+
+/** Ist diese Übungs-Belohnung schon vergeben? (Schlüssel z. B. 'vor:ue09-a5', 'schritt:ue09-a5#2') */
+export const prepLohn = (key) => Boolean(state.prep.lohn[key]);
+
+/** Wie viele Belohnungen mit diesem Präfix gibt es schon (z. B. 'live:')? */
+export const prepLohnCount = (prefix) => Object.keys(state.prep.lohn).filter((k) => k.startsWith(prefix)).length;
+
+/** Belohnung als vergeben merken. Gibt true zurück, wenn sie neu ist. */
+export function setPrepLohn(key, today = dateStr()) {
+  if (state.prep.lohn[key]) return false;
+  state.prep.lohn[key] = today;
+  state.prep.upd = Date.now();
+  state.prepDirty = true;
+  save();
+  return true;
+}
+
+/** Zählt eine Antwort für Lernserie, Tagesstufe und Adventskalender (z. B. Mitdenken im Live-Modus). */
+export function countAnswer(today = dateStr()) {
+  countActivity(today);
   save();
 }
 
@@ -492,9 +515,15 @@ export function applyRemote({ cards = [], userData = [] }) {
     if (row.key === 'prep') {
       seenPrep = true;
       if (remoteUpd > state.prep.upd) {
-        state.prep = { status: row.value?.status || {}, notes: row.value?.notes || {}, upd: remoteUpd };
-        state.prepDirty = false;
-      } else if (state.prep.upd > remoteUpd) state.prepDirty = true;
+        // Belohnungen nie verlieren: lokale und entfernte zusammenführen
+        const remoteLohn = row.value?.lohn || {};
+        const extra = Object.keys(state.prep.lohn).some((k) => !(k in remoteLohn));
+        state.prep = { status: row.value?.status || {}, notes: row.value?.notes || {}, lohn: { ...remoteLohn, ...state.prep.lohn }, upd: extra ? Date.now() : remoteUpd };
+        state.prepDirty = extra;
+      } else {
+        state.prep.lohn = { ...row.value?.lohn, ...state.prep.lohn };
+        if (state.prep.upd > remoteUpd) state.prepDirty = true;
+      }
     }
     if (row.key === 'drill') {
       seenDrill = true;
@@ -543,7 +572,7 @@ export function outbox() {
     userData.push({ key: 'checks', value: { list: state.checks.list }, updated_at: new Date(state.checks.upd).toISOString() });
   }
   if (state.prepDirty) {
-    userData.push({ key: 'prep', value: { status: state.prep.status, notes: state.prep.notes }, updated_at: new Date(state.prep.upd).toISOString() });
+    userData.push({ key: 'prep', value: { status: state.prep.status, notes: state.prep.notes, lohn: state.prep.lohn }, updated_at: new Date(state.prep.upd).toISOString() });
   }
   if (state.activityDirty) {
     userData.push({

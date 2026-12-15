@@ -610,6 +610,7 @@ function milestoneContext() {
     diamantTage: stufenTage(store.activityDays(), 'diamant'),
     tuerchen: offeneTuerchen(store.activityDays(), today).size,
     tuerchenTotal: TUERCHEN.length,
+    liveUebungen: store.prepLohnCount('live:'),
   };
 }
 
@@ -1819,6 +1820,7 @@ function renderPrep(id) {
       ${abgleichSummary(unit)}
       <a class="btn btn-primary btn-wide" href="#/live/${unit.id}">Live-Modus für die Übung</a>
       <p class="muted small">Eine Aufgabe nach der anderen, große Knöpfe, der Bildschirm bleibt an. Gedacht zum Mitrechnen während der Besprechung.</p>
+      <p class="muted small">⭐ Belohnung: +${PUNKTE_VORBEREITET} pro Aufgabe, die du vor der Übung markierst, +${PUNKTE_BLATT_VORBEREITET} fürs ganze Blatt. Im Live-Modus zählt mit Mitdenken jeder Schritt als Antwort (Tagesstufe und Türchen), und wer alle Aufgaben Schritt für Schritt durchgeht (nicht mit „Alles“), bekommt +${PUNKTE_UEBUNG_LIVE}.</p>
       <a class="small" href="#/inhalte/${unit.id}">Alle Karten dieses Blatts</a>
     </div>
     ${sections}
@@ -1846,6 +1848,55 @@ function prepTeaser() {
 // ---------------------------------------------------------------------
 
 const live = { unit: null, i: 0, lock: null };
+
+// ---------------------------------------------------------------------
+//  Belohnungen für die Übung (jede nur einmal, gespeichert in prep.lohn)
+// ---------------------------------------------------------------------
+
+const PUNKTE_VORBEREITET = 5; // pro markierter Aufgabe vor der Übung
+const PUNKTE_BLATT_VORBEREITET = 20; // alle Besprechungsaufgaben eines Blatts markiert
+const PUNKTE_UEBUNG_LIVE = 25; // im Live-Modus alle Aufgaben bis zum Ende
+
+/** Aufgabe vor (oder am Tag) der Übung markiert. */
+function lohnVorbereitung(card) {
+  const unit = card.unit;
+  const last = (unit?.besprechung || []).at(-1);
+  if (!last || dateStr() > last) return;
+  const msgs = [];
+  if (store.setPrepLohn(`vor:${card.id}`)) {
+    store.earn(card.klausurthema, PUNKTE_VORBEREITET);
+    msgs.push(`📝 +${PUNKTE_VORBEREITET} Punkte fürs Vorbereiten`);
+  }
+  const tasks = unit.karten.filter((c) => c.teil === 'besprechung');
+  if (tasks.length && tasks.every((c) => store.prepStatus(c.id)) && store.setPrepLohn(`blatt:${unit.id}`)) {
+    store.earn(null, PUNKTE_BLATT_VORBEREITET);
+    msgs.push(`📗 <strong>Blatt ${unit.nummer} vorbereitet!</strong> +${PUNKTE_BLATT_VORBEREITET} Punkte`);
+  }
+  if (msgs.length) toast(msgs.join('<br>'));
+}
+
+/** Mitdenken im Live-Modus: jeder Schritt einmal eine Antwort und ein Punkt. */
+function lohnSchritt(card, i) {
+  if (!store.setPrepLohn(`schritt:${card.id}#${i}`)) return;
+  const before = answersToday();
+  store.countAnswer();
+  store.earn(card.klausurthema, Math.max(1, Math.round(faktorFor(answersToday()))));
+  afterAnswer(before);
+}
+
+/** Aufgabe im Live-Modus zu Ende? Wenn alle Aufgaben fertig sind: Bonus. */
+function lohnLiveFertig(card) {
+  if (currentRoute().name !== 'live') return;
+  const ui = prepState(card.id);
+  const done = card.typ === 'verstaendnis' ? ui.answer : ui.steps >= (card.schritte || []).length;
+  if (!done) return;
+  store.setPrepLohn(`fertig:${card.id}`);
+  const unit = card.unit;
+  if (liveTasks(unit).every((c) => store.prepLohn(`fertig:${c.id}`)) && store.setPrepLohn(`live:${unit.id}`)) {
+    store.earn(null, PUNKTE_UEBUNG_LIVE);
+    toast(`🎓 <strong>Übung live dabei!</strong> Alle Aufgaben von Blatt ${unit.nummer} durchgegangen · +${PUNKTE_UEBUNG_LIVE} Punkte`);
+  }
+}
 
 // Mitdenken: vor jedem Rechenschritt erst ein Denkanstoß, dann die Rechnung.
 // Gerätebezogene Einstellung (nur Bequemlichkeit), Standard: an.
@@ -1945,6 +1996,7 @@ function renderLive(id) {
     <div class="session-bar">
       <a class="session-close" href="#/uebung/${unit.id}">Beenden</a>
       <span class="live-title">Blatt ${unit.nummer} · ${live.i + 1} / ${tasks.length}</span>
+      <span class="session-tier" title="Antworten heute">${stufeFor(answersToday())?.icon || '⚡'} ${answersToday()}</span>
       <button class="live-think-toggle ${mitdenken ? 'is-on' : ''}" data-action="live-mitdenken" aria-pressed="${mitdenken}">Mitdenken ${mitdenken ? 'an' : 'aus'}</button>
     </div>
     <nav class="live-dots" aria-label="Aufgabe wählen">${dots}</nav>
@@ -2942,9 +2994,17 @@ const actions = {
     else { renderDrillStart(); window.scrollTo(0, 0); }
   },
   'prep-tip': (el) => { prepState(el.dataset.card).tips += 1; prepChanged(el.dataset.card, true); },
-  'prep-step': (el) => { const ui = prepState(el.dataset.card); ui.steps += 1; ui.think = false; prepChanged(el.dataset.card, true); },
+  'prep-step': (el) => { const ui = prepState(el.dataset.card); ui.steps += 1; ui.think = false; lohnLiveFertig(cardById.get(el.dataset.card)); prepChanged(el.dataset.card, true); },
   'live-think': (el) => { prepState(el.dataset.card).think = true; prepChanged(el.dataset.card, true); },
-  'live-reveal': (el) => { const ui = prepState(el.dataset.card); ui.steps += 1; ui.think = false; prepChanged(el.dataset.card, true); },
+  'live-reveal': (el) => {
+    const card = cardById.get(el.dataset.card);
+    const ui = prepState(card.id);
+    lohnSchritt(card, ui.steps);
+    ui.steps += 1;
+    ui.think = false;
+    lohnLiveFertig(card);
+    prepChanged(card.id, true);
+  },
   'live-mitdenken': () => {
     setMitdenken(!mitdenkenAn());
     for (const ui of prepUi.values()) ui.think = false;
@@ -2954,9 +3014,9 @@ const actions = {
   'prep-all': (el) => {
     const card = cardById.get(el.dataset.card);
     Object.assign(prepState(card.id), { steps: card.schritte.length, result: true });
-    prepChanged(card.id, false);
+    prepChanged(card.id, false); // „Alles“ zählt bewusst nicht für den Übungs-Bonus
   },
-  'prep-answer': (el) => { prepState(el.dataset.card).answer = true; prepChanged(el.dataset.card, true); },
+  'prep-answer': (el) => { prepState(el.dataset.card).answer = true; lohnLiveFertig(cardById.get(el.dataset.card)); prepChanged(el.dataset.card, true); },
   'prep-reset': (el) => {
     prepUi.delete(el.dataset.card);
     prepChanged(el.dataset.card, false);
@@ -2965,6 +3025,7 @@ const actions = {
   'prep-status': (el) => {
     const id = el.dataset.card;
     store.setPrepStatus(id, store.prepStatus(id) === el.dataset.status ? '' : el.dataset.status);
+    if (store.prepStatus(id)) lohnVorbereitung(cardById.get(id));
     rerenderPrepCard(id);
     const unit = cardById.get(id)?.unit;
     const head = document.querySelector('.prep-progress');
