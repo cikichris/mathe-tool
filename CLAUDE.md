@@ -109,8 +109,9 @@ Bedarf Supabase in Playwright nachbauen).
 - **Übungen:** Blatt 1–8 (Aufgaben + Ergebnisse; Blatt 8 am 14.12. mit den
   offiziellen Ergebnissen abgeglichen: `herkunft: 'offiziell'`, abweichende
   Wege als `w`-Hinweis im Schritt; `abgleich` nur für Abgleich mit der Übung),
-  Blatt 9 (nur Aufgaben, alle Lösungen von Claude, mit sympy nachgerechnet;
-  besprochen Di 15.12.; **Ergebnisse zu 1–4 fehlen noch** → abgleichen),
+  Blatt 9 (Aufgaben 1–4 am 22.12. mit den offiziellen Lösungen abgeglichen,
+  alle Ergebnisse stimmten, `herkunft: 'offiziell'`; 5 und 6 von Claude,
+  besprochen Di 15.12.),
   Blatt 10 (Aufgaben 1–4 mit offiziellen Lösungen, `herkunft: 'offiziell'`,
   bei Aufgabe 2 gibt es offiziell nur das Ergebnis; Aufgaben 5, 6 a/b von
   Claude mit `denk`, Besprechung **Di 05.01.2027**), Präsenzübungen 1–9
@@ -158,7 +159,7 @@ Bedarf Supabase in Playwright nachbauen).
   Ausbaustufen (`AUSBAU`, Shop-Schlüssel `ausbau-<thema>-<n>`, 80–1280 Punkte,
   Stufe 4/5 brauchen 50/80 % Klausurreife des Themas); Ausgaben über
   `preisVon()`; Meilensteine `wahrzeichen-1`, `wahrzeichen-alle`, `krone-1`.
-- **Als Nächstes:** VL 21 ff. (ab 04.01.), Präsenzübung 10, Ergebnisse zu Blatt 9 abgleichen,
+- **Als Nächstes:** VL 21 ff. (ab 04.01.), Präsenzübung 10, Ergebnisse zu Blatt 10 (nur Aufgabe 5, 6 offen),
   Fotos aus den Übungen abgleichen (`abgleich` bei `ue07-a4*`, `ue07-p1*`, `ue08-a5`, `ue09-a5`, `ue09-a6*`, `ue09-p1*`).
   Nutzer will bis 31.12. alles gesehen und verstanden haben und hat bis
   Silvester viel Zeit (dafür Endspurt-Paket am 15.12. gebaut). Offen:

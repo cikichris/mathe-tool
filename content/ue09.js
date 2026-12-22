@@ -1,4 +1,4 @@
-// Übungsblatt 9 (Besprechung 15.12.2026): Substitution, partielle Integration, Verfahrenswahl; Präsenzübung 09
+// Übungsblatt 9 (Besprechung 15.12.2026): Substitution, partielle Integration, Verfahrenswahl; Präsenzübung 09. Aufgabe 1–4 am 22.12. mit den offiziellen Lösungen abgeglichen
 const r = String.raw;
 
 const SUBST = r`VL 17, Folie 8 (Vorgehen bei der Substitution)`;
@@ -20,7 +20,7 @@ export default {
   datum: '2026-12-15',
   besprechung: ['2026-12-15'],
   titel: 'Substitution und partielle Integration',
-  ueberblick: r`Alle Aufgaben sind von Claude gelöst und mit dem Computer nachgerechnet. Die offiziellen Ergebnisse zu Aufgabe 1 bis 4 kommen etwa eine Woche später in campUAS. Aufgabe 5 und 6 werden in der Übung besprochen. Dazu die Präsenzübung 09.`,
+  ueberblick: r`Aufgabe 1 bis 4 sind mit den offiziellen Lösungen aus campUAS abgeglichen (alle Ergebnisse stimmen, abweichende Wege stehen als Hinweis im Schritt). Aufgabe 5 und 6 sowie die Präsenzübung 09 sind von Claude gelöst und mit dem Computer nachgerechnet.`,
 
   karten: [
     // ---------------- Aufgabe 1 ----------------
@@ -29,7 +29,7 @@ export default {
       typ: 'aufgabe',
       thema: 'Integrale',
       quelle: 'Übung 9, Aufgabe 1',
-      herkunft: 'claude',
+      herkunft: 'offiziell',
       rezept: 'vl16-stammfunktion',
       frage: r`Weise nach: $\displaystyle\int \sin(\sqrt{x})\,dx = -2\sqrt{x}\cos(\sqrt{x}) + 2\sin(\sqrt{x}) + c$, $c \in \mathbb{R}$.`,
       tipps: [r`Nachweisen heißt: Die rechte Seite ableiten, dann muss $\sin(\sqrt{x})$ herauskommen.`, r`$(\sqrt{x})' = \frac{1}{2\sqrt{x}}$; für $-2\sqrt{x}\cos(\sqrt{x})$ Produkt- und Kettenregel.`],
@@ -37,7 +37,7 @@ export default {
         { t: r`Idee: $F$ ist Stammfunktion von $f$, wenn $F' = f$. Also $F(x) = -2\sqrt{x}\cos(\sqrt{x}) + 2\sin(\sqrt{x})$ ableiten.`, q: r`VL 16, Folie 4: $F'(x) = f(x)$` },
         { t: r`$\left(-2\sqrt{x}\cos(\sqrt{x})\right)' = -2 \cdot \frac{1}{2\sqrt{x}} \cdot \cos(\sqrt{x}) - 2\sqrt{x} \cdot \left(-\sin(\sqrt{x})\right) \cdot \frac{1}{2\sqrt{x}} = -\frac{\cos(\sqrt{x})}{\sqrt{x}} + \sin(\sqrt{x})$`, q: PRODUKT + '. ' + KETTE },
         { t: r`$\left(2\sin(\sqrt{x})\right)' = 2\cos(\sqrt{x}) \cdot \frac{1}{2\sqrt{x}} = \frac{\cos(\sqrt{x})}{\sqrt{x}}$`, q: KETTE },
-        { t: r`Summe: $-\frac{\cos(\sqrt{x})}{\sqrt{x}} + \sin(\sqrt{x}) + \frac{\cos(\sqrt{x})}{\sqrt{x}} = \sin(\sqrt{x})$ ✓`, w: r`Alternativ direkt ausrechnen wie in VL 19, Folie 3: Substitution $z = \sqrt{x}$, dann partielle Integration.` },
+        { t: r`Summe: $-\frac{\cos(\sqrt{x})}{\sqrt{x}} + \sin(\sqrt{x}) + \frac{\cos(\sqrt{x})}{\sqrt{x}} = \sin(\sqrt{x})$ ✓`, w: r`So macht es auch die offizielle Lösung (Produkt- und Kettenregel, $(c)' = 0$). Alternativ direkt ausrechnen wie in VL 19, Folie 3: Substitution $z = \sqrt{x}$, dann partielle Integration.` },
       ],
       ergebnis: r`$F'(x) = \sin(\sqrt{x})$, die Gleichung stimmt.`,
     },
@@ -48,7 +48,7 @@ export default {
       typ: 'aufgabe',
       thema: 'Integrale',
       quelle: 'Übung 9, Aufgabe 2 a, b',
-      herkunft: 'claude',
+      herkunft: 'offiziell',
       rezept: 'vl17-vorgehen',
       frage: r`Löse mit einer geeigneten Substitution: a) $\int (3x + 2)^4\,dx$ $\quad$ b) $\int 9x^2\sqrt{x^3 + 2}\,dx$`,
       tipps: [r`a) $z = 3x + 2$, $dx = \frac{dz}{3}$.`, r`b) $z = x^3 + 2$, $dx = \frac{dz}{3x^2}$.`],
@@ -63,13 +63,13 @@ export default {
       typ: 'aufgabe',
       thema: 'Integrale',
       quelle: 'Übung 9, Aufgabe 2 c, d',
-      herkunft: 'claude',
+      herkunft: 'offiziell',
       rezept: 'vl17-vorgehen',
       frage: r`Löse mit einer geeigneten Substitution: c) $\int \dfrac{-2x}{3 - x^2}\,dx$ $\quad$ d) $\displaystyle\int_{-\frac{3}{2}}^{\frac{\pi}{2} - \frac{3}{2}} \sin(2x + 3)\,dx$`,
       tipps: [r`c) $z = 3 - x^2$, $z' = -2x$ steht genau im Zähler.`, r`d) $z = 2x + 3$. Grenzen gleich mit substituieren: $x = -\frac{3}{2} \Rightarrow z = 0$, $x = \frac{\pi}{2} - \frac{3}{2} \Rightarrow z = \pi$.`],
       schritte: [
         { t: r`c) $z = 3 - x^2$, $\frac{dz}{dx} = -2x \Leftrightarrow dx = \frac{dz}{-2x}$: $\ \int \frac{-2x}{z} \cdot \frac{dz}{-2x} = \int \frac{1}{z}\,dz = \ln|z| + c = \ln|3 - x^2| + c$`, q: LEIBNIZ + '. ' + GRUND },
-        { t: r`d) $z = 2x + 3$, $dx = \frac{dz}{2}$. Grenzen: $z\left(-\frac{3}{2}\right) = 0$, $\ z\left(\frac{\pi}{2} - \frac{3}{2}\right) = \pi - 3 + 3 = \pi$`, w: r`Zweiter Weg aus VL 17, Folie 10: Grenzen mit substituieren, dann keine Rücksubstitution nötig.`, q: r`VL 17, Folie 10` },
+        { t: r`d) $z = 2x + 3$, $dx = \frac{dz}{2}$. Grenzen: $z\left(-\frac{3}{2}\right) = 0$, $\ z\left(\frac{\pi}{2} - \frac{3}{2}\right) = \pi - 3 + 3 = \pi$`, w: r`Zweiter Weg aus VL 17, Folie 10: Grenzen mit substituieren, dann keine Rücksubstitution nötig. Die offizielle Lösung macht es andersherum: erst die Stammfunktion $-\frac{1}{2}\cos(2x + 3)$, dann die alten Grenzen einsetzen: $-\frac{1}{2}\cos(\pi) + \frac{1}{2}\cos(0) = 1$. Beides geht.`, q: r`VL 17, Folie 10` },
         { t: r`$\frac{1}{2}\int_0^{\pi} \sin(z)\,dz = \frac{1}{2}\big[-\cos(z)\big]_0^{\pi} = \frac{1}{2}\big(-\cos(\pi) + \cos(0)\big) = \frac{1}{2}(1 + 1) = 1$`, q: HAUPT },
       ],
       ergebnis: r`c) $\ln|3 - x^2| + c$ $\quad$ d) $1$`,
@@ -81,7 +81,7 @@ export default {
       typ: 'aufgabe',
       thema: 'Integrale',
       quelle: 'Übung 9, Aufgabe 3 a, b',
-      herkunft: 'claude',
+      herkunft: 'offiziell',
       rezept: 'vl18-partiell',
       frage: r`Löse mit partieller Integration: a) $\int x\cos(2x)\,dx$ $\quad$ b) $\int \dfrac{x}{\cos^2(x)}\,dx$`,
       tipps: [r`a) $u = x$, $v' = \cos(2x)$, $v = \frac{1}{2}\sin(2x)$.`, r`b) $u = x$, $v' = \frac{1}{\cos^2(x)}$, $v = \tan(x)$. Dann $\int \tan(x)\,dx = -\ln|\cos(x)|$ (Präsenzübung 8).`],
@@ -98,7 +98,7 @@ export default {
       typ: 'aufgabe',
       thema: 'Integrale',
       quelle: 'Übung 9, Aufgabe 3 c',
-      herkunft: 'claude',
+      herkunft: 'offiziell',
       rezept: 'vl18-tricks',
       frage: r`Berechne mit partieller Integration: $\displaystyle\int_0^1 (1 + t + t^2)e^{-t}\,dt$`,
       tipps: [r`$u = 1 + t + t^2$, $v' = e^{-t}$, $v = -e^{-t}$.`, r`Zweimal partiell integrieren, bis kein $t$ mehr vor der $e$-Funktion steht.`],
@@ -117,12 +117,12 @@ export default {
       typ: 'aufgabe',
       thema: 'Integrale',
       quelle: 'Übung 9, Aufgabe 4 a bis c (Verfahren aus VL 18, Folie 11)',
-      herkunft: 'claude',
+      herkunft: 'offiziell',
       rezept: 'vl18-verfahrenswahl',
       frage: r`Löse mit einer geeigneten Methode: a) $\int xe^{2x}\,dx$ $\quad$ b) $\int \dfrac{\cos(x)}{\sqrt{1 - \sin(x)}}\,dx$ $\quad$ c) $\int \dfrac{x^8}{x^9 - 1}\,dx$`,
       tipps: [r`a) partiell, b) $z = 1 - \sin(x)$, c) $z = x^9 - 1$ (so in VL 18 entschieden).`],
       schritte: [
-        { t: r`a) $u = x$, $v' = e^{2x}$, $v = \frac{1}{2}e^{2x}$: $\ \frac{1}{2}xe^{2x} - \int \frac{1}{2}e^{2x}\,dx = \frac{1}{2}xe^{2x} - \frac{1}{4}e^{2x} + c$`, q: PARTIELL },
+        { t: r`a) $u = x$, $v' = e^{2x}$, $v = \frac{1}{2}e^{2x}$: $\ \frac{1}{2}xe^{2x} - \int \frac{1}{2}e^{2x}\,dx = \frac{1}{2}xe^{2x} - \frac{1}{4}e^{2x} + c$`, w: r`Offiziell ausgeklammert: $\frac{1}{2}e^{2x}\left(x - \frac{1}{2}\right) + c$, das ist dasselbe.`, q: PARTIELL },
         { t: r`b) $z = 1 - \sin(x)$, $dx = \frac{dz}{-\cos(x)}$: $\ \int \frac{\cos(x)}{\sqrt{z}} \cdot \frac{dz}{-\cos(x)} = -\int z^{-\frac{1}{2}}\,dz = -2\sqrt{z} + c = -2\sqrt{1 - \sin(x)} + c$`, q: LEIBNIZ },
         { t: r`c) $z = x^9 - 1$, $dx = \frac{dz}{9x^8}$: $\ \int \frac{x^8}{z} \cdot \frac{dz}{9x^8} = \frac{1}{9}\int \frac{1}{z}\,dz = \frac{1}{9}\ln|x^9 - 1| + c$`, q: GRUND },
       ],
@@ -133,13 +133,13 @@ export default {
       typ: 'aufgabe',
       thema: 'Integrale',
       quelle: 'Übung 9, Aufgabe 4 d, e (Verfahren aus VL 18, Folie 12)',
-      herkunft: 'claude',
+      herkunft: 'offiziell',
       rezept: 'vl18-verfahrenswahl',
       frage: r`Löse mit einer geeigneten Methode: d) $\int \dfrac{e^{\tan(x)}}{\cos^2(x)}\,dx$ $\quad$ e) $\int \dfrac{x - 1}{e^x}\,dx$`,
       tipps: [r`d) $z = \tan(x)$, $dz = \frac{dx}{\cos^2(x)}$.`, r`e) $\int (x - 1)e^{-x}\,dx$ partiell mit $u = x - 1$.`],
       schritte: [
         { t: r`d) $z = \tan(x)$, $dx = \cos^2(x)\,dz$: $\ \int \frac{e^z}{\cos^2(x)} \cdot \cos^2(x)\,dz = \int e^z\,dz = e^{\tan(x)} + c$`, q: LEIBNIZ },
-        { t: r`e) $u = x - 1$, $u' = 1$; $v' = e^{-x}$, $v = -e^{-x}$: $\ -(x - 1)e^{-x} + \int e^{-x}\,dx = -(x - 1)e^{-x} - e^{-x} + c = -xe^{-x} + c$`, q: PARTIELL },
+        { t: r`e) $u = x - 1$, $u' = 1$; $v' = e^{-x}$, $v = -e^{-x}$: $\ -(x - 1)e^{-x} + \int e^{-x}\,dx = -(x - 1)e^{-x} - e^{-x} + c = -xe^{-x} + c$`, w: r`Die offizielle Lösung hört bei $-(x - 1)e^{-x} - e^{-x} + c$ auf. Ausklammern gibt $e^{-x}(-x + 1 - 1) = -xe^{-x}$, also dasselbe.`, q: PARTIELL },
       ],
       ergebnis: r`d) $e^{\tan(x)} + c$ $\quad$ e) $-xe^{-x} + c$`,
     },
