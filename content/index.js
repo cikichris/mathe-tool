@@ -45,6 +45,7 @@ import vl16 from './vl16.js';
 import vl17 from './vl17.js';
 import vl18 from './vl18.js';
 import vl19 from './vl19.js';
+import vl20 from './vl20.js';
 import ue01 from './ue01.js';
 import ue02 from './ue02.js';
 import ue03 from './ue03.js';
@@ -54,6 +55,7 @@ import ue06 from './ue06.js';
 import ue07 from './ue07.js';
 import ue08 from './ue08.js';
 import ue09 from './ue09.js';
+import ue10 from './ue10.js';
 
 // Vorlesungszeiten für den Lernplan (Schätzung neuer Karten pro Woche).
 // Annahme: Weihnachtspause 19.12. bis 3.1., letzte Vorlesungswoche Ende Januar.
@@ -70,5 +72,5 @@ export const WOCHEN = [
   { nr: 7, titel: 'Ketten-, Produkt- und Quotientenregel', einheiten: [vl13, vl14, ue07] },
   { nr: 8, titel: 'Extrema und Integrale', einheiten: [vl15, vl16, ue08] },
   { nr: 9, titel: 'Substitution und partielle Integration', einheiten: [vl17, vl18, ue09] },
-  { nr: 10, titel: 'Komplexe Zahlen', einheiten: [vl19] },
+  { nr: 10, titel: 'Komplexe Zahlen und Differentialgleichungen', einheiten: [vl19, vl20, ue10] },
 ];

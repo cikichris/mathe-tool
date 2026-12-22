@@ -1215,3 +1215,47 @@ p > .part:first-child { margin-top: 0; }
 .door-missed { font-size: 0.75rem; color: var(--muted); }
 .door-progress { font-weight: 800; font-variant-numeric: tabular-nums; }
 .door .meter { width: 100%; }
+
+/* ---- Skyline: Wahrzeichen und Turm-Ausbau (22.12.) ---- */
+.skyline .sk-rainbow path { fill: none; stroke-width: 4.2; opacity: 0.55; }
+.skyline.is-night .sk-rainbow path { opacity: 0.28; }
+.skyline .sk-tv-shaft { fill: #b9c2cf; }
+.skyline.is-night .sk-tv-shaft { fill: #56627a; }
+.skyline .sk-tv-ball { fill: #d7dde6; stroke: #8f9bb0; stroke-width: 0.8; }
+.skyline.is-night .sk-tv-ball { fill: #7d8aa3; }
+.skyline .sk-tv-ring { fill: #f4c542; }
+.skyline .sk-cable { fill: none; stroke: #3a4458; stroke-width: 0.7; }
+.skyline .sk-gondola { fill: #d33b2f; }
+.skyline .sk-gondola-win { fill: #dfe8f2; }
+.skyline .sk-elev-pillar { fill: #8d97a8; }
+.skyline .sk-elev-track { fill: #5d6880; }
+.skyline .sk-elev-car { fill: #1f9d8a; }
+.skyline .sk-elev-train { animation: sk-elev 14s linear infinite; }
+@keyframes sk-elev { from { transform: translateX(-60px); } to { transform: translateX(420px); } }
+.skyline .sk-stadium-bowl { fill: #9aa5b8; }
+.skyline.is-night .sk-stadium-bowl { fill: #4d5870; }
+.skyline .sk-stadium-rim { fill: none; stroke: #e9eef5; stroke-width: 1.2; }
+.skyline .sk-floodlight { fill: #fff6c8; }
+.skyline.is-night .sk-floodlight { fill: #fffbe0; filter: drop-shadow(0 0 3px #fff3a0); }
+.skyline .sk-quay { fill: #6b7487; }
+.skyline .sk-gantry line { stroke: #2e6fd1; stroke-width: 1.6; }
+.skyline .sk-gantry .sk-crane-thin { stroke: #e0a21b; stroke-width: 0.6; }
+.skyline .sk-crane-hook { animation: sk-hook 5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: top; }
+@keyframes sk-hook { from { transform: scaleY(0.6); } to { transform: scaleY(1.2); } }
+.skyline .tw-glow { fill: none; stroke: #ffd65a; stroke-width: 1.2; opacity: 0.7; }
+.skyline.is-night .tw-glow { filter: drop-shadow(0 0 3px #ffd65a); }
+.skyline .tw-garden { fill: #3f9b4b; }
+.skyline .tw-glass .tw-body { fill: #4f8fc4; }
+.skyline.is-night .tw-glass .tw-body { fill: #2b4f78; }
+.skyline .tw-sign { fill: #10131c; stroke: #ff5fa2; stroke-width: 0.8; }
+.skyline .tw-sign-text { fill: #ff8fc2; font: 700 5.6px system-ui, sans-serif; }
+.skyline .tw-crown { fill: #f4c542; stroke: #b8891f; stroke-width: 0.6; }
+.skyline.is-night .tw-crown { filter: drop-shadow(0 0 3px #f4c542); }
+.lvl-dots { display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: middle; }
+.lvl-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--line, #ccd); }
+.lvl-dot.is-on { background: #f4c542; }
+@media (prefers-reduced-motion: reduce) {
+  .skyline .sk-elev-train, .skyline .sk-crane-hook { animation: none; }
+}
+.skyline .tw-gold.tw-glass .tw-body { fill: #b8891f; }
+.skyline.is-night .tw-gold.tw-glass .tw-body { fill: #7d6417; }

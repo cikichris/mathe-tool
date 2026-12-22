@@ -50,7 +50,43 @@ export const SHOP = [
   { id: 'scheinwerfer', icon: '🔦', titel: 'Scheinwerfer', text: 'Lichtkegel von klausurreifen Türmen, nachts', preis: 180, reif: true },
   { id: 'feuerwerk', icon: '🎆', titel: 'Feuerwerk', text: 'Für die Feier nach der Klausur', preis: 200 },
   { id: 'gold', icon: '👑', titel: 'Goldene Türme', text: 'Jeder klausurreife Turm glänzt golden', preis: 250, reif: true },
+  // Wahrzeichen: große Bauwerke für viele Punkte
+  { id: 'seilbahn', icon: '🚡', titel: 'Seilbahn', text: 'Gondel zwischen deinen zwei höchsten Türmen', preis: 400, wahrzeichen: true },
+  { id: 'hochbahn', icon: '🚝', titel: 'Hochbahn', text: 'Zug auf Stelzen quer durch die Stadt', preis: 550, wahrzeichen: true },
+  { id: 'stadion', icon: '🏟️', titel: 'Stadion', text: 'Mit Flutlicht am Stadtrand', preis: 600, wahrzeichen: true },
+  { id: 'hafen', icon: '⚓', titel: 'Hafen', text: 'Containerkran und Kai am Fluss', preis: 700, braucht: 'fluss', wahrzeichen: true },
+  { id: 'fernsehturm', icon: '🗼', titel: 'Fernsehturm', text: 'Überragt die ganze Skyline', preis: 800, wahrzeichen: true },
+  { id: 'regenbogen', icon: '🌈', titel: 'Regenbogen', text: 'Spannt sich über die Stadt, braucht 50 % Klausurreife gesamt', preis: 1000, minReif: 0.5, wahrzeichen: true },
 ];
+
+/**
+ * Türme ausbauen: pro Klausurthema fünf Stufen, gespeichert wie Extras als
+ * Shop-Eintrag `ausbau-<thema>-<n>`. Die oberen Stufen brauchen Klausurreife.
+ */
+export const AUSBAU = [
+  { n: 1, titel: 'Fassadenlicht', preis: 80 },
+  { n: 2, titel: 'Dachgarten', preis: 160 },
+  { n: 3, titel: 'Glasfassade', preis: 320 },
+  { n: 4, titel: 'Leuchtschrift', preis: 640, minReif: 0.5 },
+  { n: 5, titel: 'Krone', preis: 1280, minReif: 0.8 },
+];
+export const ausbauId = (thema, n) => `ausbau-${thema}-${n}`;
+
+/** Preis eines gekauften Eintrags (Extra oder Ausbaustufe), sonst 0. */
+export function preisVon(id) {
+  const x = SHOP.find((s) => s.id === id);
+  if (x) return x.preis;
+  const m = /^ausbau-(.+)-(\d)$/.exec(id);
+  const a = m && AUSBAU.find((s) => s.n === Number(m[2]));
+  return a ? a.preis : 0;
+}
+
+/** Erreichte Ausbaustufe eines Turms (0 bis 5). */
+export function ausbauStufe(items, thema) {
+  let n = 0;
+  for (const a of AUSBAU) if (items.has(ausbauId(thema, a.n))) n = a.n;
+  return n;
+}
 
 export const floorsFor = (points) => Math.floor(Math.max(0, points) / PUNKTE_PRO_STOCK);
 
@@ -145,6 +181,23 @@ export function skylineSVG(towers, items, opts = {}) {
     }
     parts.push(`<text class="sk-2027" x="300" y="100" text-anchor="middle">2027</text>`);
   }
+  if (has('regenbogen')) {
+    const cols = ['#e2553f', '#f39c32', '#f4d03f', '#5ac36a', '#4a90d9', '#8e6bd6'];
+    parts.push(`<g class="sk-rainbow">${cols.map((c, k) => `<path d="M${20 + k * 4} ${GROUND} A ${180 - k * 4} ${150 - k * 4} 0 0 1 ${380 - k * 4} ${GROUND}" stroke="${c}"/>`).join('')}</g>`);
+  }
+  if (has('fernsehturm')) {
+    // in die Lücke zwischen zwei niedrigen Nachbartürmen, nicht hinter den Ballon
+    const nT = Math.max(1, towers.length);
+    let fx = W - 12;
+    let best = Infinity;
+    for (let k = 1; k < nT; k += 1) {
+      const bx = (k * W) / nT;
+      if (bx > 36 && bx < 88) continue;
+      const h = Math.max(towers[k - 1].floors, towers[k].floors);
+      if (h < best) { best = h; fx = r1(bx); }
+    }
+    parts.push(`<g class="sk-tvtower"><path class="sk-tv-shaft" d="M${fx - 3} ${GROUND} L${fx - 1.2} 62 L${fx + 1.2} 62 L${fx + 3} ${GROUND} Z"/><circle class="sk-tv-ball" cx="${fx}" cy="58" r="7"/><rect class="sk-tv-ring" x="${fx - 8}" y="56.5" width="16" height="2" rx="1"/><line class="sk-mast" x1="${fx}" y1="51" x2="${fx}" y2="22"/><circle class="sk-blink" cx="${fx}" cy="21" r="1.6"/></g>`);
+  }
   if (has('feuerwerk') && !opts.mini) {
     const bursts = [[90, 60, 0, 'a'], [210, 42, 1.3, 'b'], [310, 72, 2.4, 'c']];
     for (const [x, y, delay, c] of bursts) {
@@ -192,7 +245,23 @@ export function skylineSVG(towers, items, opts = {}) {
       if (t.reif) g.push(`<circle class="tw-beacon" cx="${r1(x + w / 2)}" cy="${r1(top - (t.floors >= 2 ? roofH : 0) - 4)}" r="2.4"/>`);
     }
     const gold = has('gold') && t.reif && t.floors > 0;
-    parts.push(`<g class="tw tw-c${i % 3}${gold ? ' tw-gold' : ''}">${g.join('')}</g>`);
+    const lvl = t.floors > 0 ? ausbauStufe(items, t.id) : 0;
+    if (lvl >= 1) g.unshift(`<rect class="tw-glow" x="${r1(x - 1)}" y="${r1(top - 1)}" width="${r1(w + 2)}" height="${r1(bodyH + 1)}" rx="1"/>`);
+    if (lvl >= 2) {
+      for (const bx of [x + 3, x + w - 3]) g.push(`<circle class="tw-garden" cx="${r1(bx)}" cy="${r1(top - 1.5)}" r="2.6"/>`);
+      g.push(`<circle class="tw-garden" cx="${r1(x + w / 2)}" cy="${r1(top - 2)}" r="2"/>`);
+    }
+    if (lvl >= 4 && t.floors >= 4) {
+      const label = String(t.kurz || '').replace(/[<>&"]/g, '').slice(0, 7);
+      g.push(`<rect class="tw-sign" x="${r1(x + 1.5)}" y="${r1(top + 4)}" width="${r1(w - 3)}" height="8" rx="1.5"/><text class="tw-sign-text" x="${r1(x + w / 2)}" y="${r1(top + 10)}" text-anchor="middle">${label}</text>`);
+    }
+    if (lvl >= 5) {
+      const cx = x + w / 2;
+      const cy = top - (t.floors >= 2 ? roofH : 0) - 9;
+      g.push(`<path class="tw-crown" d="M${r1(cx - 6)} ${r1(cy + 5)} L${r1(cx - 6)} ${r1(cy - 1)} L${r1(cx - 3)} ${r1(cy + 2)} L${r1(cx)} ${r1(cy - 3)} L${r1(cx + 3)} ${r1(cy + 2)} L${r1(cx + 6)} ${r1(cy - 1)} L${r1(cx + 6)} ${r1(cy + 5)} Z"/>`);
+    }
+    const cls = `tw tw-c${i % 3}${lvl >= 3 ? ' tw-glass' : ''}${gold ? ' tw-gold' : ''}${lvl >= 1 ? ` tw-lvl${lvl}` : ''}`;
+    parts.push(`<g class="${cls}">${g.join('')}</g>`);
     const info = { i, x, w, body: top, top: t.floors === 0 ? GROUND : top - (t.floors >= 2 ? roofH : 0), floors: t.floors, reif: t.reif };
     infos.push(info);
     if (!tallest || info.floors > tallest.floors) tallest = info;
@@ -240,6 +309,31 @@ export function skylineSVG(towers, items, opts = {}) {
       const by = r1(t.top);
       parts.push(`<polygon class="sk-beam" points="${cx},${by} ${r1(cx - 16)},${r1(by - 150)} ${r1(cx + 16)},${r1(by - 150)}" style="transform-origin:${cx}px ${by}px;animation-delay:${r1(-k * 1.7)}s"/>`);
     });
+  }
+  if (has('seilbahn')) {
+    const two = infos.filter((t) => t.floors >= 3).sort((a, b) => b.floors - a.floors).slice(0, 2).sort((a, b) => a.x - b.x);
+    if (two.length === 2) {
+      const [a, b] = two;
+      const x1 = r1(a.x + a.w / 2);
+      const y1 = r1(a.body + 2);
+      const x2 = r1(b.x + b.w / 2);
+      const y2 = r1(b.body + 2);
+      const mx = r1((x1 + x2) / 2);
+      const my = r1(Math.max(y1, y2) + 18);
+      const path = `M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}`;
+      const cab = '<g><line class="sk-cable" x1="0" y1="-4" x2="0" y2="0"/><rect class="sk-gondola" x="-4" y="0" width="8" height="6" rx="1.5"/><rect class="sk-gondola-win" x="-2.8" y="1.2" width="5.6" height="2.2"/></g>';
+      const move = opts.mini || opts.animate === false
+        ? `<g transform="translate(${mx} ${r1((y1 + y2 + 2 * my) / 4)})">${cab}</g>`
+        : `<g>${cab}<animateMotion dur="16s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;0.5;1" calcMode="linear" path="${path}"/></g>`;
+      parts.push(`<g class="sk-ropeway"><path class="sk-cable" d="${path}"/>${move}</g>`);
+    }
+  }
+  if (has('hochbahn')) {
+    const hy = GROUND - 30;
+    let pillars = '';
+    for (let px = 10; px < W; px += 48) pillars += `<rect class="sk-elev-pillar" x="${px - 1.2}" y="${hy}" width="2.4" height="${GROUND - hy}"/>`;
+    const cars = [0, 17, 34].map((cx) => `<rect class="sk-elev-car" x="${cx}" y="${hy - 8}" width="15" height="7" rx="2"/>${[3, 8].map((wx) => `<rect class="sk-tram-win" x="${cx + wx}" y="${hy - 6.5}" width="3.5" height="2.5"/>`).join('')}`).join('');
+    parts.push(`<g class="sk-elevated">${pillars}<rect class="sk-elev-track" x="0" y="${hy}" width="${W}" height="2.2"/><g class="${opts.mini ? '' : 'sk-elev-train'}">${cars}</g></g>`);
   }
   if (has('adv-uhr') && tallest && tallest.floors >= 4) {
     const t = infos[tallest.i];
@@ -304,6 +398,10 @@ export function skylineSVG(towers, items, opts = {}) {
     for (const x of [60, 175, 300, 340]) parts.push(`<circle class="sk-bush" cx="${x}" cy="${GROUND + 9}" r="3.2"/>`);
     parts.push(`<g class="sk-bench"><rect x="205" y="${GROUND + 5}" width="12" height="1.6"/><rect x="205" y="${GROUND + 2.5}" width="12" height="1.2"/><rect x="206" y="${GROUND + 6.5}" width="1.2" height="3"/><rect x="214.8" y="${GROUND + 6.5}" width="1.2" height="3"/></g>`);
   }
+  if (has('stadion')) {
+    const sx = 72;
+    parts.push(`<g class="sk-stadium"><path class="sk-stadium-bowl" d="M${sx - 30} ${GROUND} L${sx - 26} ${GROUND - 11} Q${sx} ${GROUND - 16} ${sx + 26} ${GROUND - 11} L${sx + 30} ${GROUND} Z"/><path class="sk-stadium-rim" d="M${sx - 26} ${GROUND - 11} Q${sx} ${GROUND - 16} ${sx + 26} ${GROUND - 11}"/>${[-24, 24].map((dx) => `<line class="sk-mast" x1="${sx + dx}" y1="${GROUND - 11}" x2="${sx + dx}" y2="${GROUND - 30}"/><rect class="sk-floodlight" x="${sx + dx - 3}" y="${GROUND - 33}" width="6" height="3" rx="0.6"/>`).join('')}</g>`);
+  }
   // Adventskalender: Platz vor den Türmen
   if (has('adv-laternen')) {
     for (let k = 0; k < 9; k += 1) {
@@ -353,6 +451,13 @@ export function skylineSVG(towers, items, opts = {}) {
       let truss = '';
       for (let x = 70; x < 330; x += 20) truss += `<line class="sk-bridge-thin" x1="${x}" y1="${by}" x2="${x + 10}" y2="${by - 12}"/><line class="sk-bridge-thin" x1="${x + 10}" y1="${by - 12}" x2="${x + 20}" y2="${by}"/>`;
       parts.push(`<g class="sk-bridge"><line class="sk-bridge-main" x1="40" y1="${by}" x2="360" y2="${by}"/><line class="sk-bridge-main" x1="70" y1="${by - 12}" x2="330" y2="${by - 12}"/><line class="sk-bridge-main" x1="40" y1="${by}" x2="70" y2="${by - 12}"/><line class="sk-bridge-main" x1="330" y1="${by - 12}" x2="360" y2="${by}"/>${truss}${[120, 200, 280].map((x) => `<rect class="sk-bridge-pier" x="${x - 3}" y="${by}" width="6" height="${H - by}"/>`).join('')}</g>`);
+    }
+    if (has('hafen')) {
+      const hx = 318;
+      const colors = ['#d33b2f', '#2748b8', '#2e8b57', '#f0a020'];
+      let boxes = '';
+      for (let k = 0; k < 8; k += 1) boxes += `<rect x="${hx + 6 + (k % 4) * 15}" y="${ry - 1 - Math.floor(k / 4) * 6 + 2}" width="14" height="5.5" fill="${colors[k % 4]}"/>`;
+      parts.push(`<g class="sk-harbour"><rect class="sk-quay" x="${hx}" y="${ry + 3}" width="${W - hx}" height="7"/>${boxes}<g class="sk-gantry"><line x1="${hx + 20}" y1="${ry + 3}" x2="${hx + 20}" y2="${ry - 32}"/><line x1="${hx + 46}" y1="${ry + 3}" x2="${hx + 46}" y2="${ry - 32}"/><line x1="${hx + 4}" y1="${ry - 30}" x2="${hx + 60}" y2="${ry - 30}"/><line class="sk-crane-thin sk-crane-hook" x1="${hx + 10}" y1="${ry - 30}" x2="${hx + 10}" y2="${ry - 12}"/></g></g>`);
     }
     if (has('schiff')) {
       const sy = ry + 30;

@@ -39,7 +39,7 @@ import * as photos from './photos.js';
 import * as fokus from './fokus.js';
 import { MUSTER, PHASE_TEXT, breathAt } from './atmen.js';
 import {
-  skylineSVG, floorsFor, SHOP, REGELN, PUNKTE_PRO_STOCK, PUNKTE_MISSION, PUNKTE_MEILENSTEIN,
+  skylineSVG, floorsFor, SHOP, AUSBAU, ausbauId, ausbauStufe, preisVon, REGELN, PUNKTE_PRO_STOCK, PUNKTE_MISSION, PUNKTE_MEILENSTEIN,
 } from './skyline.js';
 import {
   recommend, upcomingCards, loadStats, allSafeDate, PUFFER, FRUEHESTENS_SICHER, MAX_PRO_TAG,
@@ -611,6 +611,9 @@ function milestoneContext() {
     tuerchen: offeneTuerchen(store.activityDays(), today).size,
     tuerchenTotal: TUERCHEN.length,
     liveUebungen: store.prepLohnCount('live:'),
+    wahrzeichen: SHOP.filter((x) => x.wahrzeichen && store.shop()[x.id]).length,
+    wahrzeichenTotal: SHOP.filter((x) => x.wahrzeichen).length,
+    kronen: Object.keys(store.shop()).filter((id) => /^ausbau-.+-5$/.test(id)).length,
   };
 }
 
@@ -763,7 +766,7 @@ function pointsSummary() {
   const badges = Object.keys(store.badgesGot()).length;
   const total = learned + missions * PUNKTE_MISSION + badges * PUNKTE_MEILENSTEIN;
   const bought = store.shop();
-  const spent = SHOP.filter((x) => bought[x.id]).reduce((a, x) => a + x.preis, 0);
+  const spent = Object.keys(bought).filter((id) => bought[id]).reduce((a, id) => a + preisVon(id), 0);
   return { byKey, total, spent, balance: Math.max(0, total - spent), missions, badges };
 }
 
@@ -829,17 +832,43 @@ function renderSkyline() {
     </tr>`;
   }).join('');
 
-  const shopHtml = SHOP.map((x) => {
+  const reifGesamt = readiness(themen.flatMap((t) => t.karten), stateOf, dateStr());
+  const shopItem = (x) => {
     const own = Boolean(bought[x.id]);
-    const blocked = x.braucht && !bought[x.braucht];
+    const fehlt = x.braucht && !bought[x.braucht];
+    const zuFrueh = x.minReif && reifGesamt < x.minReif;
+    const blocked = fehlt || zuFrueh;
     const afford = pts.balance >= x.preis;
-    const need = blocked ? `braucht ${esc(SHOP.find((y) => y.id === x.braucht).titel)}` : '';
+    const need = fehlt ? `braucht ${esc(SHOP.find((y) => y.id === x.braucht).titel)}`
+      : zuFrueh ? `ab ${pct(x.minReif)} % Klausurreife (jetzt ${pct(reifGesamt)} %)` : '';
     return `<li class="shop-item ${own ? 'is-own' : ''}">
       <span class="shop-icon" aria-hidden="true">${x.icon}</span>
       <span class="shop-text"><strong>${esc(x.titel)}</strong><small>${esc(x.text)}${x.reif ? ` · zeigt sich bei ${lit} von ${towers.length} Türmen` : ''}</small></span>
       ${own ? '<span class="shop-done">✓ gebaut</span>'
         : `<button class="btn btn-small ${afford && !blocked ? 'btn-primary' : ''}" data-action="sky-buy" data-id="${x.id}" ${afford && !blocked ? '' : 'disabled'} title="${need}">⭐ ${x.preis}</button>`}
       ${!own && need ? `<small class="shop-need">${need}</small>` : ''}
+    </li>`;
+  };
+  const shopHtml = SHOP.filter((x) => !x.wahrzeichen).map(shopItem).join('');
+  const wahrzeichenHtml = SHOP.filter((x) => x.wahrzeichen).map(shopItem).join('');
+  const ausbauHtml = towers.map((t) => {
+    const lvl = ausbauStufe(items, t.id);
+    const next = AUSBAU.find((a) => a.n === lvl + 1);
+    const dots = AUSBAU.map((a) => `<span class="lvl-dot ${a.n <= lvl ? 'is-on' : ''}" title="${esc(a.titel)}"></span>`).join('');
+    let action = '<span class="shop-done">✓ voll ausgebaut</span>';
+    let need = '';
+    if (next) {
+      const ohneTurm = t.floors === 0;
+      const zuFrueh = next.minReif && t.ready < next.minReif;
+      const ok = !ohneTurm && !zuFrueh && pts.balance >= next.preis;
+      need = ohneTurm ? 'erst ein Stockwerk bauen' : zuFrueh ? `ab ${pct(next.minReif)} % Klausurreife im Thema (jetzt ${pct(t.ready)} %)` : '';
+      action = `<button class="btn btn-small ${ok ? 'btn-primary' : ''}" data-action="sky-ausbau" data-thema="${esc(t.id)}" ${ok ? '' : 'disabled'}>⭐ ${next.preis}</button>`;
+    }
+    return `<li class="shop-item ${next ? '' : 'is-own'}">
+      <span class="shop-icon" aria-hidden="true">${next ? '🏢' : '👑'}</span>
+      <span class="shop-text"><strong>${esc(t.titel)}</strong><small>${next ? `Nächste Stufe: ${esc(next.titel)}` : 'Krone aufgesetzt'} <span class="lvl-dots">${dots}</span></small></span>
+      ${action}
+      ${need ? `<small class="shop-need">${need}</small>` : ''}
     </li>`;
   }).join('');
 
@@ -864,6 +893,14 @@ function renderSkyline() {
     <h2>Bauen</h2>
     <p class="muted small">Extras kosten Punkte. Deine Türme schrumpfen dadurch nicht: Sie zählen alles, was du je gesammelt hast.</p>
     <ul class="shop">${shopHtml}</ul>
+
+    <h2>Türme ausbauen</h2>
+    <p class="muted small">Jeder Turm hat fünf Ausbaustufen: ${AUSBAU.map((a) => `${esc(a.titel)} (⭐ ${a.preis}${a.minReif ? `, ab ${pct(a.minReif)} % Reife` : ''})`).join(', ')}. Die Krone gibt es nur für Themen, die du wirklich kannst.</p>
+    <ul class="shop">${ausbauHtml}</ul>
+
+    <h2>Wahrzeichen</h2>
+    <p class="muted small">Große Bauwerke für Pauk-Tage mit vielen Punkten.</p>
+    <ul class="shop">${wahrzeichenHtml}</ul>
 
     <h2>Aus dem Adventskalender</h2>
     <p class="muted small">Diese Extras gibt es nicht zu kaufen: Jedes Türchen öffnet sich an einem Tag mit ${ADVENT.ziel} Antworten. <a href="#/advent">Zum Kalender</a></p>
@@ -2877,11 +2914,24 @@ const actions = {
     const pts = pointsSummary();
     if (!item || store.shop()[item.id] || pts.balance < item.preis) return;
     if (item.braucht && !store.shop()[item.braucht]) return;
+    if (item.minReif && readiness(themen.flatMap((t) => t.karten), stateOf, dateStr()) < item.minReif) return;
     store.buy(item.id);
     const y = window.scrollY;
     renderSkyline();
     window.scrollTo(0, y);
     toast(`${item.icon} <strong>${esc(item.titel)}</strong> gebaut!`);
+    document.querySelector('.sky-scene')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  },
+  'sky-ausbau': (el) => {
+    const t = skylineTowers().find((x) => x.id === el.dataset.thema);
+    if (!t || t.floors === 0) return;
+    const next = AUSBAU.find((a) => a.n === ausbauStufe(skylineItems(), t.id) + 1);
+    if (!next || pointsSummary().balance < next.preis || (next.minReif && t.ready < next.minReif)) return;
+    store.buy(ausbauId(t.id, next.n));
+    const y = window.scrollY;
+    renderSkyline();
+    window.scrollTo(0, y);
+    toast(`🏗️ <strong>${esc(t.titel)}</strong>: ${esc(next.titel)} gebaut!`);
     document.querySelector('.sky-scene')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   },
   'start-thema': (el) => {
