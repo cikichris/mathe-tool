@@ -75,6 +75,12 @@ export const THEMEN = [
     titel: 'Komplexe Zahlen',
     themen: ['Komplexe Zahlen'],
   },
+  {
+    id: 'dgl',
+    kurz: 'DGL',
+    titel: 'Differentialgleichungen',
+    themen: ['Differentialgleichungen'],
+  },
 ];
 
 /** Karten mit diesen Themen gehören zu keinem Klausurthema (z. B. Klausurregeln). */

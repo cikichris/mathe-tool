@@ -1,4 +1,4 @@
-// Übungsblatt 9 (Besprechung 15.12.2026): Substitution, partielle Integration, Verfahrenswahl
+// Übungsblatt 9 (Besprechung 15.12.2026): Substitution, partielle Integration, Verfahrenswahl; Präsenzübung 09
 const r = String.raw;
 
 const SUBST = r`VL 17, Folie 8 (Vorgehen bei der Substitution)`;
@@ -20,7 +20,7 @@ export default {
   datum: '2026-12-15',
   besprechung: ['2026-12-15'],
   titel: 'Substitution und partielle Integration',
-  ueberblick: r`Alle Aufgaben sind von Claude gelöst und mit dem Computer nachgerechnet. Die offiziellen Ergebnisse zu Aufgabe 1 bis 4 kommen etwa eine Woche später in campUAS. Aufgabe 5 und 6 werden in der Übung besprochen.`,
+  ueberblick: r`Alle Aufgaben sind von Claude gelöst und mit dem Computer nachgerechnet. Die offiziellen Ergebnisse zu Aufgabe 1 bis 4 kommen etwa eine Woche später in campUAS. Aufgabe 5 und 6 werden in der Übung besprochen. Dazu die Präsenzübung 09.`,
 
   karten: [
     // ---------------- Aufgabe 1 ----------------
@@ -259,6 +259,64 @@ export default {
         { denk: r`Zusammensetzen.`, t: r`$\int \arctan(x)\,dx = x\arctan(x) - \dfrac{1}{2}\ln(1 + x^2) + c$, $c \in \mathbb{R}$`, w: r`Probe: $\arctan x + \frac{x}{1 + x^2} - \frac{1}{2} \cdot \frac{2x}{1 + x^2} = \arctan x$ ✓` },
       ],
       ergebnis: r`$x\arctan(x) - \dfrac{1}{2}\ln(1 + x^2) + c$`,
+    },
+    // ---------------- Präsenzübung 09 (15.12.2026) ----------------
+    {
+      id: 'ue09-p1a',
+      typ: 'aufgabe',
+      teil: 'praesenz',
+      nr: 'P1 a)',
+      thema: 'Integrale',
+      quelle: 'Präsenzübung 09, Aufgabe 1 a',
+      herkunft: 'claude',
+      rezept: 'vl18-partiell',
+      frage: r`Bilde mit einer geeigneten Methode: $\displaystyle\int 2x \cdot e^{3x}\,dx$`,
+      tipps: [r`Produkt aus $x$ und $e$-Funktion, keine passende Verkettung: partielle Integration mit $u = 2x$.`, r`$v' = e^{3x}$, $v = \frac{1}{3}e^{3x}$.`],
+      schritte: [
+        { denk: r`Substitution oder partielle Integration? Welcher Faktor wird beim Ableiten einfacher?`, t: r`Partielle Integration: $u = 2x$, $u' = 2$; $\ v' = e^{3x}$, $v = \frac{1}{3}e^{3x}$`, w: r`$v$ mit dem Faktor $\frac{1}{3}$ wegen der inneren Ableitung 3.`, q: WAHL },
+        { denk: r`Formel $u \cdot v - \int u' \cdot v$ einsetzen.`, t: r`$\int 2xe^{3x}\,dx = 2x \cdot \frac{1}{3}e^{3x} - \int 2 \cdot \frac{1}{3}e^{3x}\,dx = \frac{2}{3}xe^{3x} - \frac{2}{3}\int e^{3x}\,dx$`, q: PARTIELL },
+        { denk: r`Das restliche Integral, dann $e^{3x}$ ausklammern.`, t: r`$= \frac{2}{3}xe^{3x} - \frac{2}{9}e^{3x} + c = \frac{2}{9}e^{3x}(3x - 1) + c$`, w: r`Probe: $\left(\frac{2}{9}e^{3x}(3x - 1)\right)' = \frac{2}{3}e^{3x}(3x - 1) + \frac{2}{3}e^{3x} = 2xe^{3x}$ ✓` },
+      ],
+      ergebnis: r`$\frac{2}{3}xe^{3x} - \frac{2}{9}e^{3x} + c = \frac{2}{9}e^{3x}(3x - 1) + c$`,
+    },
+    {
+      id: 'ue09-p1b',
+      typ: 'aufgabe',
+      teil: 'praesenz',
+      nr: 'P1 b)',
+      thema: 'Integrale',
+      quelle: 'Präsenzübung 09, Aufgabe 1 b',
+      herkunft: 'claude',
+      rezept: 'vl17-vorgehen',
+      frage: r`Berechne mit einer geeigneten Methode: $\displaystyle\int_{0{,}5}^{3{,}5} \ln\left(\sqrt{4x + 2}\right)dx$`,
+      tipps: [r`Erst umformen: $\ln\left(\sqrt{4x + 2}\right) = \frac{1}{2}\ln(4x + 2)$.`, r`Substitution $z = 4x + 2$, Grenzen mitsubstituieren: $z$ läuft von 4 bis 16.`, r`$\int \ln(z)\,dz = z\ln(z) - z$ (VL 19, Folie 4).`],
+      schritte: [
+        { denk: r`Kann man $\ln$ einer Wurzel einfacher schreiben?`, t: r`$\ln\left(\sqrt{4x + 2}\right) = \ln\left((4x + 2)^{\frac{1}{2}}\right) = \frac{1}{2}\ln(4x + 2)$`, q: r`VL 5, Folie 14 (Logarithmengesetz): $\log_a(x^b) = b\log_a(x)$` },
+        { denk: r`Welche Substitution? Und was werden die Grenzen?`, t: r`$z = 4x + 2$, $dx = \frac{dz}{4}$; Grenzen: $z(0{,}5) = 4$, $z(3{,}5) = 16$`, w: r`Grenzen gleich mitsubstituieren (VL 17, Folie 10).`, q: LEIBNIZ },
+        { denk: r`Einsetzen. Welche Stammfunktion hat $\ln(z)$?`, t: r`$\frac{1}{2} \cdot \frac{1}{4}\int_4^{16} \ln(z)\,dz = \frac{1}{8}\big[z\ln(z) - z\big]_4^{16}$`, q: r`VL 19, Folie 4: $\int \ln(x)\,dx = x\ln(x) - x + c$` },
+        { denk: r`Grenzen einsetzen. Tipp: $\ln(16) = 4\ln(2)$ und $\ln(4) = 2\ln(2)$.`, t: r`$= \frac{1}{8}\big((16\ln 16 - 16) - (4\ln 4 - 4)\big) = \frac{1}{8}(64\ln 2 - 8\ln 2 - 12) = \frac{1}{8}(56\ln 2 - 12) = 7\ln(2) - \frac{3}{2}$`, q: HAUPT },
+      ],
+      ergebnis: r`$7\ln(2) - \frac{3}{2} \approx 3{,}35$`,
+    },
+    {
+      id: 'ue09-p1c',
+      typ: 'aufgabe',
+      teil: 'praesenz',
+      nr: 'P1 c)',
+      thema: 'Integrale',
+      quelle: 'Präsenzübung 09, Aufgabe 1 c',
+      herkunft: 'claude',
+      rezept: 'vl18-tricks',
+      frage: r`Berechne mit einer geeigneten Methode: $\displaystyle\int_0^{\pi} \sin(x) \cdot e^{3x}\,dx$`,
+      tipps: [r`Zweimal partiell integrieren, jeweils mit $v' = e^{3x}$.`, r`Nach dem zweiten Mal steht das gesuchte Integral $I$ wieder da: nach $I$ auflösen („Phönix aus der Asche“).`],
+      schritte: [
+        { denk: r`Weder Faktor wird beim Ableiten einfacher. Welcher Trick aus VL 18 hilft?`, t: r`Nenne das gesuchte Integral $I$. Partiell mit $u = \sin(x)$, $v' = e^{3x}$, $v = \frac{1}{3}e^{3x}$: $\ I = \big[\frac{1}{3}\sin(x)e^{3x}\big]_0^{\pi} - \frac{1}{3}\int_0^{\pi} \cos(x)e^{3x}\,dx = 0 - \frac{1}{3}J$`, w: r`$\sin(\pi) = \sin(0) = 0$, die Klammer ist 0.`, q: PARTIELL },
+        { denk: r`Das neue Integral $J$ nochmal partiell, wieder mit $v' = e^{3x}$.`, t: r`$J = \big[\frac{1}{3}\cos(x)e^{3x}\big]_0^{\pi} + \frac{1}{3}\int_0^{\pi} \sin(x)e^{3x}\,dx = \frac{1}{3}(-e^{3\pi} - 1) + \frac{1}{3}I$`, w: r`$\cos(\pi) = -1$, $\cos(0) = 1$; $u' = -\sin(x)$ macht aus dem Minus ein Plus.` },
+        { denk: r`$J$ in die erste Gleichung einsetzen. Wo taucht $I$ auf?`, t: r`$I = -\frac{1}{3}\left(-\frac{1}{3}(e^{3\pi} + 1) + \frac{1}{3}I\right) = \frac{1}{9}(e^{3\pi} + 1) - \frac{1}{9}I$`, q: TRICKS + r`: „Phönix aus der Asche“.` },
+        { denk: r`Nach $I$ auflösen.`, t: r`$\frac{10}{9}I = \frac{1}{9}(e^{3\pi} + 1) \Leftrightarrow I = \frac{e^{3\pi} + 1}{10} \approx 1239{,}3$`, w: r`$+\frac{1}{9}I$ auf beiden Seiten, dann mal $\frac{9}{10}$.` },
+      ],
+      ergebnis: r`$\dfrac{e^{3\pi} + 1}{10} \approx 1239{,}3$`,
+      fehler: [r`Beim zweiten Mal $v' = \cos(x)$ wählen: Dann dreht man sich im Kreis und kommt zum Ausgangsintegral ohne Faktor zurück.`],
     },
   ],
 

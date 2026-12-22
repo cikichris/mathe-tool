@@ -92,6 +92,9 @@ export function milestones(ctx) {
     { id: 'advent-alle', gruppe: 'Endspurt', icon: '🎆', titel: 'Ganzer Kalender', text: 'Alle Türchen bis Silvester geöffnet', p: [ctx.tuerchen || 0, ctx.tuerchenTotal || 17] },
 
     { id: 'vorbereitet', gruppe: 'Übung', icon: '📝', titel: 'Gut vorbereitet', text: 'Alle Aufgaben eines Blatts vor der Übung markiert', p: [ctx.prepFull, 1] },
+    { id: 'wahrzeichen-1', gruppe: 'Skyline', icon: '🗼', titel: 'Erstes Wahrzeichen', text: 'Ein Wahrzeichen in der Skyline gebaut', p: [ctx.wahrzeichen || 0, 1] },
+    { id: 'wahrzeichen-alle', gruppe: 'Skyline', icon: '🌈', titel: 'Weltstadt', text: 'Alle Wahrzeichen gebaut', p: [ctx.wahrzeichen || 0, ctx.wahrzeichenTotal || 6] },
+    { id: 'krone-1', gruppe: 'Skyline', icon: '👑', titel: 'Erste Krone', text: 'Einen Turm voll ausgebaut (dafür braucht das Thema 80 % Klausurreife)', p: [ctx.kronen || 0, 1] },
     { id: 'live-1', gruppe: 'Übung', icon: '🎓', titel: 'Übung live dabei', text: 'Im Live-Modus alle Aufgaben eines Blatts durchgegangen', p: [ctx.liveUebungen || 0, 1] },
     { id: 'live-5', gruppe: 'Übung', icon: '🎓', titel: 'Fünf Übungen live', text: '5 Blätter im Live-Modus komplett durchgegangen', p: [ctx.liveUebungen || 0, 5] },
 

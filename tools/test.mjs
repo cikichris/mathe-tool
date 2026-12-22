@@ -514,3 +514,23 @@ test('Übungs-Belohnungen: nur einmal, beim Abgleich zusammengeführt', () => {
   store.countAnswer('2026-12-15');
   assert.equal(store.activityDays()['2026-12-15'], before + 1);
 });
+
+test('Skyline: Wahrzeichen und Turm-Ausbau', async () => {
+  const S = await import('../js/skyline.js');
+  assert.equal(S.preisVon('fernsehturm'), 800);
+  assert.equal(S.preisVon(S.ausbauId('dgl', 5)), 1280);
+  assert.equal(S.preisVon('gibt-es-nicht'), 0);
+  const items = new Set([S.ausbauId('dgl', 1), S.ausbauId('dgl', 2), S.ausbauId('komplex', 1)]);
+  assert.equal(S.ausbauStufe(items, 'dgl'), 2);
+  assert.equal(S.ausbauStufe(items, 'integrale'), 0);
+  const towers = [0, 3, 12, 20, 7].map((floors, i) => ({ id: `t${i}`, kurz: `T${i}`, floors, ready: 0.9, reif: true }));
+  const all = new Set([...S.SHOP.map((x) => x.id), ...towers.flatMap((t) => S.AUSBAU.map((a) => S.ausbauId(t.id, a.n)))]);
+  for (const night of [false, true]) {
+    const svg = S.skylineSVG(towers, all, { night });
+    for (const cls of ['sk-rainbow', 'sk-tvtower', 'sk-ropeway', 'sk-elevated', 'sk-stadium', 'sk-harbour', 'tw-crown', 'tw-sign', 'tw-glass']) assert.ok(svg.includes(cls), cls);
+    assert.ok(!/NaN|undefined/.test(svg));
+  }
+  // Baustelle (0 Stockwerke) bekommt keinen Ausbau gezeichnet
+  const mini = S.skylineSVG([{ id: 'x', kurz: 'X', floors: 0, ready: 0, reif: false }], new Set([S.ausbauId('x', 5)]), {});
+  assert.ok(!mini.includes('tw-crown'));
+});

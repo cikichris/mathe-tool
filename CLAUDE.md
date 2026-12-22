@@ -59,7 +59,7 @@ erklären und bei jedem Rechenschritt zeigen, woher die Formel kommt
   `js/store.js` (Lernstand), `js/srs.js` (Wiederholungsplan),
   `js/streak.js` (Serie, Joker, Wochenziel), `js/progress.js`
   (Klausurreife, Meilensteine), `js/skyline.js` (Punkte und Skyline,
-  ein Turm pro Klausurthema, derzeit 11), `js/fokus.js` + `js/atmen.js` (Lernmodus, Atemübung),
+  ein Turm pro Klausurthema, derzeit 12), `js/fokus.js` + `js/atmen.js` (Lernmodus, Atemübung),
   `js/plot.js` (Funktionsgraphen als SVG), `js/render.js` (Formeln),
   `js/plan.js` (Lernplan-Simulation).
 - Lerninhalte in `content/`:
@@ -67,7 +67,7 @@ erklären und bei jedem Rechenschritt zeigen, woher die Formel kommt
     `content/index.js`), Wochen in `content/index.js`
   - `durchgang/vlXX.js`: „Vorlesung durchgehen“ mit den handschriftlichen
     Notizen, Folie für Folie
-  - `themen.js`: Zuordnung der Themen zu den 11 Klausurthemen
+  - `themen.js`: Zuordnung der Themen zu den 12 Klausurthemen
   - `methoden.js`: Schnelltraining „Methode erkennen“
 - Formeln immer in `String.raw`-Strings (`r\`...\``), sonst gehen Backslashes
   verloren. `id`s von Karten und Abschnitten nie ändern (Lernstand hängt dran).
@@ -93,22 +93,28 @@ Supabase und das jsdelivr-CDN sind aus der Cloud-Sandbox meist nicht
 erreichbar. Login und Abgleich lassen sich dort nicht echt testen (bei
 Bedarf Supabase in Playwright nachbauen).
 
-## Aktueller Stand (14.12.2026)
+## Aktueller Stand (22.12.2026)
 
-- **Vorlesungen:** VL 1–19 als Karten (VL 8 war Selbststudium per Video).
-  „Vorlesung durchgehen“ für VL 1–7 und 9–19 (134 Abschnitte).
-  385 Karten, 127 Aufgaben im Schnelltraining.
-- **Klausurthemen:** 11; seit VL 15 „Monotonie und Extrema“
+- **Vorlesungen:** VL 1–20 als Karten (VL 8 war Selbststudium per Video).
+  „Vorlesung durchgehen“ für VL 1–7 und 9–20 (142 Abschnitte).
+  408 Karten, 135 Aufgaben im Schnelltraining. VL 20 (15.12.) war die letzte
+  vor der Weihnachtspause; ab 04.01. geht es weiter (`VORLESUNGSZEIT`).
+- **Klausurthemen:** 12; seit VL 20 „Differentialgleichungen“ (`dgl`, Thema
+  `Differentialgleichungen`, Schnelltraining-Gruppe `dgl`, Methoden
+  `dgl-trennung`, `dgl-exp1`, `dgl-exp2`, `dgl-probe`); seit VL 15 „Monotonie und Extrema“
   (`kurvendiskussion`, Themen `Monotonie`, `Extrema`, Schnelltraining-Gruppe
   `extrema`), seit VL 16 „Integralrechnung“ (`integrale`, Thema `Integrale`,
   Gruppe `integral`), seit VL 19 „Komplexe Zahlen“ (`komplex`, Thema
-  `Komplexe Zahlen`, Gruppe `komplex`). Woche 10 enthält bisher nur VL 19.
+  `Komplexe Zahlen`, Gruppe `komplex`). Woche 10: VL 19, VL 20, Blatt 10.
 - **Übungen:** Blatt 1–8 (Aufgaben + Ergebnisse; Blatt 8 am 14.12. mit den
   offiziellen Ergebnissen abgeglichen: `herkunft: 'offiziell'`, abweichende
   Wege als `w`-Hinweis im Schritt; `abgleich` nur für Abgleich mit der Übung),
   Blatt 9 (nur Aufgaben, alle Lösungen von Claude, mit sympy nachgerechnet;
-  Besprechung Di 15.12., laut Blatt auch Fr 18.12.; Ergebnisse zu 1–4 kommen
-  etwa am 21.12. → abgleichen), Präsenzübungen 1–8
+  besprochen Di 15.12.; **Ergebnisse zu 1–4 fehlen noch** → abgleichen),
+  Blatt 10 (Aufgaben 1–4 mit offiziellen Lösungen, `herkunft: 'offiziell'`,
+  bei Aufgabe 2 gibt es offiziell nur das Ergebnis; Aufgaben 5, 6 a/b von
+  Claude mit `denk`, Besprechung **Di 05.01.2027**), Präsenzübungen 1–9
+  (9: Integrale a–c, bei `ue09-p1*`, von Claude gelöst)
   (8: Substitution a–c vom Foto der Folie, bei `ue08-p1*`, von Claude gelöst)
   (6: Wassermenge, bei `ue06-p1*`; 7: nur Aufgabe 1 a–e vom Foto der Folie,
   bei `ue07-p1*`; beide von Claude gelöst und mit sympy nachgerechnet).
@@ -145,10 +151,15 @@ Bedarf Supabase in Playwright nachbauen).
   alle Aufgaben Schritt für Schritt durch („Alles“ zählt nicht) = +25 und
   Meilensteine `live-1`, `live-5`.
 - **Denkanstöße (`denk`):** an allen Schritten der Besprechungs- und
-  Präsenzaufgaben (Blatt 1–9). Neue Besprechungsaufgaben
+  Präsenzaufgaben (Blatt 1–10). Neue Besprechungsaufgaben
   bekommen sie immer gleich mit.
-- **Als Nächstes:** VL 20 ff., Präsenzübung 9, Ergebnisse zu Blatt 9 abgleichen,
-  Fotos aus den Übungen abgleichen (`abgleich` bei `ue07-a4*`, `ue07-p1*`, `ue08-a5`, `ue09-a5`, `ue09-a6*`).
+- **Skyline-Ausbau (22.12.):** 6 Wahrzeichen (`wahrzeichen: true` in `SHOP`,
+  400–1000 Punkte, Regenbogen mit `minReif` 0,5 gesamt) und pro Turm 5
+  Ausbaustufen (`AUSBAU`, Shop-Schlüssel `ausbau-<thema>-<n>`, 80–1280 Punkte,
+  Stufe 4/5 brauchen 50/80 % Klausurreife des Themas); Ausgaben über
+  `preisVon()`; Meilensteine `wahrzeichen-1`, `wahrzeichen-alle`, `krone-1`.
+- **Als Nächstes:** VL 21 ff. (ab 04.01.), Präsenzübung 10, Ergebnisse zu Blatt 9 abgleichen,
+  Fotos aus den Übungen abgleichen (`abgleich` bei `ue07-a4*`, `ue07-p1*`, `ue08-a5`, `ue09-a5`, `ue09-a6*`, `ue09-p1*`).
   Nutzer will bis 31.12. alles gesehen und verstanden haben und hat bis
   Silvester viel Zeit (dafür Endspurt-Paket am 15.12. gebaut). Offen:
   Wochenrückblick. Neue Schnelltraining-

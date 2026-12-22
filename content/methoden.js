@@ -72,6 +72,11 @@ export const METHODEN = {
   'kx-reell': 'Diskriminante $D \\ge 0$: reelle Lösungen mit $pq$-Formel',
   'kx-komplex': 'Diskriminante $D < 0$: $x_{1/2} = -\\frac{p}{2} \\pm i\\sqrt{-D}$',
   'kx-direkt': '$x^2 = $ negative Zahl: $x = \\pm i\\sqrt{\\ldots}$',
+  // Differentialgleichungen
+  'dgl-trennung': 'Trennung der Variablen ($y = 0$ extra prüfen)',
+  'dgl-exp1': "Exponentialansatz $y' + \\alpha y = 0 \\Rightarrow y = ce^{-\\alpha x}$",
+  'dgl-exp2': "Exponentialansatz $y' + p(x)y = 0 \\Rightarrow y = ce^{-\\int p\\,dx}$",
+  'dgl-probe': 'Probe: ableiten und einsetzen',
   // Dreiecke
   'dr-sin': 'Sinus: Gegenkathete durch Hypotenuse',
   'dr-cos': 'Cosinus: Ankathete durch Hypotenuse',
@@ -91,6 +96,7 @@ export const GRUPPEN = [
   { id: 'extrema', titel: 'Monotonie und Extrema', methoden: ['mono-f1', 'ext-f2', 'ext-vzw', 'ext-rand'] },
   { id: 'integral', titel: 'Integrale', methoden: ['int-potenz', 'int-grund', 'int-haupt', 'int-subst', 'int-partiell'] },
   { id: 'komplex', titel: 'Komplexe Zahlen', methoden: ['kx-reell', 'kx-komplex', 'kx-direkt'] },
+  { id: 'dgl', titel: 'Differentialgleichungen', methoden: ['dgl-trennung', 'dgl-exp1', 'dgl-exp2', 'dgl-probe'] },
   { id: 'dreieck', titel: 'Dreiecke', methoden: ['dr-sin', 'dr-cos', 'dr-tan', 'dr-pyth', 'dr-winkel'] },
 ];
 
@@ -369,6 +375,27 @@ export const AUFGABEN = [
     w: r`$D = 1 - 5 = -4 < 0$: $x = -1 \pm 2i$.`, q: r`VL 19, Folie 14` },
   { id: 'm-k05', g: 'komplex', a: r`Löse $x^2 - 4x + 4 = 0$ in $\mathbb{C}$.`, m: 'kx-reell',
     w: r`$D = 4 - 4 = 0$: doppelte reelle Lösung $x = 2$.`, q: r`VL 19, Folie 14` },
+
+  // ---------------- Differentialgleichungen ----------------
+  { id: 'm-dg01', g: 'dgl', a: r`Löse $y' - 4y = 0$ möglichst schnell.`, m: 'dgl-exp1', auch: ['dgl-exp2'],
+    f: 'Was geht am schnellsten?',
+    w: r`Konstanter Koeffizient vor $y$: $\alpha = -4$, also $y = ce^{4x}$.`, q: r`VL 20, Folie 15` },
+  { id: 'm-dg02', g: 'dgl', a: r`Löse $y' + \cos(x) \cdot y = 0$.`, m: 'dgl-exp2', auch: ['dgl-trennung'],
+    w: r`Linear und homogen, aber der Koeffizient hängt von $x$ ab: $y = ce^{-\sin(x)}$.`, q: r`VL 20, Folie 17` },
+  { id: 'm-dg03', g: 'dgl', a: r`Löse $x^2 y' = y^2$.`, m: 'dgl-trennung',
+    w: r`$y^2$ macht die DGL nichtlinear, ein Exponentialansatz geht nicht. Aber $y' = \frac{1}{x^2} \cdot y^2$ ist trennbar.`, q: r`Übung 10, Aufgabe 6 a` },
+  { id: 'm-dg04', g: 'dgl', a: r`Ist $y(x) = x\sin(x) + x$ eine Lösung von $xy' - y = x^2\cos(x)$?`, m: 'dgl-probe',
+    f: 'Wie findest du das heraus?',
+    w: r`Nichts lösen, nur prüfen: $y'$ bilden und einsetzen.`, q: r`VL 20, Folien 8 und 9` },
+  { id: 'm-dg05', g: 'dgl', a: r`Löse $yy' - e^{2x} = 0$.`, m: 'dgl-trennung',
+    w: r`$y\,dy = e^{2x}\,dx$: Das $y$ steht als Faktor vor $y'$, also trennen.`, q: r`Übung 10, Aufgabe 3 a` },
+  { id: 'm-dg06', g: 'dgl', a: r`Löse $y' + 0{,}002\,y = 0$ möglichst schnell.`, m: 'dgl-exp1', auch: ['dgl-exp2'],
+    f: 'Was geht am schnellsten?',
+    w: r`$\alpha = 0{,}002$ konstant: $y = ce^{-0{,}002x}$.`, q: r`VL 20, Folien 3 und 14` },
+  { id: 'm-dg07', g: 'dgl', a: r`Löse $y'(1 + x^2) = xy$.`, m: 'dgl-exp2', auch: ['dgl-trennung'],
+    w: r`Umgestellt $y' - \frac{x}{1 + x^2}y = 0$: linear homogen mit $p(x) = -\frac{x}{1 + x^2}$.`, q: r`Übung 10, Aufgabe 6 b` },
+  { id: 'm-dg08', g: 'dgl', a: r`Löse $y' = -\dfrac{y}{x}$.`, m: 'dgl-trennung', auch: ['dgl-exp2'],
+    w: r`$y' = -\frac{1}{x} \cdot y$: trennbar. Mit $p(x) = \frac{1}{x}$ ginge auch Ansatz 2.`, q: r`VL 20, Folie 12` },
 
   // ---------------- Dreiecke ----------------
   { id: 'm-d01', g: 'dreieck', a: r`Dreieck mit $\gamma = 90^\circ$, $\alpha = 40^\circ$, $c = 5$ cm. Gesucht: $a$.`, m: 'dr-sin',
