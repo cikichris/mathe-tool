@@ -7,6 +7,7 @@ import { WOCHEN } from '../content/index.js';
 import { METHODEN, GRUPPEN, AUFGABEN } from '../content/methoden.js';
 import { THEMEN, OHNE_THEMA } from '../content/themen.js';
 import { DURCHGAENGE } from '../content/durchgang/index.js';
+import { ANSAETZE, ANSATZ_REZEPT, ANSATZ_KARTE } from '../content/ansatz.js';
 
 const require = createRequire(import.meta.url);
 const katex = require('../vendor/katex/katex.min.js');
@@ -142,6 +143,28 @@ for (const a of AUFGABEN) {
   for (const key of ['a', 'w', 'q']) { if (!a[key]) errors.push(`${w}: Feld "${key}" fehlt`); checkMath(`${w}.${key}`, a[key]); }
 }
 console.log(`${AUFGABEN.length} Aufgaben im Schnelltraining`);
+
+// Ansatz finden
+const ansatzIds = new Set();
+const themaIds = new Set(THEMEN.map((t) => t.id));
+for (const a of ANSAETZE) {
+  if (ansatzIds.has(a.id)) errors.push(`Ansatz ${a.id}: id doppelt`);
+  ansatzIds.add(a.id);
+  if (!themaIds.has(a.thema)) errors.push(`Ansatz ${a.id}: Klausurthema "${a.thema}" unbekannt`);
+  checkMath(`Ansatz ${a.id}.name`, a.name);
+  checkMath(`Ansatz ${a.id}.erkennen`, a.erkennen);
+}
+for (const a of ANSAETZE) for (const n of a.nah || []) if (!ansatzIds.has(n)) errors.push(`Ansatz ${a.id}: nah "${n}" unbekannt`);
+for (const [k, v] of Object.entries(ANSATZ_REZEPT)) {
+  if (!ids.has(k)) errors.push(`ANSATZ_REZEPT: Karte "${k}" gibt es nicht`);
+  if (!ansatzIds.has(v)) errors.push(`ANSATZ_REZEPT ${k}: Ansatz "${v}" unbekannt`);
+}
+for (const [k, v] of Object.entries(ANSATZ_KARTE)) {
+  if (!ids.has(k)) errors.push(`ANSATZ_KARTE: Karte "${k}" gibt es nicht`);
+  if (v !== null && !ansatzIds.has(v)) errors.push(`ANSATZ_KARTE ${k}: Ansatz "${v}" unbekannt`);
+}
+const ansatzAufgaben = allCards.filter((c) => c.typ === 'aufgabe' && (Object.hasOwn(ANSATZ_KARTE, c.id) ? ANSATZ_KARTE[c.id] : ANSATZ_REZEPT[c.rezept]));
+console.log(`${ansatzAufgaben.length} Aufgaben in „Ansatz finden“, ${ANSAETZE.length} Ansätze`);
 
 const byType = {};
 for (const c of allCards) byType[c.typ] = (byType[c.typ] || 0) + 1;

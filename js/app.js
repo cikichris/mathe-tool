@@ -14,7 +14,7 @@
 //    #/formelblatt      Formelblatt-Builder
 //    #/plan             Lernplan: neue Karten pro Tag bis zum Zieldatum
 //    #/pauken/thema     Durchpauken: ein Klausurthema am Stück
-//    #/advent           Adventskalender bis Silvester
+//    #/pauken/<thema>   Durchpauken, Baustelle des Tages
 //    #/einstellungen    Klausurtermin, Login, Daten
 // =====================================================================
 import * as store from './store.js';
@@ -31,6 +31,8 @@ import {
 } from './srs.js';
 import { COURSE_NAME } from '../config.js';
 import { METHODEN, GRUPPEN, AUFGABEN } from '../content/methoden.js';
+import { ANSAETZE } from '../content/ansatz.js';
+import { ansatzById, ansatzItems, ansatzOptions, ansatzStand, sicher, pickAnsatz, statKey } from './ansatz.js';
 import {
   computeStreak, lastDays, weekDays, weeksReached, weekStart, DEFAULT_GOAL, DEFAULT_WEEK_GOAL,
 } from './streak.js';
@@ -45,9 +47,14 @@ import {
   recommend, upcomingCards, loadStats, allSafeDate, PUFFER, FRUEHESTENS_SICHER, MAX_PRO_TAG,
 } from './plan.js';
 import { VORLESUNGSZEIT } from '../content/index.js';
+import { ZIELE, RICHTFEST, BAU_BONUS, bauId, zielFor, nextZiel, baustelle, neueZiele, zielCount } from './baustelle.js';
 import {
-  STUFEN, stufeFor, nextStufe, faktorFor, stufenTage, ADVENT, TUERCHEN, NACHHOL_AB, offeneTuerchen, adventExtras, adventLaeuft,
+  STUFEN, stufeFor, nextStufe, faktorFor, stufenTage, TUERCHEN, offeneTuerchen, adventExtras,
 } from './endspurt.js';
+
+/** Ansatz finden: alle Trainingsaufgaben (siehe content/ansatz.js). */
+const ANSATZ_ITEMS = ansatzItems(cards);
+const ANSATZ_ITEM = new Map(ANSATZ_ITEMS.map((x) => [x.card.id, x]));
 
 const view = document.getElementById('view');
 let session = null;
@@ -347,6 +354,7 @@ function renderSession() {
       <span class="session-count">${session.done} / ${session.total}</span>
       <span class="session-tier" title="Antworten heute">${stufeFor(answersToday())?.icon || '⚡'} ${answersToday()}</span>
     </div>
+    ${session.mode === 'pauken' && session.thema ? bauLive(session.thema) : ''}
     <article class="card card-${card.typ}">
       ${cardHead(card)}
       ${cardBody(card, ui)}
@@ -359,6 +367,7 @@ function rateCurrent(rating) {
   const id = session.queue.shift();
   const card = cardById.get(id);
   const before = answersToday();
+  const bau = card.klausurthema && card.klausurthema === baustelleHeute();
   store.rate(id, rating, session.mode);
   store.countPart('k');
   let pts = 1;
@@ -367,7 +376,7 @@ function rateCurrent(rating) {
     if (rating !== AGAIN) pts = 3;
     if (rating >= GOOD && session.ui.tips === 0) { store.bump('ohneTipp'); pts += 2; }
   }
-  pts = Math.round(pts * faktorFor(answersToday()));
+  pts = Math.round(pts * faktorFor(answersToday()) * (bau ? BAU_BONUS : 1));
   store.earn(card.klausurthema, pts);
   session.points += pts;
   afterAnswer(before);
@@ -608,8 +617,10 @@ function milestoneContext() {
     themen: themenR,
     goldTage: stufenTage(store.activityDays(), 'gold'),
     diamantTage: stufenTage(store.activityDays(), 'diamant'),
-    tuerchen: offeneTuerchen(store.activityDays(), today).size,
-    tuerchenTotal: TUERCHEN.length,
+    richtfest: zielCount(store.badgesGot(), 'richtfest'),
+    ansatzSicher: [...ansatzStand(ANSATZ_ITEMS, store.drillStats()).values()].filter(sicher).length,
+    ansatzTotal: new Set(ANSATZ_ITEMS.map((x) => x.a)).size,
+    richtfestTotal: themen.length,
     liveUebungen: store.prepLohnCount('live:'),
     wahrzeichen: SHOP.filter((x) => x.wahrzeichen && store.shop()[x.id]).length,
     wahrzeichenTotal: SHOP.filter((x) => x.wahrzeichen).length,
@@ -630,6 +641,7 @@ function watchProgress() {
       store.markMission(today);
       if (watchReady) toast(`🎯 <strong>Tagesmission geschafft!</strong> ${streakNow().current > 1 ? `${streakNow().current} Tage in Folge.` : 'Die Serie läuft.'}`, 'is-good');
     }
+    feiereBauziele(watchReady);
     const list = milestones(milestoneContext());
     const fresh = store.award(list.filter((m) => m.done).map((m) => m.id), today);
     if (fresh.length && watchReady && fresh.length <= 3) toast(`⭐ +${fresh.length * PUNKTE_MEILENSTEIN} Punkte für deine <a href="#/skyline">Skyline</a>`);
@@ -719,13 +731,14 @@ function renderHome() {
     </header>
     ${streakPanel()}
     ${missionPanel()}
-    ${endspurtPanel()}
+    ${baustellePanel()}
     ${prepTeaser()}
     ${planTeaser()}
     ${readinessTeaser()}
     <a class="panel prep-teaser" href="#/pauken"><span><strong>⚡ Durchpauken</strong><span class="muted"> · ein Thema am Stück, ohne Tageslimit</span></span><span class="prep-teaser-go" aria-hidden="true">›</span></a>
     ${skylineTeaser()}
     <div class="panel today">${today}</div>
+    ${ansatzTeaser()}
     ${drillTeaser()}
     ${fokusTeaser()}
 
@@ -790,12 +803,13 @@ function skylineBanner() {
 
 function skylineTowers() {
   const today = dateStr();
+  const bau = baustelleHeute();
   const byKey = store.pointsByKey();
   return themen.map((t) => {
     const ready = readiness(t.karten, stateOf, today);
     const pts = byKey[t.id] || 0;
-    return { id: t.id, kurz: t.kurz, titel: t.titel, points: pts, floors: floorsFor(pts), ready, reif: ready >= THEMA_REIF };
-  });
+    return { id: t.id, kurz: t.kurz, titel: t.titel, points: pts, floors: floorsFor(pts), ready, reif: ready >= THEMA_REIF, richtfest: ready >= RICHTFEST };
+  }).map((t) => ({ ...t, baustelle: t.id === bau }));
 }
 
 function skylineLabels(towers) {
@@ -824,10 +838,12 @@ function renderSkyline() {
 
   const rows = towers.map((t) => {
     const next = PUNKTE_PRO_STOCK - (t.points % PUNKTE_PRO_STOCK);
+    const z = zielFor(t.ready);
     return `<tr class="${t.reif ? 'is-ready' : ''}">
-      <th scope="row">${esc(t.titel)}</th>
+      <th scope="row">${t.baustelle ? '🏗️ ' : ''}${esc(t.titel)}</th>
       <td>${t.floors}</td>
       <td>${pct(t.ready)} %</td>
+      <td>${z ? `${z.icon} ${esc(z.name)}` : '<span class="muted">–</span>'}</td>
       <td class="muted">noch ${next}</td>
     </tr>`;
   }).join('');
@@ -902,23 +918,18 @@ function renderSkyline() {
     <p class="muted small">Große Bauwerke für Pauk-Tage mit vielen Punkten.</p>
     <ul class="shop">${wahrzeichenHtml}</ul>
 
-    <h2>Aus dem Adventskalender</h2>
-    <p class="muted small">Diese Extras gibt es nicht zu kaufen: Jedes Türchen öffnet sich an einem Tag mit ${ADVENT.ziel} Antworten. <a href="#/advent">Zum Kalender</a></p>
-    <ul class="shop">${TUERCHEN.map((t) => {
-      const [, m, d] = t.d.split('-');
-      const own = offen.has(t.d);
-      const state = own ? '<span class="shop-done">✓ offen</span>' : t.d < dateStr() ? '<span class="muted small">verpasst</span>' : `<span class="muted small">🔒 ${Number(d)}.${Number(m)}.</span>`;
-      return `<li class="shop-item ${own ? 'is-own' : ''}"><span class="shop-icon" aria-hidden="true">${t.icon}</span><span class="shop-text"><strong>${esc(t.titel)}</strong><small>Türchen am ${Number(d)}.${Number(m)}.</small></span>${state}</li>`;
-    }).join('')}</ul>
+    ${offen.size ? `<h2>Aus dem Adventskalender</h2>
+    <p class="muted small">Diese Extras hast du im Advent erspielt. Sie bleiben stehen.</p>
+    <ul class="shop">${TUERCHEN.filter((t) => offen.has(t.d)).map((t) => `<li class="shop-item is-own"><span class="shop-icon" aria-hidden="true">${t.icon}</span><span class="shop-text"><strong>${esc(t.titel)}</strong></span><span class="shop-done">✓</span></li>`).join('')}</ul>` : ''}
 
     <h2>Die Türme</h2>
     <div class="panel table-wrap">
       <table class="sky-table">
-        <thead><tr><th scope="col">Thema</th><th scope="col">Stockwerke</th><th scope="col">Licht</th><th scope="col">nächstes Stockwerk</th></tr></thead>
+        <thead><tr><th scope="col">Thema</th><th scope="col">Stockwerke</th><th scope="col">Licht</th><th scope="col">Bauziel</th><th scope="col">nächstes Stockwerk</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
     </div>
-    <p class="muted small explain">Ein Stockwerk je ${PUNKTE_PRO_STOCK} Punkte aus Karten des Themas. Licht = Klausurreife des Themas. Ab ${pct(THEMA_REIF)} % leuchtet oben ein Signal.</p>
+    <p class="muted small explain">Ein Stockwerk je ${PUNKTE_PRO_STOCK} Punkte aus Karten des Themas. Licht = Klausurreife des Themas. Bauziele: ${ZIELE.map((z) => `${z.icon} ${esc(z.name)} ab ${pct(z.ab)} %`).join(', ')}. Ab dem Richtfest hängt ein Richtkranz am Turm, ab ${pct(THEMA_REIF)} % leuchtet oben ein Signal. Der Kran steht an der <a href="#/pauken">Baustelle des Tages</a>.</p>
 
     <h2>So gibt es Punkte</h2>
     <ul class="panel mini-list">${REGELN.map(([was, n]) => `<li class="rule-row"><span>${esc(was)}</span><strong>${esc(n)}</strong></li>`).join('')}</ul>
@@ -974,36 +985,25 @@ function forecastLine() {
 }
 
 // ---------------------------------------------------------------------
-//  Endspurt: Tagesstufen, Adventskalender, Ziel Silvester
+//  Tagesstufen und Runden
 // ---------------------------------------------------------------------
 
-const SILVESTER = ADVENT.ende;
 /** Nach so vielen Karten gibt es eine kurze Pause mit Zwischenstand. */
 const RUNDE = 25;
 
 const answersToday = () => store.activityDays()[dateStr()] || 0;
 const faktorText = (f) => `×${String(f).replace('.', ',')}`;
 
-/** Alle sichtbaren Skyline-Extras: gekaufte plus Adventskalender. */
+/** Alle sichtbaren Skyline-Extras: gekaufte plus die aus dem Adventskalender 2026 (bleiben stehen). */
 function skylineItems() {
   return new Set([...Object.keys(store.shop()), ...adventExtras(store.activityDays(), dateStr())]);
 }
 
-/** Nach einer Antwort: Hinweis, wenn eine Stufe oder das Türchen erreicht wurde. */
+/** Nach einer Antwort: Hinweis, wenn eine Tagesstufe erreicht wurde. */
 function afterAnswer(before) {
   const after = answersToday();
-  const today = dateStr();
   const reached = STUFEN.filter((x) => before < x.ab && after >= x.ab).pop();
-  const door = adventLaeuft(today) && before < ADVENT.ziel && after >= ADVENT.ziel ? TUERCHEN.find((t) => t.d === today) : null;
-  const parts = [];
-  if (reached) parts.push(`${reached.icon} <strong>${reached.name}-Tag!</strong> Ab jetzt ${faktorText(reached.faktor)} Punkte`);
-  if (door) parts.push(`🎄 Türchen offen: ${door.icon} <strong>${esc(door.titel)}</strong> steht jetzt in deiner <a href="#/skyline">Skyline</a>`);
-  if (reached?.ab === NACHHOL_AB && adventLaeuft(today)) {
-    const caught = [...offeneTuerchen(store.activityDays(), today)].filter(([, how]) => how === 'nachgeholt').length;
-    const before2 = [...offeneTuerchen({ ...store.activityDays(), [today]: before }, today)].filter(([, how]) => how === 'nachgeholt').length;
-    if (caught > before2) parts.push('💎 Ein verpasstes Türchen wurde nachgeholt');
-  }
-  if (parts.length) toast(parts.join('<br>'));
+  if (reached) toast(`${reached.icon} <strong>${reached.name}-Tag!</strong> Ab jetzt ${faktorText(reached.faktor)} Punkte`);
 }
 
 /** Tagesstufe mit Fortschritt zur nächsten Stufe. */
@@ -1019,91 +1019,113 @@ function stufeHtml(n = answersToday()) {
   </div>`;
 }
 
-function silvesterStand() {
+// ---------------------------------------------------------------------
+//  Baustelle des Tages und Richtfest (js/baustelle.js)
+// ---------------------------------------------------------------------
+
+/** Türme mit Reife und heute offenen Karten. */
+function bauTowers() {
   const today = dateStr();
-  const tage = Math.max(1, daysBetween(today, SILVESTER) + 1);
-  const gesehen = cards.filter((c) => !isNew(stateOf(c.id))).length;
-  const sicher = cards.filter((c) => stage(stateOf(c.id)) === 'sicher').length;
-  const abschnitte = [...abschnittById.values()];
-  const ok = abschnitte.filter((a) => store.walkStatus(a.id) === 'ok').length;
-  const naechste = units.find((u) => u.durchgang && u.durchgang.abschnitte.some((a) => store.walkStatus(a.id) !== 'ok'));
-  return { today, tage, gesehen, sicher, ok, abschnitte: abschnitte.length, naechste };
+  return themen.map((t) => ({ id: t.id, titel: t.titel, ready: readiness(t.karten, stateOf, today), offen: paukenQueue(t, false).length }));
 }
 
-function zielZeile(label, n, total, proTag, extra = '') {
-  const p = total ? Math.round((n / total) * 100) : 100;
-  return `<li class="ziel-row">
-    <div class="ziel-top"><strong>${label}</strong><span class="muted small">${n} / ${total}</span></div>
-    <span class="meter meter-thin"><span style="width:${p}%"></span></span>
-    <span class="muted small">${n >= total ? '✓ geschafft' : proTag}${extra}</span>
-  </li>`;
+/** Klausurthema der Baustelle des Tages (eigene Wahl gilt für heute). */
+function baustelleHeute(towers = bauTowers()) {
+  const own = store.settings().baustelle;
+  return baustelle(towers, own && own.d === dateStr() ? own.id : null);
 }
 
-function endspurtPanel() {
-  const s = silvesterStand();
-  if (s.today > SILVESTER) return '';
-  const door = TUERCHEN.find((t) => t.d === s.today);
-  const offen = offeneTuerchen(store.activityDays(), s.today);
-  const n = answersToday();
-  const restNeu = cards.length - s.gesehen;
-  const restAb = s.abschnitte - s.ok;
-  const doorLine = door
-    ? (offen.has(s.today)
-      ? `<p class="door-line is-open">🎄 Türchen heute offen: ${door.icon} ${esc(door.titel)}</p>`
-      : `<p class="door-line">🎄 Türchen heute: ${door.icon} <strong>${esc(door.titel)}</strong> · noch ${ADVENT.ziel - n} Antworten</p>`)
-    : '';
-  return `<div class="panel endspurt">
-    <div class="endspurt-head"><strong>🎆 Endspurt bis Silvester</strong><span class="muted small">noch ${plural(s.tage, 'Tag', 'Tage')}</span></div>
-    ${stufeHtml(n)}
-    ${doorLine}
-    <ul class="ziel-list">
-      ${zielZeile('Alles einmal gesehen', s.gesehen, cards.length, `etwa ${Math.ceil(restNeu / s.tage)} neue Karten pro Tag`)}
-      ${zielZeile('Alles verstanden', s.ok, s.abschnitte, `etwa ${Math.ceil(restAb / s.tage)} Vorlesungsabschnitte pro Tag`, s.naechste ? ` · <a href="#/durchgang/${s.naechste.id}">weiter mit ${esc(s.naechste.kurz)}</a>` : '')}
-      ${zielZeile('Sicher', s.sicher, cards.length, 'wächst mit jeder Wiederholung', ' · <a href="#/plan">Lernplan</a>')}
-    </ul>
+/** Fortschrittsbalken mit den Bauzielen als Markierungen. */
+function bauMeter(r, thin = false) {
+  const marks = ZIELE.map((z) => `<i class="bau-mark ${r >= z.ab ? 'is-done' : ''}" style="left:${pct(z.ab)}%" title="${esc(z.name)} ${pct(z.ab)} %"><b>${z.icon}</b></i>`).join('');
+  return `<span class="meter bau-meter ${thin ? 'meter-thin' : ''}" role="img" aria-label="${pct(r)} Prozent Klausurreife"><span style="width:${Math.min(100, pct(r))}%"></span>${marks}</span>`;
+}
+
+function bauNextText(r) {
+  const z = nextZiel(r);
+  if (!z) return '⭐ Klausurreif! Jetzt nur noch wiederholen, wenn etwas fällig ist.';
+  const gap = Math.max(1, pct(z.ab) - pct(r));
+  const hint = z.id === 'rohbau' ? 'Dafür einmal alle neuen Karten des Themas lernen.' : 'Das schaffen die Wiederholungen der nächsten Tage: Karten müssen über mehrere Tage sitzen.';
+  return `Noch ${gap} % bis ${z.icon} <strong>${esc(z.name)}</strong>. ${hint}`;
+}
+
+/** Kleine Live-Anzeige über der Karte beim Durchpauken. */
+function bauLive(themaId) {
+  const t = themaById.get(themaId);
+  const r = readiness(t.karten, stateOf, dateStr());
+  const z = nextZiel(r);
+  return `<div class="bau-live">${bauMeter(r, true)}<span class="small"><strong>${pct(r)} %</strong>${z ? ` · noch ${Math.max(1, pct(z.ab) - pct(r))} % bis ${z.icon} ${esc(z.name)}` : ' · ⭐ klausurreif'}${t.id === baustelleHeute() ? ` · 🏗️ ×${BAU_BONUS}` : ''}</span></div>`;
+}
+
+/** Panel auf „Heute“. */
+function baustellePanel() {
+  const towers = bauTowers();
+  const id = baustelleHeute(towers);
+  const got = store.badgesGot();
+  const fest = towers.filter((t) => t.ready >= RICHTFEST).length;
+  const grid = towers.map((t) => `<a class="bau-cell ${t.id === id ? 'is-bau' : ''} ${t.ready >= RICHTFEST ? 'is-fest' : ''}" href="#/pauken/${t.id}" title="${esc(t.titel)}: ${pct(t.ready)} %"><span class="bau-cell-bar"><span style="height:${Math.min(100, pct(t.ready))}%"></span><i style="bottom:${pct(RICHTFEST)}%"></i></span><span class="bau-cell-label">${esc(themaById.get(t.id).kurz)}</span></a>`).join('');
+  if (!id) {
+    return `<div class="panel baustelle"><div class="endspurt-head"><strong>🏗️ Baustellen</strong><span class="muted small">${fest} / ${towers.length} Richtfest</span></div><div class="bau-grid">${grid}</div><p class="muted small">Heute ist überall alles gelernt. Morgen geht es mit den Wiederholungen weiter.</p>${stufeHtml()}</div>`;
+  }
+  const t = towers.find((x) => x.id === id);
+  const th = themaById.get(id);
+  const c = paukenCounts(th);
+  return `<div class="panel baustelle">
+    <div class="endspurt-head"><strong>🏗️ Baustelle des Tages</strong><span class="muted small">${fest} / ${towers.length} Türme mit Richtfest</span></div>
+    <p class="bau-title"><strong>${esc(t.titel)}</strong> <span class="bau-bonus">Punkte ×${BAU_BONUS}</span></p>
+    ${bauMeter(t.ready)}
+    <p class="muted small">${pct(t.ready)} % · ${bauNextText(t.ready)}</p>
+    <p class="muted small">${c.faellig ? `${c.faellig} fällig · ` : ''}${c.neu} neu · ${c.lernend} in Arbeit · ${plural(t.offen, 'Karte', 'Karten')} heute offen</p>
     <div class="action-row">
-      <button class="btn btn-primary" data-action="${todayPlan().due.length + todayPlan().fresh.length ? 'start-today' : 'start-extra'}">Jetzt lernen</button>
-      ${adventLaeuft(s.today) ? '<a class="btn" href="#/advent">🎄 Adventskalender</a>' : ''}
+      <button class="btn btn-primary" data-action="pauken-start" data-thema="${id}" data-n="${t.offen > 25 ? 25 : 'all'}">🏗️ Jetzt bauen${t.offen > 25 ? ' (25 Karten)' : ''}</button>
+      <a class="btn" href="#/pauken">Andere Baustelle</a>
     </div>
+    <div class="bau-grid" aria-label="Klausurreife aller Türme, Strich = Richtfest">${grid}</div>
+    ${stufeHtml()}
   </div>`;
 }
 
-function renderAdvent() {
-  const today = dateStr();
-  const days = store.activityDays();
-  const offen = offeneTuerchen(days, today);
-  const doors = TUERCHEN.map((t) => {
-    const n = days[t.d] || 0;
-    const [, , d] = t.d.split('-');
-    let cls = 'is-future';
-    let body = '<span class="door-lock">🔒</span>';
-    if (offen.has(t.d)) {
-      cls = 'is-open';
-      body = `<span class="door-icon">${t.icon}</span><span class="door-name">${esc(t.titel)}</span>${offen.get(t.d) === 'nachgeholt' ? '<span class="door-tag">💎 nachgeholt</span>' : ''}`;
-    } else if (t.d === today) {
-      cls = 'is-today';
-      body = `<span class="door-progress">${n} / ${ADVENT.ziel}</span><span class="meter meter-thin"><span style="width:${Math.min(100, Math.round((n / ADVENT.ziel) * 100))}%"></span></span>`;
-    } else if (t.d < today) {
-      cls = 'is-missed';
-      body = '<span class="door-missed">verpasst</span>';
-    }
-    return `<li class="door ${cls}"><span class="door-day">${Number(d)}</span>${body}</li>`;
-  }).join('');
-  const count = offen.size;
-  show(`<section class="advent">
-    <header class="page-head">
-      <p class="eyebrow">${esc(COURSE_NAME)}</p>
-      <h1>🎄 Adventskalender</h1>
-      <p class="muted">Jeden Tag bis Silvester ein Türchen. Es öffnet sich, wenn du an dem Tag <strong>${ADVENT.ziel} Antworten</strong> schaffst (Karten und „Methode erkennen“). Dahinter steckt ein Extra für deine Skyline, das es nur hier gibt.</p>
-    </header>
-    <div class="panel">${stufeHtml()}</div>
-    <ol class="door-grid">${doors}</ol>
-    <p class="muted small explain">${count} von ${TUERCHEN.length} Türchen offen. 💎 Ein Diamant-Tag (${NACHHOL_AB} Antworten) öffnet zusätzlich das früheste verpasste Türchen. Am 31.12. wartet das große Silvester-Feuerwerk.</p>
-    <div class="action-row">
-      <button class="btn btn-primary" data-action="${todayPlan().due.length + todayPlan().fresh.length ? 'start-today' : 'start-extra'}">Jetzt lernen</button>
-      <a class="btn" href="#/skyline">Zur Skyline</a>
-    </div>
-  </section>`);
+/** Neu erreichte Bauziele eintragen, Bonus gutschreiben und (live) feiern. */
+function feiereBauziele(live) {
+  const towers = bauTowers();
+  const fresh = neueZiele(towers, store.badgesGot());
+  if (!fresh.length) return;
+  const ids = store.award(fresh.map((f) => bauId(f.ziel.id, f.thema)));
+  const neu = fresh.filter((f) => ids.includes(bauId(f.ziel.id, f.thema)));
+  for (const f of neu) store.earn(f.thema, f.ziel.bonus);
+  if (!live || !neu.length) return;
+  // pro Thema nur das höchste neue Ziel feiern
+  const top = new Map();
+  for (const f of neu) if (!top.has(f.thema) || f.ziel.ab > top.get(f.thema).ziel.ab) top.set(f.thema, f);
+  const list = [...top.values()];
+  const bonus = neu.reduce((a, f) => a + f.ziel.bonus, 0);
+  if (list.length > 2) { toast(`🏗️ <strong>${list.length} Bauziele erreicht!</strong> +${bonus} Punkte`); return; }
+  for (const f of list) celebrate(f, bonus);
+}
+
+/** Großes Fest-Fenster mit Konfetti. */
+function celebrate(f, bonus) {
+  const t = themaById.get(f.thema);
+  document.querySelector('.fest')?.remove();
+  const el = document.createElement('div');
+  el.className = `fest fest-${f.ziel.id}`;
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-label', `${f.ziel.name}: ${t.titel}`);
+  const colors = ['#e2553f', '#f4c542', '#3f9b4b', '#4a90d9', '#8e6bd6', '#ff8fc2'];
+  const confetti = f.ziel.id === 'rohbau' ? '' : Array.from({ length: 36 }, (_, k) => `<i style="left:${(k * 37) % 100}%;background:${colors[k % colors.length]};animation-delay:${(k % 9) * 0.12}s;animation-duration:${2.2 + (k % 5) * 0.3}s"></i>`).join('');
+  const next = nextZiel(f.ziel.ab);
+  el.innerHTML = `<div class="fest-confetti" aria-hidden="true">${confetti}</div>
+    <div class="fest-box">
+      <div class="fest-icon" aria-hidden="true">${f.ziel.icon}</div>
+      <p class="eyebrow">${esc(t.titel)}</p>
+      <h2>${f.ziel.id === 'richtfest' ? 'Richtfest!' : f.ziel.id === 'reif' ? 'Klausurreif!' : 'Rohbau steht!'}</h2>
+      <p>${esc(f.ziel.text)} ${pct(f.ziel.ab)} % Klausurreife.</p>
+      <p class="fest-points">⭐ +${bonus} Punkte</p>
+      ${next ? `<p class="muted small">Nächstes Ziel: ${next.icon} ${esc(next.name)} bei ${pct(next.ab)} %</p>` : ''}
+      <button class="btn btn-primary" data-action="fest-zu">Weiterbauen</button>
+    </div>`;
+  document.body.append(el);
+  el.querySelector('button')?.focus();
 }
 
 /** Zwischenstand nach jeder Runde. */
@@ -1299,15 +1321,17 @@ function paukenQueue(t, onlyTasks) {
     .map((x) => x.c);
 }
 
-function paukenRow(t) {
+function paukenRow(t, bauThema = baustelleHeute()) {
   const today = dateStr();
   const r = readiness(t.karten, stateOf, today);
   const c = paukenCounts(t, today);
   const offen = paukenQueue(t, false).length;
-  return `<a class="panel pauken-row ${r >= THEMA_REIF ? 'is-ready' : ''}" href="#/pauken/${t.id}">
-    <span class="pauken-main"><strong>${esc(t.titel)}</strong>
-      <span class="meter meter-thin"><span style="width:${pct(r)}%"></span></span>
-      <span class="muted small">${pct(r)} % · ${c.neu} neu · ${c.lernend} in Arbeit · ${c.sicher} sicher${c.faellig ? ` · ${c.faellig} fällig` : ''}</span></span>
+  const z = zielFor(r);
+  const bau = t.id === bauThema;
+  return `<a class="panel pauken-row ${r >= THEMA_REIF ? 'is-ready' : ''} ${bau ? 'is-bau' : ''}" href="#/pauken/${t.id}">
+    <span class="pauken-main"><strong>${bau ? '🏗️ ' : ''}${esc(t.titel)}${z ? ` <span class="bau-badge">${z.icon} ${esc(z.name)}</span>` : ''}</strong>
+      ${bauMeter(r, true)}
+      <span class="muted small">${pct(r)} % · ${c.neu} neu · ${c.lernend} in Arbeit · ${c.sicher} sicher${c.faellig ? ` · ${c.faellig} fällig` : ''}${bau ? ` · <strong>Punkte ×${BAU_BONUS}</strong>` : ''}</span></span>
     <span class="pauken-open"><strong>${offen}</strong><span class="muted small">offen</span></span>
   </a>`;
 }
@@ -1319,9 +1343,9 @@ function renderPauken(id) {
       <header class="page-head">
         <p class="eyebrow">${esc(COURSE_NAME)}</p>
         <h1>⚡ Durchpauken</h1>
-        <p class="muted">Ein Klausurthema am Stück: alle offenen Karten hintereinander, ohne Tageslimit. Gut, wenn du dich gezielt auf ein Thema konzentrieren willst.</p>
+        <p class="muted">Ein Klausurthema am Stück: alle offenen Karten hintereinander, ohne Tageslimit. Jeder Turm hat drei Bauziele: ${ZIELE.map((z) => `${z.icon} ${esc(z.name)} (${pct(z.ab)} %)`).join(', ')}. Das Thema mit 🏗️ ist die Baustelle des Tages und bringt doppelte Punkte.</p>
       </header>
-      ${themen.map(paukenRow).join('')}
+      ${(() => { const b = baustelleHeute(); return [...themen].sort((x, y) => (y.id === b) - (x.id === b)).map((t) => paukenRow(t, b)).join(''); })()}
       <p class="muted small explain">„Offen“ heißt: fällig, in Arbeit oder noch nie gelernt. Sichere Karten kommen erst wieder dran, wenn sie fällig sind.</p>
     </section>`);
     return;
@@ -1345,7 +1369,8 @@ function renderPauken(id) {
     <div class="panel ready-hero">
       <div class="ready-hero-top"><span class="ready-big">${pct(r)}<small>%</small></span>
         <span><strong>Klausurreife</strong><span class="muted small">${readinessLabel(r)}</span></span></div>
-      <span class="meter" role="img" aria-label="${pct(r)} Prozent"><span style="width:${pct(r)}%"></span><i style="left:${pct(THEMA_REIF)}%"></i></span>
+      ${bauMeter(r)}
+      <p class="muted small bau-next">${bauNextText(r)}</p>
       <div class="stat-tiles four">
         <div><strong>${c.faellig}</strong><span>fällig</span></div>
         <div><strong>${c.lernend}</strong><span>in Arbeit</span></div>
@@ -1353,6 +1378,10 @@ function renderPauken(id) {
         <div><strong>${c.sicher}</strong><span>sicher</span></div>
       </div>
     </div>
+    ${t.id === baustelleHeute()
+      ? `<p class="bau-chip is-on">🏗️ Baustelle des Tages · Punkte ×${BAU_BONUS}</p>`
+      : all.length ? `<p class="bau-chip"><button class="btn btn-small" data-action="bau-waehlen" data-thema="${t.id}">🏗️ Heute zur Baustelle machen (Punkte ×${BAU_BONUS})</button></p>` : ''}
+    ${ansatzPool(t.id).length ? `<p class="bau-chip"><button class="btn btn-small" data-action="ansatz-start" data-g="${t.id}">🧭 Ansatz finden: ${plural(ansatzPool(t.id).length, 'Aufgabe', 'Aufgaben')} aus diesem Thema</button></p>` : ''}
     ${all.length ? `<div class="panel pauken-start">
       <p class="panel-title">Los geht's</p>
       <div class="action-col">
@@ -1383,7 +1412,8 @@ function paukenSummary() {
     <div class="panel pauken-delta">
       <span class="muted small">Klausurreife</span>
       <strong>${pct(session.before)} % → ${pct(after)} %</strong>
-      <span class="meter" role="img" aria-label="${pct(after)} Prozent"><span style="width:${pct(after)}%"></span><i style="left:${pct(THEMA_REIF)}%"></i></span>
+      ${bauMeter(after)}
+      <span class="muted small">${bauNextText(after)}</span>
     </div>
     ${pointsNote(session.points)}
     ${streakNote()}
@@ -2398,6 +2428,150 @@ function drillTeaser() {
 }
 
 // ---------------------------------------------------------------------
+//  Ansatz finden: Womit fange ich bei dieser Klausuraufgabe an?
+// ---------------------------------------------------------------------
+
+const ANSATZ_LEN = 10;
+let ansatz = null;
+let ansatzFilter = 'alle';
+
+function ansatzPool(filter = ansatzFilter) {
+  if (filter === 'alle') return ANSATZ_ITEMS;
+  if (filter === 'wackelt') {
+    const stand = ansatzStand(ANSATZ_ITEMS, store.drillStats());
+    return ANSATZ_ITEMS.filter((x) => !sicher(stand.get(x.a)));
+  }
+  return ANSATZ_ITEMS.filter((x) => x.card.klausurthema === filter);
+}
+
+function startAnsatz(filter = ansatzFilter, n = ANSATZ_LEN) {
+  const picked = pickAnsatz(ansatzPool(filter), store.drillStats(), n);
+  if (!picked.length) return;
+  ansatz = { ids: picked.map((x) => x.card.id), i: 0, picked: null, options: ansatzOptions(picked[0]), right: 0, combo: 0, best: 0, missed: [], points: 0, start: Date.now(), neuSicher: [] };
+  location.hash = '#/ansatz';
+  renderAnsatz();
+  window.scrollTo(0, 0);
+}
+
+const ansatzName = (id) => fmt(ansatzById.get(id).name);
+
+/** Ansatz-Landkarte: pro Klausurthema die Ansätze mit Ampel. */
+function ansatzKarte(stand) {
+  return themen.map((t) => {
+    const list = ANSAETZE.filter((a) => a.thema === t.id && stand.has(a.id));
+    if (!list.length) return '';
+    const done = list.filter((a) => sicher(stand.get(a.id))).length;
+    const rows = list.map((a) => {
+      const s = stand.get(a.id);
+      const st = sicher(s) ? 'ok' : s.total ? 'mid' : 'neu';
+      const txt = s.total ? `${s.right}/${s.total}` : 'neu';
+      return `<li class="ans-row is-${st}"><span class="ans-dot" aria-hidden="true"></span><span>${fmt(a.name)}</span><small>${txt}</small></li>`;
+    }).join('');
+    return `<details class="panel ans-thema"><summary><strong>${esc(t.titel)}</strong><span class="muted small">${done} / ${list.length} sicher</span></summary>
+      <ul class="ans-list">${rows}</ul><button class="btn btn-small" data-action="ansatz-start" data-g="${t.id}">${esc(t.kurz || t.titel)} üben</button></details>`;
+  }).join('');
+}
+
+function renderAnsatzStart() {
+  document.body.classList.remove('in-session');
+  const stats = store.drillStats();
+  const stand = ansatzStand(ANSATZ_ITEMS, stats);
+  const all = [...stand.values()];
+  const ok = all.filter(sicher).length;
+  const wackelt = ansatzPool('wackelt').length;
+  const chips = [{ id: 'alle', titel: 'Alle' }, ...(wackelt ? [{ id: 'wackelt', titel: 'Noch nicht sicher' }] : []), ...themen].map((g) => {
+    const n = ansatzPool(g.id).length;
+    if (!n) return '';
+    return `<button class="chip ${ansatzFilter === g.id ? 'is-current' : ''}" data-action="ansatz-filter" data-g="${g.id}">${esc(g.kurz || g.titel)} <span>${n}</span></button>`;
+  }).join('');
+  const weak = all.filter((s) => s.wrong > 0 && !sicher(s)).sort((a, b) => b.wrong - a.wrong || a.rate - b.rate).slice(0, 3);
+  show(`<section class="drill ansatz">
+    <a class="back" href="#/">Heute</a>
+    <header class="page-head">
+      <p class="eyebrow">Klausurtraining</p>
+      <h1>🧭 Ansatz finden</h1>
+      <p class="muted">Echte Aufgaben aus Vorlesung und Übung. Du rechnest nicht, sondern entscheidest: <strong>Womit fange ich an?</strong> Danach siehst du, woran man es erkennt, und den ersten Schritt.</p>
+    </header>
+    <div class="panel ans-head">
+      <div class="ans-score"><b>${ok}</b><span>von ${all.length} Ansätzen sicher</span></div>
+      <div class="meter" role="img" aria-label="${ok} von ${all.length} Ansätzen sicher"><span style="width:${Math.round((ok / Math.max(1, all.length)) * 100)}%"></span></div>
+      <p class="muted small">Sicher = mindestens 3 Antworten und 80 % richtig. Jede richtige Antwort gibt einen Punkt, in der Baustelle des Tages zwei.</p>
+    </div>
+    <nav class="chip-row" aria-label="Auswahl">${chips}</nav>
+    <button class="btn btn-primary btn-wide" data-action="ansatz-start">${Math.min(ANSATZ_LEN, ansatzPool().length)} Aufgaben starten</button>
+    ${weak.length ? `<h2>Hier hakt es noch</h2><div class="panel"><ul class="weak-list">${weak.map((s) => `<li>${ansatzName(s.id)}<small>${s.right} von ${s.total} richtig · ${fmt(ansatzById.get(s.id).erkennen)}</small></li>`).join('')}</ul></div>` : ''}
+    <h2>Ansatz-Landkarte</h2>
+    <p class="muted small">Grün sitzt, gelb wackelt, grau ist noch neu. Tipp auf ein Thema für die Einzelheiten.</p>
+    ${ansatzKarte(stand)}
+  </section>`);
+}
+
+function renderAnsatz() {
+  if (!ansatz) { renderAnsatzStart(); return; }
+  document.body.classList.add('in-session');
+  if (ansatz.i >= ansatz.ids.length) {
+    const secs = Math.round((Date.now() - ansatz.start) / 1000);
+    const missed = [...new Set(ansatz.missed)];
+    show(`<section class="summary drill-summary">
+      <h1>${ansatz.right} von ${ansatz.ids.length} Ansätzen richtig</h1>
+      <p class="summary-main">in ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')} Minuten · beste Serie ${ansatz.best} 🔥</p>
+      ${ansatz.neuSicher.length ? `<div class="panel ans-neu"><strong>🧭 Neu sicher:</strong> ${ansatz.neuSicher.map(ansatzName).join(' · ')}</div>` : ''}
+      ${pointsNote(ansatz.points)}
+      ${streakNote()}
+      ${missed.length ? `<div class="panel drill-missed"><h2>Diese Ansätze nochmal ansehen</h2><ul class="weak-list">${missed.map((id) => `<li>${ansatzName(id)}<small>${fmt(ansatzById.get(id).erkennen)}</small></li>`).join('')}</ul></div>` : '<p class="muted">Alles richtig erkannt. Stark!</p>'}
+      <div class="action-row">
+        <button class="btn btn-primary" data-action="ansatz-start">Nochmal ${ANSATZ_LEN}</button>
+        <button class="btn" data-action="ansatz-exit">Zur Übersicht</button>
+      </div>
+    </section>`);
+    return;
+  }
+  const item = ANSATZ_ITEM.get(ansatz.ids[ansatz.i]);
+  const { card } = item;
+  const answered = ansatz.picked !== null;
+  const pct = Math.round((ansatz.i / ansatz.ids.length) * 100);
+  const options = ansatz.options.map((m, k) => {
+    let cls = 'option';
+    if (answered && m === item.a) cls += ' is-right';
+    else if (answered && ansatz.picked === m) cls += ' is-wrong';
+    return `<button class="${cls}" data-action="ansatz-pick" data-m="${m}" ${answered ? 'disabled' : ''}><span class="option-key">${k + 1}</span>${ansatzName(m)}</button>`;
+  }).join('');
+  let feedback = '';
+  if (answered) {
+    const a = ansatzById.get(item.a);
+    const rezept = card.rezept && cardById.get(card.rezept);
+    const first = card.schritte?.[0];
+    feedback = `${ansatz.picked === item.a ? `<p class="verdict verdict-right">Richtig.${ansatz.combo >= 3 ? ` 🔥 ${ansatz.combo} in Folge` : ''}</p>` : '<p class="verdict verdict-wrong">Nicht ganz. Der passende Ansatz ist markiert.</p>'}
+      <div class="antwort"><span class="merke-label">Woran erkennt man das?</span>${fmt(a.erkennen)}</div>
+      ${first ? `<div class="antwort ans-first"><span class="merke-label">So fängst du an</span>${fmt(first.t)}</div>` : ''}
+      <div class="step-source"><span class="step-source-label">Woher?</span>${fmt(rezept?.quelle || card.quelle || '')}</div>`;
+  }
+  const bau = card.klausurthema === baustelleHeute();
+  show(`<section class="session drill-run">
+    <div class="session-bar">
+      <button class="session-close" data-action="ansatz-exit">Beenden</button>
+      <div class="session-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${ansatz.ids.length}" aria-valuenow="${ansatz.i}"><span style="width:${pct}%"></span></div>
+      <span class="session-count">${ansatz.combo >= 2 ? `🔥${ansatz.combo} · ` : ''}${ansatz.i + 1} / ${ansatz.ids.length}</span>
+    </div>
+    <article class="card card-aufgabe">
+      <header class="card-head"><span class="badge badge-aufgabe">Womit fängst du an?</span><span class="card-quelle">${esc(themaById.get(card.klausurthema)?.titel || '')}${bau ? ' · 🏗️ ×2' : ''}</span></header>
+      <div class="frage">${fmt(card.frage)}</div>
+      ${card.plot ? plotSVG(card.plot) : ''}
+      <div class="options">${options}</div>
+      ${feedback}
+    </article>
+    <div class="actions">${answered ? `<button class="btn btn-primary btn-wide" data-action="ansatz-next">${ansatz.i + 1 < ansatz.ids.length ? 'Weiter' : 'Auswertung'}</button>` : ''}</div>
+  </section>`);
+}
+
+function ansatzTeaser() {
+  return `<a class="panel prep-teaser drill-teaser" href="#/ansatz">
+    <span><strong>🧭 Ansatz finden</strong><span class="muted"> · Womit fange ich bei der Klausuraufgabe an?</span></span>
+    <span class="prep-teaser-go" aria-hidden="true">›</span>
+  </a>`;
+}
+
+// ---------------------------------------------------------------------
 //  Lernmodus (Pomodoro) und Atemübungen
 // ---------------------------------------------------------------------
 
@@ -2844,6 +3018,7 @@ function route() {
   else if (name === 'live') renderLive(arg);
   else if (name === 'pruefen') openCheck(arg);
   else if (name === 'methoden') renderDrill();
+  else if (name === 'ansatz') renderAnsatz();
   else if (name === 'fortschritt') renderProgress();
   else if (name === 'skyline') renderSkyline();
   else if (name === 'fokus') renderFokus();
@@ -2853,7 +3028,6 @@ function route() {
   else if (name === 'einstellungen') renderSettings();
   else if (name === 'plan') renderPlan();
   else if (name === 'pauken') renderPauken(arg);
-  else if (name === 'advent') renderAdvent();
   else renderHome();
   window.scrollTo(0, 0);
 }
@@ -2921,6 +3095,12 @@ const actions = {
     window.scrollTo(0, y);
     toast(`${item.icon} <strong>${esc(item.titel)}</strong> gebaut!`);
     document.querySelector('.sky-scene')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  },
+  'fest-zu': () => { document.querySelector('.fest')?.remove(); },
+  'bau-waehlen': (el) => {
+    store.setSettings({ baustelle: { d: dateStr(), id: el.dataset.thema } });
+    renderPauken(el.dataset.thema);
+    toast(`🏗️ <strong>${esc(themaById.get(el.dataset.thema)?.titel || '')}</strong> ist heute deine Baustelle: Punkte ×${BAU_BONUS}`);
   },
   'sky-ausbau': (el) => {
     const t = skylineTowers().find((x) => x.id === el.dataset.thema);
@@ -3014,6 +3194,39 @@ const actions = {
     await loadCheckPhotos();
     renderCheck();
   },
+  'ansatz-filter': (el) => { ansatzFilter = el.dataset.g; renderAnsatzStart(); },
+  'ansatz-start': (el) => {
+    if (el.dataset.g) ansatzFilter = el.dataset.g;
+    startAnsatz();
+  },
+  'ansatz-pick': (el) => {
+    if (ansatz.picked !== null) return;
+    const item = ANSATZ_ITEM.get(ansatz.ids[ansatz.i]);
+    const wasSicher = sicher(ansatzStand(ANSATZ_ITEMS.filter((x) => x.a === item.a), store.drillStats()).get(item.a));
+    ansatz.picked = el.dataset.m;
+    const ok = ansatz.picked === item.a;
+    if (ok) { ansatz.right += 1; ansatz.combo += 1; ansatz.best = Math.max(ansatz.best, ansatz.combo); } else { ansatz.combo = 0; ansatz.missed.push(item.a); }
+    const before = answersToday();
+    store.recordDrill(statKey(item.card.id), ok);
+    afterAnswer(before);
+    store.countPart('m');
+    if (ok) {
+      const pts = item.card.klausurthema === baustelleHeute() ? BAU_BONUS : 1;
+      store.earn(item.card.klausurthema, pts);
+      ansatz.points += pts;
+      const nowSicher = sicher(ansatzStand(ANSATZ_ITEMS.filter((x) => x.a === item.a), store.drillStats()).get(item.a));
+      if (nowSicher && !wasSicher) { ansatz.neuSicher.push(item.a); toast(`🧭 Neuer Ansatz sitzt! ${esc(themaById.get(ansatzById.get(item.a).thema)?.kurz || '')}`); }
+    }
+    renderAnsatz();
+  },
+  'ansatz-next': () => {
+    ansatz.i += 1;
+    ansatz.picked = null;
+    if (ansatz.i < ansatz.ids.length) ansatz.options = ansatzOptions(ANSATZ_ITEM.get(ansatz.ids[ansatz.i]));
+    renderAnsatz();
+    window.scrollTo(0, 0);
+  },
+  'ansatz-exit': () => { ansatz = null; renderAnsatzStart(); window.scrollTo(0, 0); },
   'drill-filter': (el) => { drillFilter = el.dataset.g; renderDrillStart(); },
   'drill-start': () => startDrill(),
   'drill-pick': (el) => {

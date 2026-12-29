@@ -1259,3 +1259,65 @@ p > .part:first-child { margin-top: 0; }
 }
 .skyline .tw-gold.tw-glass .tw-body { fill: #b8891f; }
 .skyline.is-night .tw-gold.tw-glass .tw-body { fill: #7d6417; }
+
+/* ---- Baustelle des Tages und Richtfest (29.12.) ---- */
+.skyline .tw-wreath-ring { fill: none; stroke: #2f8f3f; stroke-width: 1.8; }
+.skyline .tw-ribbon { fill: none; stroke-width: 0.9; stroke-linecap: round; animation: sk-flag 1.6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: top center; }
+.skyline .tw-bau-mast, .skyline .tw-bau-jib { stroke: #f0a020; stroke-width: 1.4; }
+.skyline .tw-bau-tie, .skyline .tw-bau-rope { stroke: #3a4458; stroke-width: 0.5; }
+.skyline.is-night .tw-bau-tie, .skyline.is-night .tw-bau-rope { stroke: #c9d2e3; }
+.skyline .tw-bau-weight { fill: #5d6880; }
+.skyline .tw-bau-load { fill: #c0392b; }
+.skyline .tw-bau-rope, .skyline .tw-bau-load { animation: sk-bau-hub 4s ease-in-out infinite alternate; }
+@keyframes sk-bau-hub { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+.skyline.no-anim .tw-bau-rope, .skyline.no-anim .tw-bau-load, .skyline.no-anim .tw-ribbon { animation: none; }
+
+.bau-meter { position: relative; overflow: visible; margin: 18px 0 6px; }
+.bau-meter.meter-thin { margin: 16px 0 4px; }
+.bau-mark { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink, #222); opacity: 0.35; }
+.bau-mark b { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font-size: 0.75rem; font-weight: 400; line-height: 1.2; filter: grayscale(1); opacity: 0.7; }
+.bau-mark.is-done { opacity: 0.8; }
+.bau-mark.is-done b { filter: none; opacity: 1; }
+.bau-title { margin: 6px 0 0; font-size: 1.1rem; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bau-bonus, .bau-badge { font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #fff1c9; color: #8a5a00; }
+.bau-badge { background: #e3f4e5; color: #23652f; font-weight: 600; }
+.bau-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(22px, 1fr)); gap: 4px; margin: 12px 0 8px; }
+.bau-cell { display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none; color: inherit; }
+.bau-cell-bar { position: relative; width: 100%; max-width: 26px; height: 46px; border-radius: 4px; background: var(--line, #e4e6ee); overflow: hidden; }
+.bau-cell-bar span { position: absolute; left: 0; right: 0; bottom: 0; background: var(--accent, #2748b8); opacity: 0.75; }
+.bau-cell.is-fest .bau-cell-bar span { background: #2f8f3f; }
+.bau-cell-bar i { position: absolute; left: 0; right: 0; height: 2px; background: #e2553f; }
+.bau-cell.is-bau .bau-cell-bar { outline: 2px solid #f0a020; outline-offset: 1px; }
+.bau-cell-label { font-size: 0.6rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bau-chip { margin: 0 0 12px; }
+.bau-chip.is-on { font-weight: 700; color: #8a5a00; }
+.pauken-row.is-bau { outline: 2px solid #f0a020; }
+.bau-live { margin: 0 0 10px; }
+.bau-live .bau-meter { margin-top: 14px; }
+
+.fest { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(10, 14, 30, 0.55); }
+.fest-box { position: relative; max-width: 360px; width: 100%; background: var(--surface); color: var(--ink); border-radius: 18px; padding: 24px 20px; text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,0.3); animation: fest-pop 0.45s cubic-bezier(.2,1.4,.4,1); }
+.fest-box h2 { margin: 4px 0 8px; font-size: 1.8rem; }
+.fest-icon { font-size: 3.4rem; line-height: 1; }
+.fest-points { font-size: 1.3rem; font-weight: 800; color: #b8891f; margin: 10px 0; }
+.fest-box .btn { margin-top: 12px; }
+.fest-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.fest-confetti i { position: absolute; top: -12px; width: 8px; height: 14px; border-radius: 2px; animation: fest-fall linear infinite; }
+@keyframes fest-pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes fest-fall { from { transform: translateY(-20px) rotate(0); } to { transform: translateY(105vh) rotate(540deg); } }
+@media (prefers-reduced-motion: reduce) { .fest-confetti { display: none; } .fest-box { animation: none; } }
+
+/* ---- Ansatz finden ---- */
+.ans-head .ans-score { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.ans-head .ans-score b { font-size: 2rem; }
+.ans-thema { padding: 0; }
+.ans-thema summary { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 12px 14px; cursor: pointer; }
+.ans-thema > .btn { margin: 0 14px 12px; }
+.ans-list { list-style: none; margin: 0; padding: 0 14px 10px; }
+.ans-row { display: grid; grid-template-columns: 12px 1fr auto; gap: 8px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--line); font-size: 0.9rem; }
+.ans-row small { color: var(--muted); }
+.ans-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); align-self: center; }
+.ans-row.is-ok .ans-dot { background: var(--good); }
+.ans-row.is-mid .ans-dot { background: #e0a526; }
+.ans-first { border-left: 3px solid var(--accent); }
+.ans-neu { background: #e3f4e5; color: #23652f; }
