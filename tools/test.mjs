@@ -593,7 +593,32 @@ test('Ansatz finden: Zuordnung, Antworten, Auswahl', async () => {
   const counts = { hit: 0 };
   for (let k = 0; k < 50; k += 1) if (A.pickAnsatz(items, stats, 10, rand).some((x) => x.card.id === 'ue07-a1abc')) counts.hit += 1;
   assert.ok(counts.hit > 10, `nur ${counts.hit}`); // ohne Gewichtung wären es etwa 2
-  const stand = A.ansatzStand(items, { [A.statKey('ue07-a1abc')]: [3, 0, 'x'] });
+  const stand = A.ansatzStand(items, { [A.verlaufKey('kettenregel')]: [0, 0, 'x', '111'] });
   assert.ok(A.sicher(stand.get('kettenregel')));
   assert.ok(!A.sicher(stand.get('produktregel')));
+});
+
+test('Ansatz-Sicherheit: eigener Balken, nur die letzten Antworten zählen', async () => {
+  const { cards, themen } = await import('../js/content.js');
+  const A = await import('../js/ansatz.js');
+  const items = A.ansatzItems(cards);
+  const key = A.verlaufKey('kettenregel');
+  const reif = JSON.stringify(store.drillStats()['m-p01'] || null);
+  for (const ok of [false, false, false, false, false]) store.recordAnsatz(key, ok, A.VERLAUF, '2026-12-30');
+  assert.equal(A.ansatzWert(A.ansatzStand(items, store.drillStats()).values()), 0);
+  for (const ok of [true, true, true, true]) store.recordAnsatz(key, ok, A.VERLAUF, '2026-12-30');
+  assert.equal(store.drillStats()[key][3], '01111'); // alte Fehler fallen heraus
+  const s = A.ansatzStand(items, store.drillStats());
+  assert.ok(A.sicher(s.get('kettenregel')));
+  assert.ok(Math.abs(A.ansatzWert(s.values()) - 1 / s.size) < 1e-9);
+  assert.equal(JSON.stringify(store.drillStats()['m-p01'] || null), reif);
+  // Alles sicher = 100 %, zwei von zwei richtig noch nicht
+  const alle = Object.fromEntries([...s.keys()].map((a) => [A.verlaufKey(a), [0, 0, 'x', '111']]));
+  assert.equal(A.ansatzWert(A.ansatzStand(items, alle).values()), 1);
+  assert.ok(A.ansatzWert([{ total: 2, right: 2, rate: 1 }]) < 1);
+  // Jeder Ansatz lässt sich beim Üben seines eigenen Themas erreichen
+  for (const t of themen) {
+    const pool = new Set(A.imThema(items, t.id).map((x) => x.a));
+    for (const a of s.keys()) if (A.ansatzById.get(a).thema === t.id) assert.ok(pool.has(a), `${a} fehlt in ${t.id}`);
+  }
 });

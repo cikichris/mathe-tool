@@ -32,7 +32,10 @@ import {
 import { COURSE_NAME } from '../config.js';
 import { METHODEN, GRUPPEN, AUFGABEN } from '../content/methoden.js';
 import { ANSAETZE } from '../content/ansatz.js';
-import { ansatzById, ansatzItems, ansatzOptions, ansatzStand, sicher, pickAnsatz, statKey } from './ansatz.js';
+import {
+  ansatzById, ansatzItems, ansatzOptions, ansatzStand, ansatzWert, ansatzLabel, imThema, sicher, pickAnsatz,
+  statKey, verlaufKey, VERLAUF,
+} from './ansatz.js';
 import {
   computeStreak, lastDays, weekDays, weeksReached, weekStart, DEFAULT_GOAL, DEFAULT_WEEK_GOAL,
 } from './streak.js';
@@ -618,8 +621,8 @@ function milestoneContext() {
     goldTage: stufenTage(store.activityDays(), 'gold'),
     diamantTage: stufenTage(store.activityDays(), 'diamant'),
     richtfest: zielCount(store.badgesGot(), 'richtfest'),
-    ansatzSicher: [...ansatzStand(ANSATZ_ITEMS, store.drillStats()).values()].filter(sicher).length,
-    ansatzTotal: new Set(ANSATZ_ITEMS.map((x) => x.a)).size,
+    ansatzSicher: ansatzGesamt().ok,
+    ansatzTotal: ansatzGesamt().total,
     richtfestTotal: themen.length,
     liveUebungen: store.prepLohnCount('live:'),
     wahrzeichen: SHOP.filter((x) => x.wahrzeichen && store.shop()[x.id]).length,
@@ -735,10 +738,10 @@ function renderHome() {
     ${prepTeaser()}
     ${planTeaser()}
     ${readinessTeaser()}
+    ${ansatzTeaser()}
     <a class="panel prep-teaser" href="#/pauken"><span><strong>⚡ Durchpauken</strong><span class="muted"> · ein Thema am Stück, ohne Tageslimit</span></span><span class="prep-teaser-go" aria-hidden="true">›</span></a>
     ${skylineTeaser()}
     <div class="panel today">${today}</div>
-    ${ansatzTeaser()}
     ${drillTeaser()}
     ${fokusTeaser()}
 
@@ -1381,7 +1384,8 @@ function renderPauken(id) {
     ${t.id === baustelleHeute()
       ? `<p class="bau-chip is-on">🏗️ Baustelle des Tages · Punkte ×${BAU_BONUS}</p>`
       : all.length ? `<p class="bau-chip"><button class="btn btn-small" data-action="bau-waehlen" data-thema="${t.id}">🏗️ Heute zur Baustelle machen (Punkte ×${BAU_BONUS})</button></p>` : ''}
-    ${ansatzPool(t.id).length ? `<p class="bau-chip"><button class="btn btn-small" data-action="ansatz-start" data-g="${t.id}">🧭 Ansatz finden: ${plural(ansatzPool(t.id).length, 'Aufgabe', 'Aufgaben')} aus diesem Thema</button></p>` : ''}
+    ${ansatzPool(t.id).length ? `<p class="bau-chip"><button class="btn btn-small" data-action="ansatz-start" data-g="${t.id}">🧭 Ansatz finden: ${plural(ansatzPool(t.id).length, 'Aufgabe', 'Aufgaben')} aus diesem Thema</button></p>
+      <div class="ans-inline"><span class="muted small">Ansatz-Sicherheit ${pct(ansatzGesamt(t.id).wert)} %</span>${ansatzMeter(ansatzGesamt(t.id).wert, 'meter-thin')}</div>` : ''}
     ${all.length ? `<div class="panel pauken-start">
       <p class="panel-title">Los geht's</p>
       <div class="action-col">
@@ -1501,6 +1505,8 @@ function renderProgress() {
 
     <h2>Klausurreife nach Thema</h2>
     <ul class="panel theme-list">${themeRows}</ul>
+
+    ${ansatzFortschritt()}
     <p class="muted small explain">So wird gerechnet: Sichere Karten zählen voll, Karten in Arbeit je nach Abstand teilweise, neue gar nicht. Rechenaufgaben zählen doppelt. Ab ${pct(THEMA_REIF)} % gilt ein Thema als klausurreif.</p>
 
     <h2>Lernserie</h2>
@@ -2441,13 +2447,22 @@ function ansatzPool(filter = ansatzFilter) {
     const stand = ansatzStand(ANSATZ_ITEMS, store.drillStats());
     return ANSATZ_ITEMS.filter((x) => !sicher(stand.get(x.a)));
   }
-  return ANSATZ_ITEMS.filter((x) => x.card.klausurthema === filter);
+  return imThema(ANSATZ_ITEMS, filter);
 }
+
+/** Ansatz-Sicherheit gesamt oder für ein Klausurthema: { wert, ok, total }. */
+function ansatzGesamt(themaId = null, stand = ansatzStand(ANSATZ_ITEMS, store.drillStats())) {
+  const list = [...stand.values()].filter((s) => !themaId || ansatzById.get(s.id).thema === themaId);
+  return { wert: ansatzWert(list), ok: list.filter(sicher).length, total: list.length };
+}
+
+/** Eigener Balken der Ansatz-Sicherheit (andere Farbe als die Klausurreife). */
+const ansatzMeter = (wert, cls = '') => `<span class="meter ans-meter ${cls}" role="img" aria-label="Ansatz-Sicherheit ${pct(wert)} Prozent"><span style="width:${pct(wert)}%"></span></span>`;
 
 function startAnsatz(filter = ansatzFilter, n = ANSATZ_LEN) {
   const picked = pickAnsatz(ansatzPool(filter), store.drillStats(), n);
   if (!picked.length) return;
-  ansatz = { ids: picked.map((x) => x.card.id), i: 0, picked: null, options: ansatzOptions(picked[0]), right: 0, combo: 0, best: 0, missed: [], points: 0, start: Date.now(), neuSicher: [] };
+  ansatz = { ids: picked.map((x) => x.card.id), i: 0, picked: null, options: ansatzOptions(picked[0]), right: 0, combo: 0, best: 0, missed: [], points: 0, start: Date.now(), neuSicher: [], vorher: ansatzGesamt().wert };
   location.hash = '#/ansatz';
   renderAnsatz();
   window.scrollTo(0, 0);
@@ -2460,14 +2475,14 @@ function ansatzKarte(stand) {
   return themen.map((t) => {
     const list = ANSAETZE.filter((a) => a.thema === t.id && stand.has(a.id));
     if (!list.length) return '';
-    const done = list.filter((a) => sicher(stand.get(a.id))).length;
+    const g = ansatzGesamt(t.id, stand);
     const rows = list.map((a) => {
       const s = stand.get(a.id);
       const st = sicher(s) ? 'ok' : s.total ? 'mid' : 'neu';
       const txt = s.total ? `${s.right}/${s.total}` : 'neu';
       return `<li class="ans-row is-${st}"><span class="ans-dot" aria-hidden="true"></span><span>${fmt(a.name)}</span><small>${txt}</small></li>`;
     }).join('');
-    return `<details class="panel ans-thema"><summary><strong>${esc(t.titel)}</strong><span class="muted small">${done} / ${list.length} sicher</span></summary>
+    return `<details class="panel ans-thema"><summary><span class="ans-sum"><strong>${esc(t.titel)}</strong><span class="muted small">${g.ok} / ${g.total} sicher</span></span>${ansatzMeter(g.wert, 'meter-thin')}</summary>
       <ul class="ans-list">${rows}</ul><button class="btn btn-small" data-action="ansatz-start" data-g="${t.id}">${esc(t.kurz || t.titel)} üben</button></details>`;
   }).join('');
 }
@@ -2477,7 +2492,7 @@ function renderAnsatzStart() {
   const stats = store.drillStats();
   const stand = ansatzStand(ANSATZ_ITEMS, stats);
   const all = [...stand.values()];
-  const ok = all.filter(sicher).length;
+  const { wert, ok } = ansatzGesamt(null, stand);
   const wackelt = ansatzPool('wackelt').length;
   const chips = [{ id: 'alle', titel: 'Alle' }, ...(wackelt ? [{ id: 'wackelt', titel: 'Noch nicht sicher' }] : []), ...themen].map((g) => {
     const n = ansatzPool(g.id).length;
@@ -2493,13 +2508,14 @@ function renderAnsatzStart() {
       <p class="muted">Echte Aufgaben aus Vorlesung und Übung. Du rechnest nicht, sondern entscheidest: <strong>Womit fange ich an?</strong> Danach siehst du, woran man es erkennt, und den ersten Schritt.</p>
     </header>
     <div class="panel ans-head">
-      <div class="ans-score"><b>${ok}</b><span>von ${all.length} Ansätzen sicher</span></div>
-      <div class="meter" role="img" aria-label="${ok} von ${all.length} Ansätzen sicher"><span style="width:${Math.round((ok / Math.max(1, all.length)) * 100)}%"></span></div>
-      <p class="muted small">Sicher = mindestens 3 Antworten und 80 % richtig. Jede richtige Antwort gibt einen Punkt, in der Baustelle des Tages zwei.</p>
+      <div class="ready-hero-top"><span class="ready-big ans-num">${pct(wert)}<small>%</small></span>
+        <span><strong>Ansatz-Sicherheit</strong><span class="muted small">${ansatzLabel(wert)} · ${ok} von ${all.length} Ansätzen sicher</span></span></div>
+      ${ansatzMeter(wert)}
+      <p class="muted small">Es zählen deine letzten ${VERLAUF} Antworten pro Ansatz. Sicher heißt: mindestens 3 Antworten, 80 % davon richtig. Dieser Balken ist unabhängig von der Klausurreife. Jede richtige Antwort gibt einen Punkt, in der Baustelle des Tages zwei.</p>
     </div>
     <nav class="chip-row" aria-label="Auswahl">${chips}</nav>
     <button class="btn btn-primary btn-wide" data-action="ansatz-start">${Math.min(ANSATZ_LEN, ansatzPool().length)} Aufgaben starten</button>
-    ${weak.length ? `<h2>Hier hakt es noch</h2><div class="panel"><ul class="weak-list">${weak.map((s) => `<li>${ansatzName(s.id)}<small>${s.right} von ${s.total} richtig · ${fmt(ansatzById.get(s.id).erkennen)}</small></li>`).join('')}</ul></div>` : ''}
+    ${weak.length ? `<h2>Hier hakt es noch</h2><div class="panel"><ul class="weak-list">${weak.map((s) => `<li>${ansatzName(s.id)}<small>zuletzt ${s.right} von ${s.total} richtig · ${fmt(ansatzById.get(s.id).erkennen)}</small></li>`).join('')}</ul></div>` : ''}
     <h2>Ansatz-Landkarte</h2>
     <p class="muted small">Grün sitzt, gelb wackelt, grau ist noch neu. Tipp auf ein Thema für die Einzelheiten.</p>
     ${ansatzKarte(stand)}
@@ -2512,9 +2528,12 @@ function renderAnsatz() {
   if (ansatz.i >= ansatz.ids.length) {
     const secs = Math.round((Date.now() - ansatz.start) / 1000);
     const missed = [...new Set(ansatz.missed)];
+    const jetzt = ansatzGesamt();
     show(`<section class="summary drill-summary">
       <h1>${ansatz.right} von ${ansatz.ids.length} Ansätzen richtig</h1>
       <p class="summary-main">in ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')} Minuten · beste Serie ${ansatz.best} 🔥</p>
+      <div class="panel ans-head"><p class="ans-delta"><strong>Ansatz-Sicherheit</strong><span>${pct(ansatz.vorher)} % → <b class="ans-num">${pct(jetzt.wert)} %</b></span></p>
+        ${ansatzMeter(jetzt.wert)}<p class="muted small">${jetzt.ok} von ${jetzt.total} Ansätzen sicher</p></div>
       ${ansatz.neuSicher.length ? `<div class="panel ans-neu"><strong>🧭 Neu sicher:</strong> ${ansatz.neuSicher.map(ansatzName).join(' · ')}</div>` : ''}
       ${pointsNote(ansatz.points)}
       ${streakNote()}
@@ -2529,7 +2548,7 @@ function renderAnsatz() {
   const item = ANSATZ_ITEM.get(ansatz.ids[ansatz.i]);
   const { card } = item;
   const answered = ansatz.picked !== null;
-  const pct = Math.round((ansatz.i / ansatz.ids.length) * 100);
+  const weit = Math.round((ansatz.i / ansatz.ids.length) * 100);
   const options = ansatz.options.map((m, k) => {
     let cls = 'option';
     if (answered && m === item.a) cls += ' is-right';
@@ -2550,7 +2569,7 @@ function renderAnsatz() {
   show(`<section class="session drill-run">
     <div class="session-bar">
       <button class="session-close" data-action="ansatz-exit">Beenden</button>
-      <div class="session-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${ansatz.ids.length}" aria-valuenow="${ansatz.i}"><span style="width:${pct}%"></span></div>
+      <div class="session-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${ansatz.ids.length}" aria-valuenow="${ansatz.i}"><span style="width:${weit}%"></span></div>
       <span class="session-count">${ansatz.combo >= 2 ? `🔥${ansatz.combo} · ` : ''}${ansatz.i + 1} / ${ansatz.ids.length}</span>
     </div>
     <article class="card card-aufgabe">
@@ -2565,10 +2584,31 @@ function renderAnsatz() {
 }
 
 function ansatzTeaser() {
-  return `<a class="panel prep-teaser drill-teaser" href="#/ansatz">
-    <span><strong>🧭 Ansatz finden</strong><span class="muted"> · Womit fange ich bei der Klausuraufgabe an?</span></span>
+  const { wert, ok, total } = ansatzGesamt();
+  return `<a class="panel ready-teaser ans-teaser" href="#/ansatz">
+    <span class="ready-num ans-num">${pct(wert)}<small>%</small></span>
+    <span class="ready-text"><strong>🧭 Ansatz-Sicherheit</strong><span class="muted small">${wert ? `${ansatzLabel(wert)} · ${ok} von ${total} sicher` : 'Womit fange ich bei der Aufgabe an?'}</span>${ansatzMeter(wert, 'meter-thin')}</span>
     <span class="prep-teaser-go" aria-hidden="true">›</span>
   </a>`;
+}
+
+/** Fortschrittsseite: Ansatz-Sicherheit gesamt und pro Klausurthema. */
+function ansatzFortschritt() {
+  const stand = ansatzStand(ANSATZ_ITEMS, store.drillStats());
+  const { wert, ok, total } = ansatzGesamt(null, stand);
+  const rows = themen.map((t) => {
+    const g = ansatzGesamt(t.id, stand);
+    return g.total ? `<li class="mini-row"><span>${esc(t.titel)}</span>${ansatzMeter(g.wert, 'meter-thin')}<span class="mini-val">${g.wert ? `${pct(g.wert)} %` : '–'}</span></li>` : '';
+  }).join('');
+  return `<h2>Ansatz-Sicherheit</h2>
+    <div class="panel ans-head">
+      <div class="ready-hero-top"><span class="ready-big ans-num">${pct(wert)}<small>%</small></span>
+        <span><strong>Erkenne ich, womit ich anfange?</strong><span class="muted small">${ansatzLabel(wert)} · ${ok} von ${total} Ansätzen sicher</span></span></div>
+      ${ansatzMeter(wert)}
+      <ul class="mini-list">${rows}</ul>
+      <p class="muted small">Eigener Balken aus „Ansatz finden“, zählt nicht in die Klausurreife.</p>
+      <div class="action-row"><a class="btn btn-small" href="#/ansatz">🧭 Ansatz finden</a></div>
+    </div>`;
 }
 
 // ---------------------------------------------------------------------
@@ -3207,6 +3247,7 @@ const actions = {
     const ok = ansatz.picked === item.a;
     if (ok) { ansatz.right += 1; ansatz.combo += 1; ansatz.best = Math.max(ansatz.best, ansatz.combo); } else { ansatz.combo = 0; ansatz.missed.push(item.a); }
     const before = answersToday();
+    store.recordAnsatz(verlaufKey(item.a), ok, VERLAUF);
     store.recordDrill(statKey(item.card.id), ok);
     afterAnswer(before);
     store.countPart('m');

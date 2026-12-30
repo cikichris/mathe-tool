@@ -1308,10 +1308,20 @@ p > .part:first-child { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) { .fest-confetti { display: none; } .fest-box { animation: none; } }
 
 /* ---- Ansatz finden ---- */
-.ans-head .ans-score { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
-.ans-head .ans-score b { font-size: 2rem; }
+.ans-num { color: var(--c-verfahren); }
+.ans-meter > span { background: var(--c-verfahren); }
+.ans-teaser .ans-meter { margin-top: 6px; }
+.ans-delta { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+.ans-inline { margin: 0 0 14px; }
+.ans-inline .meter { margin-top: 4px; }
+.ans-head .mini-list { padding: 0; margin: 14px 0 10px; }
+.panel + .bau-chip { margin-top: 12px; }
+.ansatz .chip-row { margin-top: 14px; }
+.ans-thema + .ans-thema { margin-top: 8px; }
+.ans-sum { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .ans-thema { padding: 0; }
-.ans-thema summary { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 12px 14px; cursor: pointer; }
+.ans-thema summary { display: block; padding: 12px 14px; cursor: pointer; }
+.ans-thema summary .meter { margin-top: 8px; }
 .ans-thema > .btn { margin: 0 14px 12px; }
 .ans-list { list-style: none; margin: 0; padding: 0 14px 10px; }
 .ans-row { display: grid; grid-template-columns: 12px 1fr auto; gap: 8px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--line); font-size: 0.9rem; }
@@ -1319,5 +1329,6 @@ p > .part:first-child { margin-top: 0; }
 .ans-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); align-self: center; }
 .ans-row.is-ok .ans-dot { background: var(--good); }
 .ans-row.is-mid .ans-dot { background: #e0a526; }
-.ans-first { border-left: 3px solid var(--accent); }
+.ans-first { border-left: 3px solid var(--accent); padding-left: 10px; }
 .ans-neu { background: #e3f4e5; color: #23652f; }
+.ans-head .mini-row { grid-template-columns: 11.2rem 1fr 3rem; }

@@ -93,7 +93,7 @@ Supabase und das jsdelivr-CDN sind aus der Cloud-Sandbox meist nicht
 erreichbar. Login und Abgleich lassen sich dort nicht echt testen (bei
 Bedarf Supabase in Playwright nachbauen).
 
-## Aktueller Stand (29.12.2026)
+## Aktueller Stand (30.12.2026)
 
 - **Vorlesungen:** VL 1–20 als Karten (VL 8 war Selbststudium per Video).
   „Vorlesung durchgehen“ für VL 1–7 und 9–20 (142 Abschnitte).
@@ -174,8 +174,12 @@ Bedarf Supabase in Playwright nachbauen).
   (rezept → Ansatz) bzw. `ANSATZ_KARTE` (einzelne Karten, `null` = nicht im
   Training). Falsche Antworten aus demselben Klausurthema plus `nah`.
   Statistik in `drill.stats` unter `a:<card-id>` (kein neuer Schlüssel).
-  „Sicher“ = 3 Antworten und 80 %. Ansatz-Landkarte, Meilensteine
-  `ansatz-10/-25/-alle`. **Neue Rechenaufgaben brauchen einen Ansatz**
+  **Ansatz-Sicherheit** (30.12.): eigener Balken (türkis, `ansatzGesamt()`,
+  `ansatzWert()`) auf Heute, Fortschritt, beim Durchpauken und nach jeder
+  Runde; geht auf Wunsch des Nutzers **nicht** in die Klausurreife ein.
+  Gezählt werden nur die letzten 5 Antworten pro Ansatz (`drill.stats` unter
+  `s:<ansatz>`, 4. Feld z. B. `'01111'`); „sicher“ = mindestens 3 Antworten
+  und 80 %. Ansatz-Landkarte, Meilensteine `ansatz-10/-25/-alle`. **Neue Rechenaufgaben brauchen einen Ansatz**
   (über ihr `rezept` oder `ANSATZ_KARTE`); check-content zählt mit.
 - **Als Nächstes:** VL 21 ff. (ab 04.01.), Präsenzübung 10, Ergebnisse zu Blatt 10 (nur Aufgabe 5, 6 offen),
   Fotos aus den Übungen abgleichen (`abgleich` bei `ue07-a4*`, `ue07-p1*`, `ue08-a5`, `ue09-a5`, `ue09-a6*`, `ue09-p1*`).
