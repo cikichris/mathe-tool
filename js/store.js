@@ -329,6 +329,12 @@ export function addCheck(id, entry) {
 
 export const drillStats = () => state.drill.stats;
 
+/** Letzte Antworten pro Ansatz (`s:<ansatz>` -> [0, 0, Datum, '1101…']), siehe js/ansatz.js. */
+export function recordAnsatz(key, correct, keep, today = dateStr()) {
+  const verlauf = state.drill.stats[key]?.[3] || '';
+  state.drill.stats[key] = [0, 0, today, (verlauf + (correct ? '1' : '0')).slice(-keep)];
+}
+
 export function recordDrill(id, correct, today = dateStr()) {
   const [right = 0, wrong = 0] = state.drill.stats[id] || [];
   state.drill.stats[id] = correct ? [right + 1, wrong, today] : [right, wrong + 1, today];

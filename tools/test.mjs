@@ -534,3 +534,91 @@ test('Skyline: Wahrzeichen und Turm-Ausbau', async () => {
   const mini = S.skylineSVG([{ id: 'x', kurz: 'X', floors: 0, ready: 0, reif: false }], new Set([S.ausbauId('x', 5)]), {});
   assert.ok(!mini.includes('tw-crown'));
 });
+
+test('Baustelle des Tages und Richtfest', async () => {
+  const B = await import('../js/baustelle.js');
+  assert.equal(B.zielFor(0.39), null);
+  assert.equal(B.zielFor(0.4).id, 'rohbau');
+  assert.equal(B.zielFor(0.75).id, 'richtfest');
+  assert.equal(B.nextZiel(0.75).id, 'reif');
+  assert.equal(B.nextZiel(0.9), null);
+  const towers = [
+    { id: 'a', ready: 0.65, offen: 4 },
+    { id: 'b', ready: 0.68, offen: 0 }, // nichts offen: keine Baustelle
+    { id: 'c', ready: 0.2, offen: 30 },
+    { id: 'd', ready: 0.75, offen: 3 },
+  ];
+  assert.equal(B.baustelle(towers), 'a'); // am nächsten am Richtfest, mit offenen Karten
+  assert.equal(B.baustelle(towers, 'c'), 'c'); // eigene Wahl
+  assert.equal(B.baustelle(towers, 'b'), 'a'); // eigene Wahl ohne offene Karten gilt nicht
+  assert.equal(B.baustelle([{ id: 'd', ready: 0.75, offen: 3 }]), 'd');
+  assert.equal(B.baustelle([{ id: 'x', ready: 0.1, offen: 0 }]), null);
+  const got = { 'bau-rohbau-a': '2026-12-28' };
+  const neu = B.neueZiele([{ id: 'a', ready: 0.72 }, { id: 'c', ready: 0.1 }], got);
+  assert.deepEqual(neu.map((f) => `${f.ziel.id}-${f.thema}`), ['richtfest-a']);
+  assert.equal(B.zielCount({ 'bau-richtfest-a': 'x', 'bau-richtfest-b': 'y', 'bau-rohbau-c': 'z' }, 'richtfest'), 2);
+});
+
+test('Skyline: sehr hohe Türme passen ins Bild', async () => {
+  const S = await import('../js/skyline.js');
+  const towers = [0, 40, 900, 2500, 120].map((floors, i) => ({ id: `t${i}`, kurz: `T${i}`, floors, ready: 0.75, reif: false, richtfest: true, baustelle: i === 2 }));
+  const svg = S.skylineSVG(towers, new Set(), {});
+  const ys = [...svg.matchAll(/class="tw-body" x="[^"]+" y="([-\d.]+)"/g)].map((m) => Number(m[1]));
+  assert.ok(ys.length === 4 && Math.min(...ys) >= 50, `Turmspitzen zu hoch: ${ys}`);
+  assert.ok(svg.includes('tw-wreath') && svg.includes('tw-bau'));
+  assert.ok(svg.includes('T3: 2500 Stockwerke')); // Beschriftung mit echten Zahlen
+  assert.ok(!/NaN|undefined/.test(svg));
+});
+
+test('Ansatz finden: Zuordnung, Antworten, Auswahl', async () => {
+  const { cards } = await import('../js/content.js');
+  const A = await import('../js/ansatz.js');
+  const items = A.ansatzItems(cards);
+  assert.ok(items.length >= 200);
+  let seed = 1;
+  const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (const item of items) {
+    const opts = A.ansatzOptions(item, rand);
+    assert.equal(opts.length, 4, item.card.id);
+    assert.equal(new Set(opts).size, 4, item.card.id);
+    assert.ok(opts.includes(item.a));
+  }
+  // Ableitungsaufgaben: falsche Antworten kommen aus den Ableitungsregeln
+  const kette = items.find((x) => x.card.id === 'ue07-a1abc');
+  assert.equal(kette.a, 'kettenregel');
+  const opts = A.ansatzOptions(kette, rand);
+  assert.ok(opts.every((id) => A.ansatzById.get(id).thema === 'ableitungen'));
+  // Auswahl: oft falsche Aufgaben kommen bevorzugt
+  const stats = { [A.statKey('ue07-a1abc')]: [0, 9, '2026-12-29'] };
+  const counts = { hit: 0 };
+  for (let k = 0; k < 50; k += 1) if (A.pickAnsatz(items, stats, 10, rand).some((x) => x.card.id === 'ue07-a1abc')) counts.hit += 1;
+  assert.ok(counts.hit > 10, `nur ${counts.hit}`); // ohne Gewichtung wären es etwa 2
+  const stand = A.ansatzStand(items, { [A.verlaufKey('kettenregel')]: [0, 0, 'x', '111'] });
+  assert.ok(A.sicher(stand.get('kettenregel')));
+  assert.ok(!A.sicher(stand.get('produktregel')));
+});
+
+test('Ansatz-Sicherheit: eigener Balken, nur die letzten Antworten zählen', async () => {
+  const { cards, themen } = await import('../js/content.js');
+  const A = await import('../js/ansatz.js');
+  const items = A.ansatzItems(cards);
+  const key = A.verlaufKey('kettenregel');
+  const reif = JSON.stringify(store.drillStats()['m-p01'] || null);
+  for (const ok of [false, false, false, false, false]) store.recordAnsatz(key, ok, A.VERLAUF, '2026-12-30');
+  assert.equal(A.ansatzWert(A.ansatzStand(items, store.drillStats()).values()), 0);
+  for (const ok of [true, true, true, true]) store.recordAnsatz(key, ok, A.VERLAUF, '2026-12-30');
+  assert.equal(store.drillStats()[key][3], '01111'); // alte Fehler fallen heraus
+  const s = A.ansatzStand(items, store.drillStats());
+  assert.ok(A.sicher(s.get('kettenregel')));
+  assert.ok(Math.abs(A.ansatzWert(s.values()) - 1 / s.size) < 1e-9);
+  assert.equal(JSON.stringify(store.drillStats()['m-p01'] || null), reif);
+  // Alles sicher = 100 %, zwei von zwei richtig noch nicht
+  const alle = Object.fromEntries([...s.keys()].map((a) => [A.verlaufKey(a), [0, 0, 'x', '111']]));
+  assert.equal(A.ansatzWert(A.ansatzStand(items, alle).values()), 1);
+  assert.ok(A.ansatzWert([{ total: 2, right: 2, rate: 1 }]) < 1);
+  // Jeder Ansatz lässt sich beim Üben seines eigenen Themas erreichen
+  for (const t of themen) {
+    const pool = new Set(A.imThema(items, t.id).map((x) => x.a));
+    for (const a of s.keys()) if (A.ansatzById.get(a).thema === t.id) assert.ok(pool.has(a), `${a} fehlt in ${t.id}`);
+  }
+});

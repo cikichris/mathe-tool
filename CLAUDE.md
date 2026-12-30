@@ -93,11 +93,11 @@ Supabase und das jsdelivr-CDN sind aus der Cloud-Sandbox meist nicht
 erreichbar. Login und Abgleich lassen sich dort nicht echt testen (bei
 Bedarf Supabase in Playwright nachbauen).
 
-## Aktueller Stand (22.12.2026)
+## Aktueller Stand (30.12.2026)
 
 - **Vorlesungen:** VL 1–20 als Karten (VL 8 war Selbststudium per Video).
   „Vorlesung durchgehen“ für VL 1–7 und 9–20 (142 Abschnitte).
-  408 Karten, 135 Aufgaben im Schnelltraining. VL 20 (15.12.) war die letzte
+  408 Karten, 135 Aufgaben im Schnelltraining, 210 in „Ansatz finden“. VL 20 (15.12.) war die letzte
   vor der Weihnachtspause; ab 04.01. geht es weiter (`VORLESUNGSZEIT`).
 - **Klausurthemen:** 12; seit VL 20 „Differentialgleichungen“ (`dgl`, Thema
   `Differentialgleichungen`, Schnelltraining-Gruppe `dgl`, Methoden
@@ -141,10 +141,9 @@ Bedarf Supabase in Playwright nachbauen).
   ein Klausurthema am Stück ohne Tageslimit, Modus `pauken`), **Endspurt**
   (seit 15.12., `js/endspurt.js`, alles aus `activityDays()` berechnet, kein
   neuer Speicher): Tagesstufen 50/100/150/200 Antworten mit Punktefaktor
-  ×1,25–×2 (`faktorFor` in `rateCurrent`), Adventskalender `#/advent` 15.–31.12.
-  (Türchen ab 100 Antworten, Diamant-Tag holt ein verpasstes nach, Extras
-  `adv-*` in `js/skyline.js`), Panel „Endspurt bis Silvester“ auf Heute
-  (gesehen / verstanden / sicher), Runden-Pause alle 25 Karten (`RUNDE`).
+  ×1,25–×2 (`faktorFor` in `rateCurrent`), Runden-Pause alle 25 Karten (`RUNDE`).
+  Adventskalender und Panel „Endspurt bis Silvester“ am 29.12. auf Wunsch
+  entfernt (war zu viel); schon geöffnete Extras `adv-*` bleiben in der Skyline.
   Lernplan-Automatik höchstens 60 neue Karten pro Tag. **Übungs-Belohnungen**
   (seit 15.12., je einmal, gemerkt in `prep.lohn`, beim Abgleich vereinigt):
   +5 pro vor der Übung markierter Aufgabe, +20 fürs ganze Blatt, im Live-Modus
@@ -159,11 +158,35 @@ Bedarf Supabase in Playwright nachbauen).
   Ausbaustufen (`AUSBAU`, Shop-Schlüssel `ausbau-<thema>-<n>`, 80–1280 Punkte,
   Stufe 4/5 brauchen 50/80 % Klausurreife des Themas); Ausgaben über
   `preisVon()`; Meilensteine `wahrzeichen-1`, `wahrzeichen-alle`, `krone-1`.
+- **Baustelle des Tages (29.12., `js/baustelle.js`):** Panel auf Heute,
+  schlägt das Thema vor, das am nächsten an 70 % ist und offene Karten hat
+  (eigene Wahl beim Durchpauken: `settings.baustelle = { d, id }`, gilt nur
+  für den Tag). Dort Punkte ×2 (`BAU_BONUS`, in `rateCurrent` und „Ansatz
+  finden“). Bauziele pro Thema: Rohbau 40 % (+30), Richtfest 70 % (+100),
+  Klausurreif 80 % (+150), gemerkt als Badges `bau-<ziel>-<thema>` (zählen
+  wie Meilensteine 20 Punkte), gefeiert mit Konfetti-Fenster (`celebrate`);
+  Meilensteine `richtfest-1/-6/-alle`. Skyline: Richtkranz bei Richtfest,
+  Baukran an der Baustelle. **Turmhöhe:** über 56 Fensterreihen werden alle
+  Türme gemeinsam gestaucht (`MAX_ROWS`, `TOWER_SPACE`), Beschriftung bleibt
+  bei den echten Stockwerken; kleine Skyline mit größerem Ausschnitt.
+- **Ansatz finden (29.12., `#/ansatz`, `content/ansatz.js`, `js/ansatz.js`):**
+  47 Ansätze mit `erkennen`-Text, 210 Rechenaufgaben über `ANSATZ_REZEPT`
+  (rezept → Ansatz) bzw. `ANSATZ_KARTE` (einzelne Karten, `null` = nicht im
+  Training). Falsche Antworten aus demselben Klausurthema plus `nah`.
+  Statistik in `drill.stats` unter `a:<card-id>` (kein neuer Schlüssel).
+  **Ansatz-Sicherheit** (30.12.): eigener Balken (türkis, `ansatzGesamt()`,
+  `ansatzWert()`) auf Heute, Fortschritt, beim Durchpauken und nach jeder
+  Runde; geht auf Wunsch des Nutzers **nicht** in die Klausurreife ein.
+  Gezählt werden nur die letzten 5 Antworten pro Ansatz (`drill.stats` unter
+  `s:<ansatz>`, 4. Feld z. B. `'01111'`); „sicher“ = mindestens 3 Antworten
+  und 80 %. Ansatz-Landkarte, Meilensteine `ansatz-10/-25/-alle`. **Neue Rechenaufgaben brauchen einen Ansatz**
+  (über ihr `rezept` oder `ANSATZ_KARTE`); check-content zählt mit.
 - **Als Nächstes:** VL 21 ff. (ab 04.01.), Präsenzübung 10, Ergebnisse zu Blatt 10 (nur Aufgabe 5, 6 offen),
   Fotos aus den Übungen abgleichen (`abgleich` bei `ue07-a4*`, `ue07-p1*`, `ue08-a5`, `ue09-a5`, `ue09-a6*`, `ue09-p1*`).
-  Nutzer will bis 31.12. alles gesehen und verstanden haben und hat bis
-  Silvester viel Zeit (dafür Endspurt-Paket am 15.12. gebaut). Offen:
-  Wochenrückblick. Neue Schnelltraining-
+  Nutzer ist im Verzug und will alle Themen auf mindestens 60–70 % bringen
+  (dafür Baustelle des Tages und Ansatz finden am 29.12.). Bald kommen
+  Übungsklausuren: dann Probeklausur-Modus (Villenviertel) und
+  Spickzettel-Planer, siehe Ideen. Offen: Wochenrückblick. Neue Schnelltraining-
   Methoden seit VL 14: `abl-quotient`, `abl-umformen`.
 
 ## Vorgemerkte Ideen

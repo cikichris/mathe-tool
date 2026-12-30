@@ -94,6 +94,9 @@ const W = 400;
 const H = 260;
 const GROUND = 204;
 const TOP_SPACE = 34;
+/** Höhe, die der Körper des höchsten Turms höchstens bekommt. */
+const TOWER_SPACE = GROUND - TOP_SPACE - 32;
+const MAX_ROWS = 56;
 
 /** Fester Zufallswert je Fenster, damit die Lichter nicht springen. */
 function rand(a, b, c) {
@@ -127,10 +130,15 @@ function tree(x, y, s = 1) {
  * items:  Set der gebauten Extras
  * opts:   { night, mini, animate, banner } (banner: Text für das Flugzeug)
  */
-export function skylineSVG(towers, items, opts = {}) {
+export function skylineSVG(towersIn, items, opts = {}) {
   const has = (id) => items.has(id);
+  // Sehr hohe Türme werden gemeinsam gestaucht, damit alles ins Bild passt:
+  // höchstens MAX_ROWS Fensterreihen, Platz oben für Dach, Krone und Kranz.
+  const realMax = Math.max(0, ...towersIn.map((t) => t.floors));
+  const scale = realMax > MAX_ROWS ? MAX_ROWS / realMax : 1;
+  const towers = towersIn.map((t) => ({ ...t, floors: t.floors > 0 ? Math.max(1, Math.round(t.floors * scale)) : 0 }));
   const maxFloors = Math.max(12, ...towers.map((t) => t.floors));
-  const floorPx = Math.max(2.2, Math.min(9, (GROUND - TOP_SPACE - 18) / maxFloors));
+  const floorPx = Math.min(9, TOWER_SPACE / maxFloors);
   const river = has('fluss') && !opts.mini;
   const parts = [];
 
@@ -259,6 +267,20 @@ export function skylineSVG(towers, items, opts = {}) {
       const cx = x + w / 2;
       const cy = top - (t.floors >= 2 ? roofH : 0) - 9;
       g.push(`<path class="tw-crown" d="M${r1(cx - 6)} ${r1(cy + 5)} L${r1(cx - 6)} ${r1(cy - 1)} L${r1(cx - 3)} ${r1(cy + 2)} L${r1(cx)} ${r1(cy - 3)} L${r1(cx + 3)} ${r1(cy + 2)} L${r1(cx + 6)} ${r1(cy - 1)} L${r1(cx + 6)} ${r1(cy + 5)} Z"/>`);
+    }
+    const roofTop = top - (t.floors >= 2 ? roofH : 0);
+    if (t.richtfest && t.floors > 0 && lvl < 5) {
+      // Richtkranz: grüner Kranz mit bunten Bändern über dem Dach
+      const cx = r1(x + w / 2 + (t.reif ? 7 : 0));
+      const cy = r1(roofTop - (t.reif ? 6 : 8));
+      g.push(`<g class="tw-wreath"><line class="sk-mast" x1="${cx}" y1="${r1(cy + 4)}" x2="${cx}" y2="${r1(roofTop + 1)}"/><circle class="tw-wreath-ring" cx="${cx}" cy="${cy}" r="3.6"/>${['#e2553f', '#f4c542', '#4a90d9'].map((c, k) => `<path class="tw-ribbon" stroke="${c}" d="M${r1(cx - 2 + k * 2)} ${r1(cy + 3)} q1 3 0 6"/>`).join('')}</g>`);
+    }
+    if (t.baustelle) {
+      // Baukran neben der Baustelle des Tages
+      const mx = r1(Math.min(W - 3, x + w + 2.5));
+      const jy = r1(Math.max(TOP_SPACE - 6, roofTop - 14));
+      const jl = r1(Math.min(w + 6, mx - 2));
+      g.push(`<g class="tw-bau"><line class="tw-bau-mast" x1="${mx}" y1="${GROUND}" x2="${mx}" y2="${jy - 4}"/><line class="tw-bau-jib" x1="${r1(mx - jl)}" y1="${jy}" x2="${r1(mx + 6)}" y2="${jy}"/><line class="tw-bau-tie" x1="${r1(mx - jl)}" y1="${jy}" x2="${mx}" y2="${jy - 4}"/><rect class="tw-bau-weight" x="${r1(mx + 3)}" y="${jy}" width="4" height="3"/><line class="tw-bau-rope" x1="${r1(mx - jl / 2)}" y1="${jy}" x2="${r1(mx - jl / 2)}" y2="${r1(jy + 10)}"/><rect class="tw-bau-load" x="${r1(mx - jl / 2 - 3)}" y="${r1(jy + 10)}" width="6" height="3"/><circle class="sk-blink" cx="${mx}" cy="${r1(jy - 5)}" r="1.3"/></g>`);
     }
     const cls = `tw tw-c${i % 3}${lvl >= 3 ? ' tw-glass' : ''}${gold ? ' tw-gold' : ''}${lvl >= 1 ? ` tw-lvl${lvl}` : ''}`;
     parts.push(`<g class="${cls}">${g.join('')}</g>`);
@@ -472,6 +494,6 @@ export function skylineSVG(towers, items, opts = {}) {
     }
   }
 
-  const label = towers.map((t) => `${t.kurz}: ${t.floors} Stockwerke`).join(', ');
-  return `<svg class="skyline ${opts.night ? 'is-night' : 'is-day'} ${opts.animate === false ? 'no-anim' : ''} ${opts.mini ? 'is-mini' : ''}" viewBox="0 ${opts.mini ? 40 : 0} ${W} ${opts.mini ? GROUND - 34 : H}" role="img" aria-label="Deine Skyline. ${label}">${parts.join('')}</svg>`;
+  const label = towersIn.map((t) => `${t.kurz}: ${t.floors} Stockwerke`).join(', ');
+  return `<svg class="skyline ${opts.night ? 'is-night' : 'is-day'} ${opts.animate === false ? 'no-anim' : ''} ${opts.mini ? 'is-mini' : ''}" viewBox="0 ${opts.mini ? 24 : 0} ${W} ${opts.mini ? GROUND - 18 : H}" role="img" aria-label="Deine Skyline. ${label}">${parts.join('')}</svg>`;
 }
